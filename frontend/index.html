@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Design System Tester</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+
+    body { background: #0b0f1a; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Tab button */
+    .tab-btn {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+      border-bottom: 2px solid transparent;
+      transition: color .15s, border-color .15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: #94a3b8; }
+    .tab-btn.active { color: #818cf8; border-bottom-color: #818cf8; }
+
+    /* Pipeline node */
+    .pipe-node { transition: color .2s; }
+    .pipe-node.done    { color: #34d399; }
+    .pipe-node.run     { color: #fbbf24; }
+    .pipe-node.idle    { color: #334155; }
+    .pipe-node.skipped { color: #64748b; }
+
+    /* Page card hover */
+    .page-card:hover { border-color: #4f46e5; transform: translateY(-1px); }
+    .page-card { transition: border-color .15s, transform .15s; }
+
+    /* Journey step */
+    .journey-step { min-width: 160px; max-width: 160px; }
+
+    /* KG tooltip */
+    #entity-panel { backdrop-filter: blur(8px); }
+
+    /* Textarea */
+    textarea:focus { outline: none; border-color: #6366f1; }
+
+    /* Tag badge */
+    .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px;
+      font-size: 10px; font-weight: 600;
+      background: #1e293b; color: #64748b;
+      border-radius: 9px;
+    }
+    .tab-btn.active .badge { background: #312e81; color: #a5b4fc; }
+
+    /* Pulse animation for running node */
+    @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.4 } }
+    .animate-pulse { animation: pulse 1.4s ease-in-out infinite; }
+
+    /* Line-clamp */
+    .line-clamp-2 { display: -webkit-box; line-clamp: 2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* Mono font for code */
+    code, pre { font-family: 'Fira Code', 'Cascadia Code', ui-monospace, monospace; }
+  </style>
+</head>
+<body class="text-slate-100 h-screen flex flex-col overflow-hidden">
+
+  <!-- ── TOP BAR ──────────────────────────────────────────────────────── -->
+  <header class="flex items-center justify-between px-5 py-3 border-b border-slate-800 bg-slate-900/80 backdrop-blur shrink-0">
+    <div class="flex items-center gap-3">
+      <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+      </svg>
+      <span class="font-semibold text-slate-100 tracking-tight">AI Design System</span>
+      <span class="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded">v1.0</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <div id="ws-status" class="text-sm font-mono text-slate-500">○ Idle</div>
+      <a href="/docs" target="_blank"
+        class="text-xs text-slate-500 hover:text-slate-300 border border-slate-700 px-2.5 py-1 rounded transition-colors">
+        API Docs
+      </a>
+    </div>
+  </header>
+
+  <!-- ── MAIN LAYOUT ───────────────────────────────────────────────────── -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ── LEFT SIDEBAR ─────────────────────────────────────────────────── -->
+    <aside class="w-72 shrink-0 border-r border-slate-800 flex flex-col bg-slate-900/40 overflow-y-auto">
+
+      <!-- Input Section -->
+      <div class="p-4 border-b border-slate-800">
+        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Requirements</label>
+        <textarea
+          id="user-input"
+          rows="6"
+          placeholder="Describe your website…&#10;&#10;e.g. Build an e-commerce platform with product catalog, shopping cart, checkout, user accounts, and admin dashboard."
+          class="mt-2 w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-600 resize-none"
+        ></textarea>
+
+        <div class="mt-2 flex items-center gap-1.5">
+          <input type="checkbox" id="use-existing" class="rounded text-indigo-500" />
+          <label for="use-existing" class="text-xs text-slate-400">Refine previous design</label>
+        </div>
+
+        <div class="mt-3 flex gap-2">
+          <button id="generate-btn" onclick="startGeneration()"
+            class="flex-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
+            Generate
+          </button>
+          <button onclick="loadSample()"
+            class="text-sm text-slate-400 hover:text-slate-200 border border-slate-700 hover:border-slate-500 px-3 py-2 rounded-lg transition-colors">
+            Sample
+          </button>
+        </div>
+      </div>
+
+      <!-- Clarification Panel (appears when pipeline needs more info) -->
+      <div id="clarification-panel" class="hidden p-4 border-b border-slate-800 bg-amber-500/5"></div>
+
+      <!-- Pipeline Progress -->
+      <div class="p-4 flex-1">
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Pipeline</div>
+        <div id="pipeline-nodes" class="space-y-0.5 text-xs"></div>
+      </div>
+
+      <!-- Session Info -->
+      <div id="session-info"
+        class="p-3 border-t border-slate-800 text-xs text-slate-500 leading-relaxed min-h-10">
+        Ready — enter requirements and click Generate.
+      </div>
+    </aside>
+
+    <!-- ── MAIN CONTENT ──────────────────────────────────────────────────── -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+
+      <!-- Tab Bar -->
+      <div class="flex border-b border-slate-800 bg-slate-900/40 px-2 shrink-0 overflow-x-auto">
+        <button class="tab-btn active" data-tab="pages" onclick="switchTab('pages')">
+          Pages <span id="cnt-pages" class="badge ml-1">0</span>
+        </button>
+        <button class="tab-btn" data-tab="journeys" onclick="switchTab('journeys')">
+          User Journeys <span id="cnt-journeys" class="badge ml-1">0</span>
+        </button>
+        <button class="tab-btn" data-tab="graph" onclick="switchTab('graph')">
+          Knowledge Graph <span id="cnt-graph" class="badge ml-1">0</span>
+        </button>
+        <button class="tab-btn" data-tab="backend" onclick="switchTab('backend')">
+          Backend <span id="cnt-backend" class="badge ml-1">0</span>
+        </button>
+        <button class="tab-btn" data-tab="files" onclick="switchTab('files')">
+          Files <span id="cnt-files" class="badge ml-1">0</span>
+        </button>
+        <button class="tab-btn" data-tab="tests" onclick="switchTab('tests')">
+          Tests <span id="cnt-tests" class="badge ml-1">0</span>
+        </button>
+        <button class="tab-btn" data-tab="raw" onclick="switchTab('raw')">Raw JSON</button>
+      </div>
+
+      <!-- ── PAGES TAB ─────────────────────────────────────────────────── -->
+      <div id="tab-pages" class="tab-panel flex-1 overflow-auto p-5">
+        <div id="pages-grid" class="grid gap-4"
+          style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr))"></div>
+      </div>
+
+      <!-- ── JOURNEYS TAB ──────────────────────────────────────────────── -->
+      <div id="tab-journeys" class="tab-panel hidden flex-1 overflow-auto p-5">
+        <div id="journeys-container" class="space-y-6"></div>
+      </div>
+
+      <!-- ── KNOWLEDGE GRAPH TAB ───────────────────────────────────────── -->
+      <div id="tab-graph" class="tab-panel hidden flex-1 relative overflow-hidden">
+        <svg id="kg-svg" class="w-full h-full"></svg>
+        <!-- Entity detail panel -->
+        <div id="entity-panel"
+          class="absolute top-4 right-4 w-60 bg-slate-900/90 border border-slate-700 rounded-xl p-4 hidden shadow-2xl">
+          <div class="flex items-center justify-between mb-2">
+            <h4 id="ep-name" class="font-bold text-indigo-400 truncate"></h4>
+            <button onclick="document.getElementById('entity-panel').classList.add('hidden')"
+              class="text-slate-500 hover:text-slate-300 ml-2 shrink-0 text-lg leading-none">&times;</button>
+          </div>
+          <div id="ep-fields" class="space-y-1"></div>
+        </div>
+        <!-- Legend -->
+        <div id="kg-legend"
+          class="absolute bottom-4 left-4 bg-slate-900/80 border border-slate-800 rounded-lg p-3 text-xs space-y-1 hidden">
+          <div class="text-slate-400 font-semibold mb-1.5">Relationship types</div>
+          <div class="flex items-center gap-2 text-slate-400">
+            <div class="w-8 h-px bg-slate-500"></div>one-to-one
+          </div>
+          <div class="flex items-center gap-2 text-slate-400">
+            <div class="w-8 h-px bg-indigo-400"></div>one-to-many
+          </div>
+          <div class="flex items-center gap-2 text-slate-400">
+            <div class="w-8 h-px bg-purple-400"></div>many-to-many
+          </div>
+        </div>
+        <!-- Zoom controls -->
+        <div class="absolute bottom-4 right-4 flex flex-col gap-1">
+          <button onclick="kgZoom(1.3)"
+            class="w-8 h-8 bg-slate-800 border border-slate-700 rounded text-slate-300 hover:text-white hover:bg-slate-700 text-lg font-bold flex items-center justify-center">+</button>
+          <button onclick="kgZoom(0.77)"
+            class="w-8 h-8 bg-slate-800 border border-slate-700 rounded text-slate-300 hover:text-white hover:bg-slate-700 text-lg font-bold flex items-center justify-center">−</button>
+          <button onclick="kgReset()"
+            class="w-8 h-8 bg-slate-800 border border-slate-700 rounded text-slate-400 hover:text-white hover:bg-slate-700 text-xs flex items-center justify-center" title="Reset view">⌂</button>
+        </div>
+      </div>
+
+      <!-- ── BACKEND TAB ───────────────────────────────────────────────── -->
+      <div id="tab-backend" class="tab-panel hidden flex-1 overflow-auto p-5">
+        <div id="backend-container" class="space-y-4"></div>
+      </div>
+
+      <!-- ── TESTS TAB ─────────────────────────────────────────────────── -->
+      <div id="tab-tests" class="tab-panel hidden flex-1 overflow-auto p-5">
+        <div id="tests-container"></div>
+      </div>
+
+      <!-- ── FILES TAB ──────────────────────────────────────────────────── -->
+      <div id="tab-files" class="tab-panel hidden flex-1 overflow-auto p-5">
+        <div id="files-container" class="space-y-3"></div>
+      </div>
+
+      <!-- ── RAW JSON TAB ──────────────────────────────────────────────── -->
+      <div id="tab-raw" class="tab-panel hidden flex-1 overflow-auto p-5">
+        <pre id="raw-json" class="text-xs text-slate-400 whitespace-pre-wrap leading-relaxed"></pre>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <script>
+  // ── Constants ─────────────────────────────────────────────────────────
+  const WS_URL  = `ws://${location.host}/ws/design`;
+
+  const PIPELINE_NODES = [
+    { id: 'requirement_analyzer',  label: 'Requirement Analyzer',  group: 'routing' },
+    { id: 'change_analyzer',       label: 'Change Analyzer',       group: 'analysis' },
+    { id: 'context_builder',       label: 'Context Builder',       group: 'context',  parallel: true },
+    { id: 'ux_ui_designer',        label: 'UX / UI Designer',      group: 'design' },
+    { id: 'system_architect',      label: 'System Architect',      group: 'architecture' },
+    { id: 'code_generator',        label: 'Code Generator',        group: 'codegen',  parallel: true },
+    { id: 'test_suite',            label: 'Test Suite',            group: 'testing' },
+    { id: 'fix_loop',              label: 'Fix Loop',              group: 'testing' },
+  ];
+
+  const GROUP_COLOR = {
+    routing: '#818cf8', analysis: '#60a5fa', context: '#34d399',
+    design: '#f472b6', architecture: '#fbbf24', codegen: '#a78bfa',
+    testing: '#fb923c',
+  };
+
+  // ── State ──────────────────────────────────────────────────────────────
+  let ws             = null;
+  let currentDesign  = null;
+  let nodeStatus     = {};   // {id: 'idle'|'run'|'done'|'skipped'}
+  let skipChangeAnalyzer = false;
+  let activeTab      = 'pages';
+  let d3Simulation   = null;
+  let kgZoomBehavior = null;
+  let kgSvgGroup     = null;
+  let chatHistory    = [];   // conversation exchanges for clarification
+
+  // ── Init ───────────────────────────────────────────────────────────────
+  renderPipelineNodes();
+  showEmptyState();
+
+  // ── Pipeline sidebar ───────────────────────────────────────────────────
+  function renderPipelineNodes() {
+    const c = document.getElementById('pipeline-nodes');
+    c.innerHTML = '';
+
+    let lastGroup = null;
+    PIPELINE_NODES.forEach(n => {
+      if (n.group !== lastGroup) {
+        const sep = document.createElement('div');
+        sep.className = 'pt-2 pb-0.5 text-slate-600 uppercase tracking-wider font-semibold';
+        sep.style.fontSize = '9px';
+        sep.textContent = n.group;
+        c.appendChild(sep);
+        lastGroup = n.group;
+      }
+
+      const badge = n.id === 'change_analyzer' && skipChangeAnalyzer
+        ? '<span class="ml-1 text-[9px] uppercase tracking-wider text-slate-500">fresh build</span>'
+        : '';
+
+      const el = document.createElement('div');
+      el.id = `pn-${n.id}`;
+      el.className = `pipe-node idle flex items-center gap-2 py-1 px-1.5 rounded`;
+      if (n.id === 'change_analyzer' && skipChangeAnalyzer) {
+        el.title = 'Skipped for fresh builds because there is no existing design to compare against.';
+      }
+      el.innerHTML = `
+        <span class="pn-icon w-3.5 text-center">○</span>
+        <span class="flex-1 truncate">${n.label}${badge}</span>
+        ${n.parallel ? '<span style="font-size:9px;color:#334155">∥</span>' : ''}
+      `;
+      c.appendChild(el);
+    });
+  }
+
+  function setNodeStatus(id, status) {
+    nodeStatus[id] = status;
+    const el = document.getElementById(`pn-${id}`);
+    if (!el) return;
+    el.className = `pipe-node ${status} flex items-center gap-2 py-1 px-1.5 rounded`;
+    const icon = el.querySelector('.pn-icon');
+    icon.textContent = status === 'done' ? '✓' : status === 'run' ? '⟳' : status === 'skipped' ? '–' : '○';
+    if (status === 'run') icon.classList.add('animate-pulse');
+    else icon.classList.remove('animate-pulse');
+  }
+
+  function resetPipelineStatuses() {
+    nodeStatus = {};
+    renderPipelineNodes();
+    if (skipChangeAnalyzer) setNodeStatus('change_analyzer', 'skipped');
+  }
+
+  function setNextRunnableNode(currentNodeId) {
+    const idx = PIPELINE_NODES.findIndex(n => n.id === currentNodeId);
+    if (idx < 0) return;
+
+    const next = PIPELINE_NODES.slice(idx + 1).find(n => {
+      const status = nodeStatus[n.id];
+      return status !== 'done' && status !== 'skipped';
+    });
+
+    if (next) setNodeStatus(next.id, 'run');
+  }
+
+  function pausePipelineForClarification() {
+    PIPELINE_NODES.forEach(node => {
+      if (nodeStatus[node.id] === 'run') {
+        setNodeStatus(node.id, 'idle');
+      }
+    });
+  }
+
+  // ── WebSocket generation ───────────────────────────────────────────────
+  function startGeneration() {
+    const userInput = document.getElementById('user-input').value.trim();
+    if (!userInput) { alert('Enter requirements first.'); return; }
+
+    // Guard: detect file:// protocol (frontend must be served via HTTP)
+    if (location.protocol === 'file:') {
+      alert('Error: Open this page via http://localhost:8000 — not as a local file.');
+      return;
+    }
+
+    const useExisting = document.getElementById('use-existing').checked;
+    skipChangeAnalyzer = !(useExisting && currentDesign);
+
+    // Reset
+    resetPipelineStatuses();
+    clearResults();
+    setStatus('Initialising…', 'slate');
+
+    const btn = document.getElementById('generate-btn');
+    btn.disabled = true;
+    btn.textContent = 'Generating…';
+
+    console.log('[WS] Connecting to', WS_URL);
+    ws = new WebSocket(WS_URL);
+
+    ws.onopen = () => {
+      console.log('[WS] Connected');
+      setWsLabel('● Connected', 'emerald');
+      const payload = { user_input: userInput };
+      if (useExisting && currentDesign) payload.existing_design = currentDesign;
+      ws.send(JSON.stringify(payload));
+      console.log('[WS] Sent payload', payload);
+    };
+
+    ws.onmessage = e => {
+      console.log('[WS] Message', e.data);
+      handleMsg(JSON.parse(e.data));
+    };
+
+    ws.onerror = (err) => {
+      console.error('[WS] Error', err);
+      setWsLabel('● Error', 'red');
+      setStatus('WebSocket connection failed — check browser console (F12).', 'red');
+    };
+
+    ws.onclose = (ev) => {
+      console.log('[WS] Closed', ev.code, ev.reason);
+      setWsLabel('○ Idle', 'slate');
+      btn.disabled = false;
+      btn.textContent = 'Generate';
+      hideClarification();
+    };
+  }
+
+  function handleMsg(msg) {
+    switch (msg.type) {
+      case 'session':
+        setStatus(`Session: ${msg.session_id}`, 'slate');
+        // Mark first node as running
+        setNodeStatus(PIPELINE_NODES[0].id, 'run');
+        break;
+
+      case 'node_complete': {
+        setNodeStatus(msg.node, 'done');
+        setNextRunnableNode(msg.node);
+        break;
+      }
+
+      case 'clarification':
+        pausePipelineForClarification();
+        showClarification(msg.questions);
+        break;
+
+      case 'complete':
+        hideClarification();
+        currentDesign = msg.design;
+        renderDesign(msg.design);
+        if (msg.validation_errors?.length) showValidationErrors(msg.validation_errors);
+        else setStatus('✓ Design complete — no validation errors.', 'emerald');
+        break;
+
+      case 'error':
+        hideClarification();
+        setStatus(`Error: ${msg.message}`, 'red');
+        break;
+    }
+  }
+
+  // ── Clarification UI ──────────────────────────────────────────────────
+  function showClarification(questions) {
+    const btn = document.getElementById('generate-btn');
+    btn.disabled = true;
+    btn.textContent = 'Waiting…';
+
+    setStatus('ℹ Need more details before proceeding.', 'amber');
+
+    const container = document.getElementById('clarification-panel');
+    container.innerHTML = `
+      <div class="space-y-3">
+        <div class="text-xs font-semibold text-amber-400 uppercase tracking-wider">Clarification Needed</div>
+        <div class="space-y-2">
+          ${questions.map(q => `
+            <div class="flex items-start gap-2 text-sm text-slate-300">
+              <span class="text-amber-400 shrink-0 mt-0.5">?</span>
+              <span>${esc(q)}</span>
+            </div>
+          `).join('')}
+        </div>
+        <textarea
+          id="clarification-input"
+          rows="3"
+          placeholder="Provide additional details…"
+          class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-600 resize-none"
+        ></textarea>
+        <button onclick="sendClarification()"
+          class="w-full bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
+          Send &amp; Continue
+        </button>
+      </div>
+    `;
+    container.classList.remove('hidden');
+  }
+
+  function hideClarification() {
+    const container = document.getElementById('clarification-panel');
+    container.innerHTML = '';
+    container.classList.add('hidden');
+  }
+
+  function sendClarification() {
+    const input = document.getElementById('clarification-input');
+    if (!input) return;
+    const answer = input.value.trim();
+    if (!answer) { alert('Please provide an answer.'); return; }
+
+    hideClarification();
+
+    // Reset pipeline nodes for re-run
+    resetPipelineStatuses();
+    setStatus('Continuing with additional context…', 'indigo');
+    setNodeStatus(PIPELINE_NODES[0].id, 'run');
+
+    // Send follow-up via the still-open WebSocket
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ user_input: answer }));
+    }
+  }
+
+  // ── Render Design ──────────────────────────────────────────────────────
+  function renderDesign(d) {
+    renderPages(d);
+    renderJourneys(d);
+    renderBackend(d);
+    renderFiles(d);
+    renderTests(d);
+    renderRawJson(d);
+    updateCounts(d);
+    if (activeTab === 'graph') renderKnowledgeGraph(d);
+  }
+
+  // ── Pages ──────────────────────────────────────────────────────────────
+  function renderPages(d) {
+    const pages = d.frontend?.pages || [];
+    const grid  = document.getElementById('pages-grid');
+
+    if (!pages.length) {
+      grid.innerHTML = emptyState('No pages generated');
+      return;
+    }
+
+    grid.innerHTML = pages.map((page, pageIdx) => `
+      <div class="page-card bg-slate-900 border border-slate-800 rounded-xl overflow-hidden cursor-pointer" onclick="showPageDetail(${pageIdx})">
+        <!-- Thumbnail mockup -->
+        <div class="bg-slate-800 h-28 overflow-hidden">
+          <svg width="100%" height="100%" viewBox="0 0 240 112" xmlns="http://www.w3.org/2000/svg">
+            ${pageMockupSvg(page)}
+          </svg>
+        </div>
+
+        <!-- Info -->
+        <div class="p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-semibold text-sm text-slate-100 leading-tight">${esc(page.name)}</span>
+            ${page.auth_required
+              ? '<span class="text-xs bg-amber-500/15 text-amber-400 px-1.5 py-0.5 rounded shrink-0">🔒 Auth</span>'
+              : '<span class="text-xs bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded shrink-0">Public</span>'}
+          </div>
+
+          <code class="block text-xs text-indigo-400 bg-slate-800 px-2 py-1 rounded truncate">${esc(page.file || page.name + '.html')}</code>
+
+          ${page.description ? `<p class="text-xs text-slate-400 line-clamp-2">${esc(page.description)}</p>` : ''}
+
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <span class="bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">${page.layout || 'default'}</span>
+            <span class="bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded" title="Sections">${page.sections?.length || 0} sections</span>
+            <span class="bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded" title="Links">${page.navigation_links?.length || 0} links</span>
+            <span class="bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded" title="APIs">${page.api_dependencies?.length || 0} API</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function pageMockupSvg(page) {
+    const sidebar = page.layout === 'sidebar';
+    const sections = page.sections || [];
+    const parts = [];
+
+    // base
+    parts.push('<rect width="240" height="112" fill="#1e293b"/>');
+
+    if (sidebar) {
+      parts.push('<rect x="0" y="0" width="50" height="112" fill="#0f172a"/>');
+      parts.push('<rect x="6" y="8" width="38" height="5" rx="2.5" fill="#6366f1" opacity=".8"/>');
+      [18,27,36,45,54].forEach(y =>
+        parts.push(`<rect x="6" y="${y}" width="30" height="3" rx="1.5" fill="#334155"/>`));
+      drawSections(parts, sections, 56, 6, 178, 100);
+    } else {
+      // top header
+      parts.push('<rect x="0" y="0" width="240" height="16" fill="#0f172a"/>');
+      parts.push('<rect x="6" y="5" width="28" height="6" rx="3" fill="#6366f1" opacity=".8"/>');
+      parts.push('<rect x="180" y="5" width="18" height="6" rx="3" fill="#334155"/>');
+      parts.push('<rect x="202" y="5" width="16" height="6" rx="3" fill="#334155"/>');
+      drawSections(parts, sections, 6, 20, 228, 86);
+    }
+    return parts.join('');
+  }
+
+  /** Draw section-type-aware wireframe blocks into an area. */
+  function drawSections(parts, sections, areaX, areaY, areaW, areaH) {
+    // Filter out nav/header sections (already rendered as sidebar/header)
+    const visible = sections.filter(s => s.type !== 'nav' && s.type !== 'header').slice(0, 5);
+    if (!visible.length) {
+      // fallback: generic card grid
+      pushCards(parts, areaX, areaY + 4, areaW, areaH - 8, 3);
+      return;
+    }
+
+    const gap = 4;
+    let curY = areaY + 2;
+    const slotH = Math.min(Math.floor((areaH - 2) / visible.length) - gap, 50);
+
+    visible.forEach(section => {
+      const h = Math.max(slotH, 14);
+      const remaining = areaY + areaH - curY;
+      if (remaining < 12) return;
+      const drawH = Math.min(h, remaining);
+      const drawFn = WIREFRAME_REGISTRY[section.type] || WIREFRAME_REGISTRY._fallback;
+      drawFn(parts, areaX, curY, areaW, drawH, section);
+      curY += drawH + gap;
+    });
+  }
+
+  // ── Wireframe Registry ─────────────────────────────────────────────────
+  // Maps component type → drawing function(parts, x, y, w, h, comp)
+  const WIREFRAME_REGISTRY = {
+    form:       (p,x,y,w,h,c) => drawFormWireframe(p,x,y,w,h),
+    list:       (p,x,y,w,h,c) => drawListWireframe(p,x,y,w,h),
+    chart:      (p,x,y,w,h,c) => drawChartWireframe(p,x,y,w,h),
+    detail:     (p,x,y,w,h,c) => drawDetailWireframe(p,x,y,w,h),
+    modal:      (p,x,y,w,h,c) => drawModalWireframe(p,x,y,w,h),
+    hero:       (p,x,y,w,h,c) => drawHeroWireframe(p,x,y,w,h),
+    table:      (p,x,y,w,h,c) => drawTableWireframe(p,x,y,w,h),
+    stats:      (p,x,y,w,h,c) => drawStatsWireframe(p,x,y,w,h),
+    card:       (p,x,y,w,h,c) => drawProductCardWireframe(p,x,y,w,h),
+    grid:       (p,x,y,w,h,c) => drawGridWireframe(p,x,y,w,h),
+    carousel:   (p,x,y,w,h,c) => drawCarouselWireframe(p,x,y,w,h),
+    slider:     (p,x,y,w,h,c) => drawCarouselWireframe(p,x,y,w,h),
+    search:     (p,x,y,w,h,c) => drawSearchWireframe(p,x,y,w,h),
+    filter:     (p,x,y,w,h,c) => drawFilterWireframe(p,x,y,w,h),
+    sidebar:    (p,x,y,w,h,c) => drawSidebarWireframe(p,x,y,w,h),
+    footer:     (p,x,y,w,h,c) => drawFooterWireframe(p,x,y,w,h),
+    header:     (p,x,y,w,h,c) => drawHeaderWireframe(p,x,y,w,h),
+    tabs:       (p,x,y,w,h,c) => drawTabsWireframe(p,x,y,w,h),
+    timeline:   (p,x,y,w,h,c) => drawTimelineWireframe(p,x,y,w,h),
+    stepper:    (p,x,y,w,h,c) => drawStepperWireframe(p,x,y,w,h),
+    avatar:     (p,x,y,w,h,c) => drawAvatarWireframe(p,x,y,w,h),
+    profile:    (p,x,y,w,h,c) => drawProfileWireframe(p,x,y,w,h),
+    media:      (p,x,y,w,h,c) => drawMediaWireframe(p,x,y,w,h),
+    image:      (p,x,y,w,h,c) => drawMediaWireframe(p,x,y,w,h),
+    gallery:    (p,x,y,w,h,c) => drawGalleryWireframe(p,x,y,w,h),
+    map:        (p,x,y,w,h,c) => drawMapWireframe(p,x,y,w,h),
+    calendar:   (p,x,y,w,h,c) => drawCalendarWireframe(p,x,y,w,h),
+    pricing:    (p,x,y,w,h,c) => drawPricingWireframe(p,x,y,w,h),
+    rating:     (p,x,y,w,h,c) => drawRatingWireframe(p,x,y,w,h),
+    review:     (p,x,y,w,h,c) => drawRatingWireframe(p,x,y,w,h),
+    notification:(p,x,y,w,h,c)=> drawNotificationWireframe(p,x,y,w,h),
+    alert:      (p,x,y,w,h,c) => drawNotificationWireframe(p,x,y,w,h),
+    badge:      (p,x,y,w,h,c) => drawNotificationWireframe(p,x,y,w,h),
+    progress:   (p,x,y,w,h,c) => drawProgressWireframe(p,x,y,w,h),
+    login:      (p,x,y,w,h,c) => drawLoginWireframe(p,x,y,w,h),
+    auth:       (p,x,y,w,h,c) => drawLoginWireframe(p,x,y,w,h),
+    cart:       (p,x,y,w,h,c) => drawCartWireframe(p,x,y,w,h),
+    checkout:   (p,x,y,w,h,c) => drawCartWireframe(p,x,y,w,h),
+    chat:       (p,x,y,w,h,c) => drawChatWireframe(p,x,y,w,h),
+    _fallback:  (p,x,y,w,h,c) => drawSmartFallback(p,x,y,w,h,c),
+  };
+
+  function drawFormWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".4"/>`);
+    // label + input rows
+    const rows = Math.max(1, Math.floor((h - 6) / 10));
+    for (let i = 0; i < rows; i++) {
+      const ry = y + 4 + i * 10;
+      if (ry + 8 > y + h) break;
+      p.push(`<rect x="${x+4}" y="${ry}" width="${w*0.25}" height="3" rx="1.5" fill="#64748b" opacity=".5"/>`);
+      p.push(`<rect x="${x+4+w*0.28}" y="${ry-1}" width="${w*0.65}" height="6" rx="2" fill="#1e293b" stroke="#475569" stroke-width=".5"/>`);
+    }
+    // submit button
+    if (h > 20) {
+      p.push(`<rect x="${x+w-30}" y="${y+h-10}" width="26" height="7" rx="3" fill="#6366f1" opacity=".7"/>`);
+    }
+  }
+
+  function drawListWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".3"/>`);
+    // header row
+    p.push(`<rect x="${x+4}" y="${y+3}" width="${w*0.35}" height="4" rx="2" fill="#6366f1" opacity=".4"/>`);
+    // table rows
+    const rows = Math.max(1, Math.floor((h - 12) / 7));
+    for (let i = 0; i < rows; i++) {
+      const ry = y + 11 + i * 7;
+      if (ry + 4 > y + h) break;
+      const opacity = i === 0 ? '.5' : '.25';
+      p.push(`<rect x="${x+4}" y="${ry}" width="${w-8}" height="4" rx="1" fill="#475569" opacity="${opacity}"/>`);
+      // column separators
+      p.push(`<rect x="${x+w*0.35}" y="${ry}" width="0.5" height="4" fill="#1e293b"/>`);
+      p.push(`<rect x="${x+w*0.65}" y="${ry}" width="0.5" height="4" fill="#1e293b"/>`);
+    }
+  }
+
+  function drawChartWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".35"/>`);
+    // bar chart
+    const bars = 5;
+    const barW = Math.max(4, (w - 16) / (bars * 2));
+    const maxBarH = h - 12;
+    const heights = [0.6, 0.9, 0.45, 0.75, 0.55];
+    for (let i = 0; i < bars; i++) {
+      const bh = maxBarH * heights[i];
+      const bx = x + 6 + i * (barW * 2);
+      const by = y + h - 4 - bh;
+      p.push(`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="#6366f1" opacity=".5"/>`);
+    }
+    // axis line
+    p.push(`<line x1="${x+4}" y1="${y+h-4}" x2="${x+w-4}" y2="${y+h-4}" stroke="#475569" stroke-width=".5"/>`);
+  }
+
+  function drawDetailWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".35"/>`);
+    // image placeholder on left
+    const imgW = Math.min(w * 0.3, 40);
+    p.push(`<rect x="${x+4}" y="${y+4}" width="${imgW}" height="${h-8}" rx="3" fill="#475569" opacity=".5"/>`);
+    // photo icon
+    const icx = x + 4 + imgW/2, icy = y + h/2;
+    p.push(`<circle cx="${icx.toFixed(1)}" cy="${(icy-2).toFixed(1)}" r="3" fill="#64748b" opacity=".6"/>`);
+    p.push(`<path d="M${(icx-5).toFixed(1)} ${(icy+4).toFixed(1)} l3,-4 2,2 3,-3 4,5z" fill="#64748b" opacity=".4"/>`);
+    // text lines on right
+    const tx = x + imgW + 10;
+    const tw = w - imgW - 16;
+    for (let i = 0; i < 3; i++) {
+      const ly = y + 6 + i * 7;
+      if (ly + 3 > y + h) break;
+      const lw = i === 0 ? tw * 0.7 : tw * (0.9 - i * 0.15);
+      p.push(`<rect x="${tx}" y="${ly}" width="${lw.toFixed(1)}" height="3" rx="1.5" fill="${i===0?'#6366f1':'#475569'}" opacity="${i===0?'.5':'.35'}"/>`);
+    }
+  }
+
+  function drawModalWireframe(p, x, y, w, h) {
+    // dim overlay
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0" fill="#0f172a" opacity=".4"/>`);
+    // modal box centered
+    const mw = w * 0.6, mh = h * 0.7;
+    const mx = x + (w - mw)/2, my = y + (h - mh)/2;
+    p.push(`<rect x="${mx.toFixed(1)}" y="${my.toFixed(1)}" width="${mw.toFixed(1)}" height="${mh.toFixed(1)}" rx="4" fill="#1e293b" stroke="#475569" stroke-width=".5"/>`);
+    // title bar
+    p.push(`<rect x="${(mx+4).toFixed(1)}" y="${(my+3).toFixed(1)}" width="${(mw*0.5).toFixed(1)}" height="3" rx="1.5" fill="#6366f1" opacity=".5"/>`);
+    // close X
+    p.push(`<rect x="${(mx+mw-8).toFixed(1)}" y="${(my+3).toFixed(1)}" width="4" height="3" rx="1" fill="#ef4444" opacity=".4"/>`);
+    // body lines
+    if (mh > 18) {
+      p.push(`<rect x="${(mx+4).toFixed(1)}" y="${(my+10).toFixed(1)}" width="${(mw*0.8).toFixed(1)}" height="2" rx="1" fill="#475569" opacity=".3"/>`);
+    }
+  }
+
+  function drawCardWireframe(p, x, y, w, h, name) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".4"/>`);
+    p.push(`<rect x="${x+4}" y="${y+4}" width="${Math.min(w*0.5, 60)}" height="4" rx="2" fill="#6366f1" opacity=".35"/>`);
+    if (h > 16) {
+      p.push(`<rect x="${x+4}" y="${y+12}" width="${w*0.75}" height="3" rx="1.5" fill="#475569" opacity=".3"/>`);
+    }
+  }
+
+  // ── Hero ───────────────────────────────────────────────────────────────
+  function drawHeroWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".25"/>`);
+    // big title
+    p.push(`<rect x="${x+w*0.15}" y="${y+h*0.15}" width="${w*0.7}" height="${Math.min(6,h*0.15)}" rx="3" fill="#6366f1" opacity=".5"/>`);
+    // subtitle
+    p.push(`<rect x="${x+w*0.25}" y="${y+h*0.38}" width="${w*0.5}" height="3" rx="1.5" fill="#475569" opacity=".4"/>`);
+    // CTA button
+    if (h > 22) {
+      const bw = Math.min(w*0.25, 36);
+      p.push(`<rect x="${x+(w-bw)/2}" y="${y+h*0.6}" width="${bw}" height="${Math.min(8,h*0.2)}" rx="4" fill="#6366f1" opacity=".7"/>`);
+    }
+  }
+
+  // ── Table ──────────────────────────────────────────────────────────────
+  function drawTableWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".25"/>`);
+    // header row
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${Math.min(8,h*0.2)}" rx="3" fill="#1e293b"/>`);
+    const cols = 4;
+    for (let c = 0; c < cols; c++) {
+      p.push(`<rect x="${x+4+c*(w/cols)}" y="${y+2}" width="${w/cols*0.6}" height="3" rx="1" fill="#6366f1" opacity=".4"/>`);
+    }
+    // data rows
+    const rowH = 7, startY = y + Math.min(10, h*0.25);
+    const rows = Math.floor((y + h - startY) / rowH);
+    for (let r = 0; r < rows; r++) {
+      const ry = startY + r * rowH;
+      if (ry + 5 > y + h) break;
+      if (r % 2 === 0) p.push(`<rect x="${x}" y="${ry}" width="${w}" height="${rowH}" fill="#1e293b" opacity=".3"/>`);
+      for (let c = 0; c < cols; c++) {
+        p.push(`<rect x="${x+4+c*(w/cols)}" y="${ry+2}" width="${w/cols*0.5}" height="3" rx="1" fill="#475569" opacity=".3"/>`);
+      }
+    }
+  }
+
+  // ── Stats / KPI cards ──────────────────────────────────────────────────
+  function drawStatsWireframe(p, x, y, w, h) {
+    const count = Math.min(4, Math.max(2, Math.floor(w / 35)));
+    const gap = 4, cw = (w - gap * (count - 1)) / count;
+    for (let i = 0; i < count; i++) {
+      const cx = x + i * (cw + gap);
+      p.push(`<rect x="${cx.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${h}" rx="3" fill="#334155" opacity=".45"/>`);
+      // big number
+      p.push(`<rect x="${(cx+4).toFixed(1)}" y="${y+4}" width="${(cw*0.4).toFixed(1)}" height="${Math.min(6,h*0.25)}" rx="2" fill="#6366f1" opacity=".5"/>`);
+      // label
+      if (h > 16) p.push(`<rect x="${(cx+4).toFixed(1)}" y="${y+h*0.55}" width="${(cw*0.6).toFixed(1)}" height="3" rx="1" fill="#475569" opacity=".35"/>`);
+      // mini sparkline
+      if (h > 24) {
+        const sy = y + h - 6;
+        for (let s = 0; s < 5; s++) {
+          const sh = 1 + Math.random() * 3;
+          p.push(`<rect x="${(cx+4+s*((cw-8)/5)).toFixed(1)}" y="${(sy-sh).toFixed(1)}" width="${((cw-8)/6).toFixed(1)}" height="${sh.toFixed(1)}" rx="0.5" fill="#34d399" opacity=".4"/>`);
+        }
+      }
+    }
+  }
+
+  // ── Product / Content Card Grid ────────────────────────────────────────
+  function drawProductCardWireframe(p, x, y, w, h) {
+    const cols = Math.min(3, Math.max(1, Math.floor(w / 50)));
+    const gap = 4, cw = (w - gap * (cols - 1)) / cols;
+    for (let i = 0; i < cols; i++) {
+      const cx = x + i * (cw + gap);
+      p.push(`<rect x="${cx.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${h}" rx="3" fill="#334155" opacity=".4"/>`);
+      // image area (top 40%)
+      const imgH = h * 0.4;
+      p.push(`<rect x="${cx.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${imgH.toFixed(1)}" rx="3" fill="#475569" opacity=".4"/>`);
+      // mountain icon
+      const icx = cx + cw/2, icy = y + imgH/2;
+      p.push(`<path d="M${(icx-5).toFixed(1)} ${(icy+3).toFixed(1)} l3,-5 2,2 3,-4 4,7z" fill="#64748b" opacity=".5"/>`);
+      // title + price
+      if (h > 20) {
+        p.push(`<rect x="${(cx+3).toFixed(1)}" y="${(y+imgH+3).toFixed(1)}" width="${(cw*0.6).toFixed(1)}" height="3" rx="1" fill="#e2e8f0" opacity=".3"/>`);
+        p.push(`<rect x="${(cx+3).toFixed(1)}" y="${(y+imgH+9).toFixed(1)}" width="${(cw*0.3).toFixed(1)}" height="3" rx="1" fill="#6366f1" opacity=".4"/>`);
+      }
+    }
+  }
+
+  // ── Grid layout ────────────────────────────────────────────────────────
+  function drawGridWireframe(p, x, y, w, h) {
+    const cols = 3, rows = 2, gap = 3;
+    const cw = (w - gap*(cols-1))/cols, rh = (h - gap*(rows-1))/rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const gx = x + c*(cw+gap), gy = y + r*(rh+gap);
+      if (gy + rh > y + h + 2) continue;
+      p.push(`<rect x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" width="${cw.toFixed(1)}" height="${rh.toFixed(1)}" rx="2" fill="#334155" opacity=".45"/>`);
+      p.push(`<rect x="${(gx+2).toFixed(1)}" y="${(gy+2).toFixed(1)}" width="${(cw*0.5).toFixed(1)}" height="2" rx="1" fill="#6366f1" opacity=".3"/>`);
+    }
+  }
+
+  // ── Carousel / Slider ──────────────────────────────────────────────────
+  function drawCarouselWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".25"/>`);
+    // main slide image
+    const margin = 12;
+    p.push(`<rect x="${x+margin}" y="${y+3}" width="${w-margin*2}" height="${h-6}" rx="4" fill="#475569" opacity=".4"/>`);
+    // image icon
+    const cx = x + w/2, cy = y + h/2;
+    p.push(`<circle cx="${cx}" cy="${(cy-2).toFixed(1)}" r="${Math.min(4,h*0.12)}" fill="#64748b" opacity=".5"/>`);
+    p.push(`<path d="M${(cx-6).toFixed(1)} ${(cy+4).toFixed(1)} l4,-6 2,3 4,-5 5,8z" fill="#64748b" opacity=".35"/>`);
+    // left/right arrows
+    p.push(`<polygon points="${x+3},${y+h/2} ${x+7},${y+h/2-3} ${x+7},${y+h/2+3}" fill="#94a3b8" opacity=".5"/>`);
+    p.push(`<polygon points="${x+w-3},${y+h/2} ${x+w-7},${y+h/2-3} ${x+w-7},${y+h/2+3}" fill="#94a3b8" opacity=".5"/>`);
+    // dots
+    if (h > 18) {
+      for (let i = 0; i < 4; i++) {
+        const dx = x + w/2 - 9 + i * 6;
+        p.push(`<circle cx="${dx}" cy="${y+h-4}" r="1.5" fill="${i===0?'#6366f1':'#475569'}" opacity="${i===0?'.7':'.4'}"/>`);
+      }
+    }
+  }
+
+  // ── Search bar ─────────────────────────────────────────────────────────
+  function drawSearchWireframe(p, x, y, w, h) {
+    const barH = Math.min(h, 10);
+    const barY = y + (h - barH) / 2;
+    p.push(`<rect x="${x}" y="${barY}" width="${w}" height="${barH}" rx="${barH/2}" fill="#1e293b" stroke="#475569" stroke-width=".5"/>`);
+    // magnifier icon
+    p.push(`<circle cx="${x+8}" cy="${barY+barH/2}" r="2.5" fill="none" stroke="#64748b" stroke-width=".8"/>`);
+    p.push(`<line x1="${x+10}" y1="${barY+barH/2+1.5}" x2="${x+12}" y2="${barY+barH/2+3}" stroke="#64748b" stroke-width=".8"/>`);
+    // placeholder text
+    p.push(`<rect x="${x+16}" y="${barY+barH/2-1.5}" width="${w*0.4}" height="3" rx="1.5" fill="#475569" opacity=".35"/>`);
+  }
+
+  // ── Filter chips / bar ─────────────────────────────────────────────────
+  function drawFilterWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".2"/>`);
+    // filter icon
+    p.push(`<rect x="${x+4}" y="${y+h/2-2}" width="6" height="4" rx="1" fill="#6366f1" opacity=".5"/>`);
+    // chips
+    let cx = x + 14;
+    [0.15, 0.12, 0.18, 0.1].forEach((frac, i) => {
+      const cw = w * frac;
+      if (cx + cw > x + w - 4) return;
+      p.push(`<rect x="${cx.toFixed(1)}" y="${(y+h/2-3).toFixed(1)}" width="${cw.toFixed(1)}" height="6" rx="3" fill="${i===0?'#6366f1':'#475569'}" opacity="${i===0?'.5':'.3'}"/>`);
+      cx += cw + 4;
+    });
+  }
+
+  // ── Mini sidebar ───────────────────────────────────────────────────────
+  function drawSidebarWireframe(p, x, y, w, h) {
+    const sw = Math.min(w * 0.3, 30);
+    p.push(`<rect x="${x}" y="${y}" width="${sw}" height="${h}" rx="2" fill="#0f172a" opacity=".6"/>`);
+    for (let i = 0; i < 5; i++) {
+      const ly = y + 4 + i * Math.min(7, (h-8)/5);
+      if (ly + 3 > y + h) break;
+      p.push(`<rect x="${x+3}" y="${ly}" width="${sw-6}" height="3" rx="1.5" fill="${i===0?'#6366f1':'#334155'}" opacity="${i===0?'.6':'.5'}"/>`);
+    }
+    // content area
+    p.push(`<rect x="${x+sw+2}" y="${y}" width="${w-sw-2}" height="${h}" rx="2" fill="#334155" opacity=".2"/>`);
+  }
+
+  // ── Footer ─────────────────────────────────────────────────────────────
+  function drawFooterWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#0f172a" opacity=".5"/>`);
+    // columns
+    const cols = 3, cw = (w - 16) / cols;
+    for (let i = 0; i < cols; i++) {
+      const fx = x + 4 + i * (cw + 4);
+      p.push(`<rect x="${fx}" y="${y+3}" width="${cw*0.5}" height="3" rx="1" fill="#6366f1" opacity=".35"/>`);
+      for (let j = 0; j < 3; j++) {
+        const fy = y + 9 + j * 5;
+        if (fy + 3 > y + h) break;
+        p.push(`<rect x="${fx}" y="${fy}" width="${cw*0.7}" height="2" rx="1" fill="#475569" opacity=".3"/>`);
+      }
+    }
+  }
+
+  // ── Header bar ─────────────────────────────────────────────────────────
+  function drawHeaderWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#0f172a" opacity=".6"/>`);
+    // logo
+    p.push(`<rect x="${x+4}" y="${y+h/2-3}" width="${w*0.12}" height="6" rx="3" fill="#6366f1" opacity=".7"/>`);
+    // nav links
+    for (let i = 0; i < 4; i++) {
+      p.push(`<rect x="${x+w*0.3+i*w*0.12}" y="${y+h/2-1.5}" width="${w*0.08}" height="3" rx="1.5" fill="#475569" opacity=".4"/>`);
+    }
+    // avatar circle
+    p.push(`<circle cx="${x+w-10}" cy="${y+h/2}" r="4" fill="#475569" opacity=".5"/>`);
+  }
+
+  // ── Tabs ───────────────────────────────────────────────────────────────
+  function drawTabsWireframe(p, x, y, w, h) {
+    // tab bar
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${Math.min(8,h*0.3)}" rx="2" fill="#0f172a" opacity=".4"/>`);
+    const tabW = w / 4;
+    for (let i = 0; i < 4; i++) {
+      const tx = x + i * tabW;
+      p.push(`<rect x="${(tx+4).toFixed(1)}" y="${y+2}" width="${(tabW*0.6).toFixed(1)}" height="3" rx="1" fill="${i===0?'#6366f1':'#475569'}" opacity="${i===0?'.6':'.3'}"/>`);
+    }
+    // active indicator
+    p.push(`<rect x="${x}" y="${y+Math.min(7,h*0.28)}" width="${tabW.toFixed(1)}" height="1" fill="#6366f1" opacity=".7"/>`);
+    // content area
+    if (h > 14) {
+      p.push(`<rect x="${x+4}" y="${y+Math.min(12,h*0.4)}" width="${w*0.7}" height="3" rx="1" fill="#475569" opacity=".25"/>`);
+    }
+  }
+
+  // ── Timeline ───────────────────────────────────────────────────────────
+  function drawTimelineWireframe(p, x, y, w, h) {
+    const lineX = x + 8;
+    p.push(`<line x1="${lineX}" y1="${y+2}" x2="${lineX}" y2="${y+h-2}" stroke="#475569" stroke-width="1" opacity=".4"/>`);
+    const steps = Math.min(4, Math.floor(h / 10));
+    for (let i = 0; i < steps; i++) {
+      const sy = y + 4 + i * ((h - 8) / Math.max(steps - 1, 1));
+      p.push(`<circle cx="${lineX}" cy="${sy}" r="2.5" fill="${i===0?'#6366f1':'#334155'}" stroke="${i===0?'#6366f1':'#475569'}" stroke-width=".5"/>`);
+      p.push(`<rect x="${lineX+6}" y="${sy-1.5}" width="${w*0.5}" height="3" rx="1" fill="#475569" opacity="${i===0?'.5':'.3'}"/>`);
+    }
+  }
+
+  // ── Stepper ────────────────────────────────────────────────────────────
+  function drawStepperWireframe(p, x, y, w, h) {
+    const steps = 4, stepW = w / steps;
+    const cy = y + h / 2;
+    // connecting line
+    p.push(`<line x1="${x+stepW/2}" y1="${cy}" x2="${x+w-stepW/2}" y2="${cy}" stroke="#475569" stroke-width="1"/>`);
+    for (let i = 0; i < steps; i++) {
+      const sx = x + stepW / 2 + i * stepW;
+      const active = i <= 1;
+      p.push(`<circle cx="${sx.toFixed(1)}" cy="${cy}" r="4" fill="${active?'#6366f1':'#1e293b'}" stroke="${active?'#6366f1':'#475569'}" stroke-width=".8"/>`);
+      if (active && i < 1) p.push(`<text x="${sx.toFixed(1)}" y="${(cy+1.5).toFixed(1)}" text-anchor="middle" fill="white" font-size="5">✓</text>`);
+    }
+  }
+
+  // ── Avatar / Profile icon ──────────────────────────────────────────────
+  function drawAvatarWireframe(p, x, y, w, h) {
+    const r = Math.min(h/2 - 2, 12);
+    const cx = x + w/2, cy = y + h/2;
+    p.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#475569" opacity=".4" stroke="#6366f1" stroke-width=".8"/>`);
+    // head
+    p.push(`<circle cx="${cx}" cy="${cy-r*0.2}" r="${r*0.3}" fill="#64748b" opacity=".6"/>`);
+    // body
+    p.push(`<ellipse cx="${cx}" cy="${cy+r*0.5}" rx="${r*0.4}" ry="${r*0.25}" fill="#64748b" opacity=".4"/>`);
+  }
+
+  // ── Profile section ────────────────────────────────────────────────────
+  function drawProfileWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".3"/>`);
+    // avatar
+    const r = Math.min(h/2 - 4, 10);
+    p.push(`<circle cx="${x+4+r}" cy="${y+h/2}" r="${r}" fill="#475569" opacity=".5"/>`);
+    p.push(`<circle cx="${x+4+r}" cy="${y+h/2-r*0.2}" r="${r*0.3}" fill="#64748b" opacity=".6"/>`);
+    // name + info
+    const tx = x + 4 + r*2 + 6;
+    p.push(`<rect x="${tx}" y="${y+h*0.25}" width="${w*0.35}" height="4" rx="2" fill="#e2e8f0" opacity=".3"/>`);
+    p.push(`<rect x="${tx}" y="${y+h*0.55}" width="${w*0.25}" height="3" rx="1.5" fill="#475569" opacity=".3"/>`);
+  }
+
+  // ── Media / Image placeholder ──────────────────────────────────────────
+  function drawMediaWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#475569" opacity=".35"/>`);
+    const cx = x + w/2, cy = y + h/2;
+    p.push(`<circle cx="${cx}" cy="${(cy-3).toFixed(1)}" r="${Math.min(5,h*0.15)}" fill="#64748b" opacity=".5"/>`);
+    p.push(`<path d="M${(cx-8).toFixed(1)} ${(cy+5).toFixed(1)} l5,-8 3,4 5,-6 7,10z" fill="#64748b" opacity=".35"/>`);
+    // play button for video
+    if (w > 60) {
+      p.push(`<polygon points="${cx-3},${cy-4} ${cx-3},${cy+4} ${cx+4},${cy}" fill="white" opacity=".25"/>`);
+    }
+  }
+
+  // ── Image Gallery ──────────────────────────────────────────────────────
+  function drawGalleryWireframe(p, x, y, w, h) {
+    const cols = 3, rows = 2, gap = 2;
+    const cw = (w - gap*(cols-1))/cols, rh = (h - gap*(rows-1))/rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const gx = x + c*(cw+gap), gy = y + r*(rh+gap);
+      if (gy + rh > y + h + 1) continue;
+      p.push(`<rect x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" width="${cw.toFixed(1)}" height="${rh.toFixed(1)}" rx="2" fill="#475569" opacity=".35"/>`);
+      // tiny mountain
+      const mx = gx + cw/2, my = gy + rh/2;
+      p.push(`<path d="M${(mx-3).toFixed(1)} ${(my+2).toFixed(1)} l2,-4 1,1 2,-3 3,6z" fill="#64748b" opacity=".4"/>`);
+    }
+  }
+
+  // ── Map ────────────────────────────────────────────────────────────────
+  function drawMapWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#1a2332" opacity=".6"/>`);
+    // roads
+    p.push(`<line x1="${x+w*0.2}" y1="${y}" x2="${x+w*0.8}" y2="${y+h}" stroke="#334155" stroke-width="1.5"/>`);
+    p.push(`<line x1="${x}" y1="${y+h*0.4}" x2="${x+w}" y2="${y+h*0.6}" stroke="#334155" stroke-width="1"/>`);
+    // pin
+    const px = x + w * 0.5, py = y + h * 0.4;
+    p.push(`<circle cx="${px}" cy="${py}" r="3" fill="#ef4444" opacity=".7"/>`);
+    p.push(`<circle cx="${px}" cy="${py}" r="1.2" fill="white" opacity=".5"/>`);
+  }
+
+  // ── Calendar ───────────────────────────────────────────────────────────
+  function drawCalendarWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".3"/>`);
+    // header
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${Math.min(8,h*0.2)}" rx="3" fill="#6366f1" opacity=".3"/>`);
+    p.push(`<rect x="${x+w*0.3}" y="${y+2}" width="${w*0.4}" height="3" rx="1" fill="white" opacity=".2"/>`);
+    // day grid
+    const startY = y + Math.min(10, h*0.25);
+    const cols = 7, cellW = (w-4)/cols, cellH = Math.min(6, (y+h-startY-2)/4);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < cols; c++) {
+      const dy = startY + r * (cellH + 1);
+      if (dy + cellH > y + h) break;
+      const dx = x + 2 + c * cellW;
+      const today = r === 1 && c === 3;
+      p.push(`<rect x="${dx.toFixed(1)}" y="${dy.toFixed(1)}" width="${(cellW-1).toFixed(1)}" height="${cellH.toFixed(1)}" rx="1" fill="${today?'#6366f1':'#1e293b'}" opacity="${today?'.6':'.3'}"/>`);
+    }
+  }
+
+  // ── Pricing cards ──────────────────────────────────────────────────────
+  function drawPricingWireframe(p, x, y, w, h) {
+    const cols = 3, gap = 4, cw = (w - gap*(cols-1))/cols;
+    for (let i = 0; i < cols; i++) {
+      const cx = x + i * (cw + gap);
+      const featured = i === 1;
+      p.push(`<rect x="${cx.toFixed(1)}" y="${featured?y-1:y}" width="${cw.toFixed(1)}" height="${featured?h+1:h}" rx="3" fill="#334155" opacity="${featured?'.55':'.35'}" ${featured?'stroke="#6366f1" stroke-width=".8"':''}/>`);
+      // plan name
+      p.push(`<rect x="${(cx+4).toFixed(1)}" y="${y+3}" width="${(cw*0.5).toFixed(1)}" height="3" rx="1" fill="${featured?'#6366f1':'#475569'}" opacity=".5"/>`);
+      // price
+      p.push(`<rect x="${(cx+4).toFixed(1)}" y="${y+9}" width="${(cw*0.35).toFixed(1)}" height="4" rx="1" fill="#e2e8f0" opacity=".3"/>`);
+      // features list
+      for (let f = 0; f < 3; f++) {
+        const fy = y + 17 + f * 5;
+        if (fy + 3 > y + h - 4) break;
+        p.push(`<rect x="${(cx+4).toFixed(1)}" y="${fy}" width="${(cw*0.7).toFixed(1)}" height="2" rx="1" fill="#475569" opacity=".25"/>`);
+      }
+      // CTA
+      if (h > 30) p.push(`<rect x="${(cx+4).toFixed(1)}" y="${y+h-8}" width="${(cw-8).toFixed(1)}" height="5" rx="2.5" fill="${featured?'#6366f1':'#475569'}" opacity="${featured?'.6':'.3'}"/>`);
+    }
+  }
+
+  // ── Rating / Reviews ───────────────────────────────────────────────────
+  function drawRatingWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".3"/>`);
+    // stars
+    const starY = y + 4;
+    for (let i = 0; i < 5; i++) {
+      p.push(`<text x="${x+5+i*7}" y="${starY+5}" font-size="6" fill="${i<4?'#fbbf24':'#475569'}" opacity=".6">★</text>`);
+    }
+    // review text lines
+    if (h > 16) {
+      p.push(`<rect x="${x+4}" y="${starY+10}" width="${w*0.8}" height="2" rx="1" fill="#475569" opacity=".25"/>`);
+      p.push(`<rect x="${x+4}" y="${starY+15}" width="${w*0.6}" height="2" rx="1" fill="#475569" opacity=".2"/>`);
+    }
+  }
+
+  // ── Notification / Alert ───────────────────────────────────────────────
+  function drawNotificationWireframe(p, x, y, w, h) {
+    const barH = Math.min(h, 12);
+    const barY = y + (h - barH) / 2;
+    p.push(`<rect x="${x}" y="${barY}" width="${w}" height="${barH}" rx="${barH/2}" fill="#6366f1" opacity=".15" stroke="#6366f1" stroke-width=".5"/>`);
+    // icon circle
+    p.push(`<circle cx="${x+barH/2+2}" cy="${barY+barH/2}" r="${barH*0.25}" fill="#6366f1" opacity=".5"/>`);
+    // text
+    p.push(`<rect x="${x+barH+4}" y="${barY+barH/2-1.5}" width="${w*0.5}" height="3" rx="1.5" fill="#6366f1" opacity=".3"/>`);
+    // dismiss X
+    p.push(`<rect x="${x+w-barH/2-2}" y="${barY+barH/2-1.5}" width="3" height="3" rx="1" fill="#475569" opacity=".4"/>`);
+  }
+
+  // ── Progress bar ───────────────────────────────────────────────────────
+  function drawProgressWireframe(p, x, y, w, h) {
+    const barH = Math.min(6, h * 0.4);
+    const barY = y + (h - barH) / 2;
+    // track
+    p.push(`<rect x="${x+4}" y="${barY}" width="${w-8}" height="${barH}" rx="${barH/2}" fill="#1e293b"/>`);
+    // fill (65%)
+    p.push(`<rect x="${x+4}" y="${barY}" width="${(w-8)*0.65}" height="${barH}" rx="${barH/2}" fill="#6366f1" opacity=".6"/>`);
+    // label
+    if (h > barH + 6) {
+      p.push(`<rect x="${x+4}" y="${barY-6}" width="${w*0.25}" height="3" rx="1.5" fill="#475569" opacity=".35"/>`);
+    }
+  }
+
+  // ── Login / Auth form ──────────────────────────────────────────────────
+  function drawLoginWireframe(p, x, y, w, h) {
+    // centered card
+    const cw = Math.min(w * 0.65, w - 8), ch = h - 4;
+    const cx = x + (w - cw) / 2, cy = y + 2;
+    p.push(`<rect x="${cx.toFixed(1)}" y="${cy}" width="${cw.toFixed(1)}" height="${ch}" rx="4" fill="#334155" opacity=".45"/>`);
+    // avatar circle
+    p.push(`<circle cx="${cx+cw/2}" cy="${cy+ch*0.15}" r="${Math.min(5,ch*0.1)}" fill="#475569" opacity=".5"/>`);
+    // email input
+    if (ch > 20) {
+      p.push(`<rect x="${cx+6}" y="${cy+ch*0.3}" width="${cw-12}" height="${Math.min(7,ch*0.15)}" rx="2" fill="#1e293b" stroke="#475569" stroke-width=".5"/>`);
+    }
+    // password input
+    if (ch > 30) {
+      p.push(`<rect x="${cx+6}" y="${cy+ch*0.5}" width="${cw-12}" height="${Math.min(7,ch*0.15)}" rx="2" fill="#1e293b" stroke="#475569" stroke-width=".5"/>`);
+    }
+    // login button
+    if (ch > 25) {
+      p.push(`<rect x="${cx+6}" y="${cy+ch*0.72}" width="${cw-12}" height="${Math.min(7,ch*0.14)}" rx="3" fill="#6366f1" opacity=".7"/>`);
+    }
+  }
+
+  // ── Cart / Checkout ────────────────────────────────────────────────────
+  function drawCartWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".25"/>`);
+    // cart items
+    const items = Math.min(3, Math.floor(h / 12));
+    for (let i = 0; i < items; i++) {
+      const iy = y + 3 + i * (h * 0.25 + 2);
+      if (iy + h * 0.2 > y + h - 8) break;
+      // thumb
+      p.push(`<rect x="${x+4}" y="${iy}" width="${h*0.18}" height="${h*0.18}" rx="2" fill="#475569" opacity=".4"/>`);
+      // name + price
+      p.push(`<rect x="${x+4+h*0.22}" y="${iy+1}" width="${w*0.35}" height="3" rx="1" fill="#e2e8f0" opacity=".25"/>`);
+      p.push(`<rect x="${x+w-20}" y="${iy+1}" width="14" height="3" rx="1" fill="#6366f1" opacity=".35"/>`);
+    }
+    // total + checkout button at bottom
+    if (h > 24) {
+      p.push(`<line x1="${x+4}" y1="${y+h-10}" x2="${x+w-4}" y2="${y+h-10}" stroke="#475569" stroke-width=".5"/>`);
+      p.push(`<rect x="${x+w*0.5}" y="${y+h-8}" width="${w*0.45}" height="5" rx="2.5" fill="#6366f1" opacity=".6"/>`);
+    }
+  }
+
+  // ── Chat / Messaging ───────────────────────────────────────────────────
+  function drawChatWireframe(p, x, y, w, h) {
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#334155" opacity=".25"/>`);
+    // incoming message
+    p.push(`<rect x="${x+4}" y="${y+4}" width="${w*0.55}" height="${Math.min(8,h*0.2)}" rx="4" fill="#1e293b"/>`);
+    p.push(`<rect x="${x+8}" y="${y+6}" width="${w*0.35}" height="2" rx="1" fill="#475569" opacity=".4"/>`);
+    // outgoing message
+    if (h > 18) {
+      p.push(`<rect x="${x+w*0.35}" y="${y+h*0.4}" width="${w*0.55}" height="${Math.min(8,h*0.2)}" rx="4" fill="#6366f1" opacity=".25"/>`);
+      p.push(`<rect x="${x+w*0.4}" y="${y+h*0.4+2}" width="${w*0.35}" height="2" rx="1" fill="#818cf8" opacity=".4"/>`);
+    }
+    // input bar
+    if (h > 22) {
+      p.push(`<rect x="${x+4}" y="${y+h-8}" width="${w-20}" height="6" rx="3" fill="#1e293b" stroke="#475569" stroke-width=".5"/>`);
+      p.push(`<rect x="${x+w-14}" y="${y+h-8}" width="10" height="6" rx="3" fill="#6366f1" opacity=".5"/>`);
+    }
+  }
+
+  // ── Smart fallback: guess from component name ──────────────────────────
+  function drawSmartFallback(p, x, y, w, h, comp) {
+    const name = ((comp && comp.name) || '').toLowerCase();
+    // Try to infer from the component name
+    if (name.includes('hero') || name.includes('banner'))   return drawHeroWireframe(p,x,y,w,h);
+    if (name.includes('table'))                              return drawTableWireframe(p,x,y,w,h);
+    if (name.includes('stat') || name.includes('kpi') || name.includes('metric')) return drawStatsWireframe(p,x,y,w,h);
+    if (name.includes('chart') || name.includes('graph') || name.includes('analytic')) return drawChartWireframe(p,x,y,w,h);
+    if (name.includes('card') || name.includes('product'))   return drawProductCardWireframe(p,x,y,w,h);
+    if (name.includes('carousel') || name.includes('slider'))return drawCarouselWireframe(p,x,y,w,h);
+    if (name.includes('search'))                             return drawSearchWireframe(p,x,y,w,h);
+    if (name.includes('filter'))                             return drawFilterWireframe(p,x,y,w,h);
+    if (name.includes('form') || name.includes('input'))     return drawFormWireframe(p,x,y,w,h);
+    if (name.includes('list') || name.includes('feed'))      return drawListWireframe(p,x,y,w,h);
+    if (name.includes('profile') || name.includes('user'))   return drawProfileWireframe(p,x,y,w,h);
+    if (name.includes('avatar'))                             return drawAvatarWireframe(p,x,y,w,h);
+    if (name.includes('gallery'))                            return drawGalleryWireframe(p,x,y,w,h);
+    if (name.includes('image') || name.includes('photo') || name.includes('media') || name.includes('video')) return drawMediaWireframe(p,x,y,w,h);
+    if (name.includes('map') || name.includes('location'))   return drawMapWireframe(p,x,y,w,h);
+    if (name.includes('calendar') || name.includes('date'))  return drawCalendarWireframe(p,x,y,w,h);
+    if (name.includes('pric'))                               return drawPricingWireframe(p,x,y,w,h);
+    if (name.includes('review') || name.includes('rating') || name.includes('star')) return drawRatingWireframe(p,x,y,w,h);
+    if (name.includes('notification') || name.includes('alert') || name.includes('toast')) return drawNotificationWireframe(p,x,y,w,h);
+    if (name.includes('progress') || name.includes('loading'))return drawProgressWireframe(p,x,y,w,h);
+    if (name.includes('tab'))                                return drawTabsWireframe(p,x,y,w,h);
+    if (name.includes('timeline') || name.includes('history'))return drawTimelineWireframe(p,x,y,w,h);
+    if (name.includes('step') || name.includes('wizard'))    return drawStepperWireframe(p,x,y,w,h);
+    if (name.includes('login') || name.includes('signup') || name.includes('auth') || name.includes('register')) return drawLoginWireframe(p,x,y,w,h);
+    if (name.includes('cart') || name.includes('checkout') || name.includes('basket')) return drawCartWireframe(p,x,y,w,h);
+    if (name.includes('chat') || name.includes('message'))   return drawChatWireframe(p,x,y,w,h);
+    if (name.includes('footer'))                             return drawFooterWireframe(p,x,y,w,h);
+    if (name.includes('header') || name.includes('navbar'))  return drawHeaderWireframe(p,x,y,w,h);
+    if (name.includes('sidebar') || name.includes('menu'))   return drawSidebarWireframe(p,x,y,w,h);
+    if (name.includes('modal') || name.includes('dialog') || name.includes('popup')) return drawModalWireframe(p,x,y,w,h);
+    if (name.includes('detail') || name.includes('info'))    return drawDetailWireframe(p,x,y,w,h);
+    // true fallback
+    return drawCardWireframe(p, x, y, w, h, name);
+  }
+
+  function pushCards(parts, x, y, w, h, count) {
+    const gap = 4;
+    const cw  = (w - gap * (count - 1)) / count;
+    for (let i = 0; i < count; i++) {
+      const cx = x + i * (cw + gap);
+      parts.push(`<rect x="${cx.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${h}" rx="4" fill="#334155" opacity=".55"/>`);
+      parts.push(`<rect x="${(cx+4).toFixed(1)}" y="${y+4}" width="${(cw*0.55).toFixed(1)}" height="4" rx="2" fill="#6366f1" opacity=".4"/>`);
+      parts.push(`<rect x="${(cx+4).toFixed(1)}" y="${y+12}" width="${(cw*0.8).toFixed(1)}" height="3" rx="1.5" fill="#475569" opacity=".4"/>`);
+      parts.push(`<rect x="${(cx+4).toFixed(1)}" y="${y+19}" width="${(cw*0.6).toFixed(1)}" height="3" rx="1.5" fill="#475569" opacity=".3"/>`);
+    }
+  }
+
+  // ── User Journeys ──────────────────────────────────────────────────────
+  function renderJourneys(d) {
+    const journeys = d.user_journey?.journeys || [];
+    const personas = d.user_journey?.personas || [];
+    const c = document.getElementById('journeys-container');
+
+    if (!journeys.length) { c.innerHTML = emptyState('No user journeys generated'); return; }
+
+    c.innerHTML = journeys.map(j => {
+      const persona = personas.find(p => p.name === j.persona);
+      return `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <!-- Header -->
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-semibold text-slate-100">${esc(j.name)}</h3>
+              <p class="text-sm text-slate-400 mt-0.5">${esc(j.goal)}</p>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="inline-block text-xs bg-purple-500/20 text-purple-300 px-2.5 py-1 rounded-full font-medium">${esc(j.persona)}</span>
+              ${persona?.role ? `<p class="text-xs text-slate-500 mt-1">${esc(persona.role)}</p>` : ''}
+            </div>
+          </div>
+
+          <!-- Persona goals / pain points -->
+          ${persona ? `
+            <div class="flex gap-3 mb-4 text-xs">
+              ${persona.goals?.length ? `
+                <div class="flex-1 bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-2">
+                  <div class="text-emerald-400 font-semibold mb-1">Goals</div>
+                  <ul class="space-y-0.5 text-slate-400">
+                    ${persona.goals.slice(0,3).map(g=>`<li>• ${esc(g)}</li>`).join('')}
+                  </ul>
+                </div>` : ''}
+              ${persona.pain_points?.length ? `
+                <div class="flex-1 bg-red-500/5 border border-red-500/20 rounded-lg p-2">
+                  <div class="text-red-400 font-semibold mb-1">Pain Points</div>
+                  <ul class="space-y-0.5 text-slate-400">
+                    ${persona.pain_points.slice(0,3).map(p=>`<li>• ${esc(p)}</li>`).join('')}
+                  </ul>
+                </div>` : ''}
+            </div>` : ''}
+
+          <!-- Steps -->
+          <div class="flex items-start overflow-x-auto pb-2">
+            ${(j.steps || []).map((step, i) => `
+              <div class="flex items-start shrink-0">
+                <div class="journey-step bg-slate-800 border border-slate-700 rounded-lg p-3">
+                  <div class="flex items-center gap-1.5 mb-1.5">
+                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold shrink-0">${step.step_number ?? i + 1}</span>
+                    <span class="text-xs font-semibold text-indigo-300 truncate">${esc(step.page)}</span>
+                  </div>
+                  <p class="text-xs text-slate-300 line-clamp-2">${esc(step.action)}</p>
+                  ${step.expected_outcome ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${esc(step.expected_outcome)}</p>` : ''}
+                  ${step.data_involved ? `<div class="mt-1.5 text-xs text-amber-400/80 truncate" title="${esc(step.data_involved)}">${esc(step.data_involved)}</div>` : ''}
+                </div>
+                ${i < (j.steps || []).length - 1 ? `
+                  <div class="flex items-center px-1 pt-4">
+                    <div class="w-5 h-px bg-slate-600"></div>
+                    <svg class="w-3 h-3 text-slate-600 -ml-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ── Knowledge Graph ────────────────────────────────────────────────────
+  function renderKnowledgeGraph(d) {
+    const entities = d.knowledge_graph?.entities || [];
+    const rels     = d.knowledge_graph?.relationships || [];
+    const svg      = d3.select('#kg-svg');
+    svg.selectAll('*').remove();
+
+    if (!entities.length) {
+      svg.append('text').attr('x', '50%').attr('y', '50%')
+        .attr('text-anchor', 'middle').attr('fill', '#475569').attr('font-size', 14)
+        .text('No knowledge graph data');
+      return;
+    }
+
+    document.getElementById('kg-legend').classList.remove('hidden');
+
+    const rect  = document.getElementById('tab-graph').getBoundingClientRect();
+    const W = rect.width || 800, H = rect.height || 600;
+
+    // Zoom
+    kgZoomBehavior = d3.zoom().scaleExtent([0.15, 4]).on('zoom', e => kgSvgGroup.attr('transform', e.transform));
+    svg.call(kgZoomBehavior);
+
+    kgSvgGroup = svg.append('g');
+
+    // Arrow markers
+    const defs = svg.append('defs');
+    const relTypes = [
+      { id: 'arr-one', color: '#64748b' },
+      { id: 'arr-many', color: '#818cf8' },
+      { id: 'arr-mm', color: '#a78bfa' },
+    ];
+    relTypes.forEach(({ id, color }) =>
+      defs.append('marker').attr('id', id)
+        .attr('viewBox','0 -5 10 10').attr('refX', 22).attr('refY', 0)
+        .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto')
+        .append('path').attr('d', 'M0,-5L10,0L0,5').attr('fill', color)
+    );
+
+    // Nodes & links
+    const nodes = entities.map(e => ({ ...e, id: e.name, r: 22 + Math.min((e.fields?.length || 0) * 2, 20) }));
+    const links = rels.map(r => ({
+      source: r.from_entity, target: r.to_entity,
+      type: r.type, foreign_key: r.foreign_key,
+    }));
+
+    const palette = d3.schemeTableau10;
+    const color = name => palette[Math.abs(hashStr(name)) % palette.length];
+
+    // Simulation
+    if (d3Simulation) d3Simulation.stop();
+    d3Simulation = d3.forceSimulation(nodes)
+      .force('link',      d3.forceLink(links).id(n => n.id).distance(180))
+      .force('charge',    d3.forceManyBody().strength(-500))
+      .force('center',    d3.forceCenter(W / 2, H / 2))
+      .force('collision', d3.forceCollide().radius(n => n.r + 12));
+
+    // Links
+    const linkSel = kgSvgGroup.append('g').selectAll('g').data(links).join('g');
+
+    linkSel.append('line')
+      .attr('stroke', d => relStroke(d.type))
+      .attr('stroke-width', 1.5)
+      .attr('stroke-dasharray', d => d.type === 'many-to-many' ? '5,3' : null)
+      .attr('marker-end', d => `url(#${relArrow(d.type)})`);
+
+    linkSel.append('text')
+      .attr('fill', '#475569').attr('font-size', 9).attr('text-anchor', 'middle')
+      .attr('dy', -4).text(d => d.type);
+
+    // Nodes
+    const nodeSel = kgSvgGroup.append('g').selectAll('g').data(nodes).join('g')
+      .style('cursor', 'pointer')
+      .call(d3.drag()
+        .on('start', (ev, d) => { if (!ev.active) d3Simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+        .on('drag',  (ev, d) => { d.fx = ev.x; d.fy = ev.y; })
+        .on('end',   (ev, d) => { if (!ev.active) d3Simulation.alphaTarget(0); d.fx = null; d.fy = null; })
+      )
+      .on('click', (_, d) => showEntityPanel(d));
+
+    nodeSel.append('circle')
+      .attr('r', d => d.r)
+      .attr('fill',   d => color(d.id) + '28')
+      .attr('stroke', d => color(d.id))
+      .attr('stroke-width', 2);
+
+    nodeSel.append('text')
+      .attr('text-anchor', 'middle').attr('dy', '-0.15em')
+      .attr('fill', '#e2e8f0').attr('font-size', 11).attr('font-weight', 700)
+      .text(d => d.id.length > 12 ? d.id.slice(0, 10) + '…' : d.id);
+
+    nodeSel.append('text')
+      .attr('text-anchor', 'middle').attr('dy', '1.1em')
+      .attr('fill', '#94a3b8').attr('font-size', 9)
+      .text(d => `${d.fields?.length || 0} fields`);
+
+    d3Simulation.on('tick', () => {
+      linkSel.select('line')
+        .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+        .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+      linkSel.select('text')
+        .attr('x', d => (d.source.x + d.target.x) / 2)
+        .attr('y', d => (d.source.y + d.target.y) / 2);
+      nodeSel.attr('transform', d => `translate(${d.x},${d.y})`);
+    });
+  }
+
+  function relStroke(type) {
+    return type === 'one-to-many' ? '#818cf8' : type === 'many-to-many' ? '#a78bfa' : '#64748b';
+  }
+  function relArrow(type) {
+    return type === 'one-to-many' ? 'arr-many' : type === 'many-to-many' ? 'arr-mm' : 'arr-one';
+  }
+
+  function showEntityPanel(entity) {
+    const panel = document.getElementById('entity-panel');
+    document.getElementById('ep-name').textContent = entity.name;
+    document.getElementById('ep-fields').innerHTML = (entity.fields || []).map(f => `
+      <div class="flex items-baseline justify-between py-0.5 border-b border-slate-800 last:border-0 gap-2">
+        <span class="text-slate-300 text-xs truncate">${esc(f.name)}${f.required ? '<span class="text-red-400 ml-0.5">*</span>' : ''}</span>
+        <span class="text-slate-500 text-xs shrink-0">${esc(f.type)}</span>
+      </div>
+    `).join('');
+    panel.classList.remove('hidden');
+  }
+
+  function kgZoom(factor) {
+    if (!kgZoomBehavior) return;
+    d3.select('#kg-svg').transition().duration(300).call(kgZoomBehavior.scaleBy, factor);
+  }
+  function kgReset() {
+    if (!kgZoomBehavior) return;
+    d3.select('#kg-svg').transition().duration(400).call(kgZoomBehavior.transform, d3.zoomIdentity);
+  }
+
+  // ── Backend ────────────────────────────────────────────────────────────
+  function renderBackend(d) {
+    const modules = d.backend?.modules || [];
+    const c = document.getElementById('backend-container');
+
+    if (!modules.length) { c.innerHTML = emptyState('No backend data generated'); return; }
+
+    const METHOD_COLOR = { GET:'emerald', POST:'blue', PUT:'amber', PATCH:'amber', DELETE:'red' };
+
+    c.innerHTML = modules.map(mod => `
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+          <h3 class="font-semibold text-slate-100">${esc(mod.entity || mod.name || 'Module')}</h3>
+          <span class="text-xs text-slate-500">${mod.endpoints?.length || 0} endpoints</span>
+        </div>
+        <div class="divide-y divide-slate-800">
+          ${(mod.endpoints || []).map(ep => {
+            const mc = METHOD_COLOR[ep.method?.toUpperCase()] || 'slate';
+            return `
+              <div class="px-4 py-2.5 flex items-start gap-3 hover:bg-slate-800/40 transition-colors">
+                <span class="text-xs font-bold px-1.5 py-0.5 rounded shrink-0 mt-0.5
+                  bg-${mc}-500/15 text-${mc}-400">${esc(ep.method)}</span>
+                <div class="min-w-0">
+                  <code class="text-xs text-slate-300">${esc(ep.path)}</code>
+                  ${ep.description ? `<p class="text-xs text-slate-500 mt-0.5 truncate">${esc(ep.description)}</p>` : ''}
+                </div>
+                ${ep.auth_required ? '<span class="ml-auto text-xs text-amber-500 shrink-0">🔒</span>' : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('cnt-backend').textContent =
+      modules.reduce((s, m) => s + (m.endpoints?.length || 0), 0);
+  }
+
+  // ── Tests ──────────────────────────────────────────────────────────────
+  function renderTests(d) {
+    const results = d.test_results || d.tests || {};
+    const c = document.getElementById('tests-container');
+
+    // New pipeline: test_results = { checks: [{name, passed, details}], passed_count, total_count, overall_verdict }
+    const checks = results.checks || results.phase1_results || [];
+    const verdict = results.overall_verdict || (results.phase1_pass ? 'pass' : 'fail');
+
+    if (!checks.length && !Object.keys(results).length) {
+      c.innerHTML = emptyState('No test results available');
+      return;
+    }
+
+    // If the data has the old category-based format (frontend/backend/integration/database arrays)
+    const oldCats = ['frontend','backend','integration','database'];
+    const isOldFormat = oldCats.some(k => Array.isArray(results[k]));
+
+    if (isOldFormat) {
+      // Legacy rendering
+      const cats = [
+        { key: 'frontend',    label: 'Frontend',    icon: '🖥️', color: 'blue' },
+        { key: 'backend',     label: 'Backend',     icon: '⚙️',  color: 'green' },
+        { key: 'integration', label: 'Integration', icon: '🔗', color: 'purple' },
+        { key: 'database',    label: 'Database',    icon: '🗄️', color: 'amber' },
+      ];
+      const total = cats.reduce((s, cat) => s + (results[cat.key]?.length || 0), 0);
+      c.innerHTML = `
+        <div class="grid grid-cols-4 gap-3 mb-6">
+          ${cats.map(cat => `
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+              <div class="text-2xl mb-1">${cat.icon}</div>
+              <div class="text-2xl font-bold text-slate-100">${results[cat.key]?.length || 0}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${cat.label}</div>
+            </div>
+          `).join('')}
+        </div>
+        ${cats.map(cat => {
+          const list = results[cat.key] || [];
+          if (!list.length) return '';
+          return `
+            <div class="mb-5">
+              <h3 class="text-sm font-semibold text-slate-300 mb-2">${cat.icon} ${cat.label} Tests</h3>
+              <div class="space-y-2">
+                ${list.map(t => `
+                  <div class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2.5 flex items-start gap-3">
+                    <span class="text-xs text-slate-500 bg-slate-800 px-1.5 py-0.5 rounded shrink-0 mt-0.5">${esc(t.type || 'unit')}</span>
+                    <div>
+                      <p class="text-sm text-slate-200 font-medium">${esc(t.name || t.title || '')}</p>
+                      ${t.description ? `<p class="text-xs text-slate-500 mt-0.5">${esc(t.description)}</p>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+      document.getElementById('cnt-tests').textContent = total;
+      return;
+    }
+
+    // New check-based format
+    const passedCount = checks.filter(c => c.passed).length;
+    const totalCount = checks.length;
+    const allPassed = verdict === 'pass' || passedCount === totalCount;
+
+    c.innerHTML = `
+      <!-- Summary banner -->
+      <div class="flex items-center gap-4 mb-6 p-4 rounded-xl border ${allPassed
+        ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-amber-500/5 border-amber-500/20'}">
+        <div class="text-4xl">${allPassed ? '✅' : '⚠️'}</div>
+        <div>
+          <div class="text-lg font-bold ${allPassed ? 'text-emerald-400' : 'text-amber-400'}">
+            ${allPassed ? 'All Checks Passed' : 'Some Checks Failed'}
+          </div>
+          <div class="text-sm text-slate-400">${passedCount} / ${totalCount} checks passed</div>
+        </div>
+      </div>
+
+      <!-- Individual checks -->
+      <div class="space-y-2">
+        ${checks.map(check => `
+          <div class="bg-slate-900 border border-slate-800 rounded-lg px-4 py-3 flex items-start gap-3">
+            <span class="text-base shrink-0 mt-0.5">${check.passed ? '✓' : '✗'}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-medium ${check.passed ? 'text-emerald-400' : 'text-red-400'}">${esc(check.name || '')}</span>
+              </div>
+              ${check.details ? `<p class="text-xs text-slate-500 mt-0.5">${esc(typeof check.details === 'string' ? check.details : JSON.stringify(check.details))}</p>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    document.getElementById('cnt-tests').textContent = totalCount;
+  }
+
+  // ── Generated Files ────────────────────────────────────────────────────
+  function renderFiles(d) {
+    const files = d.generated_files || [];
+    const structure = d.project_structure || [];
+    const c = document.getElementById('files-container');
+
+    if (!files.length && !structure.length) {
+      c.innerHTML = emptyState('No generated files');
+      return;
+    }
+
+    const LANG_ICON = {
+      javascript: '🟨', typescript: '🔷', python: '🐍', html: '🌐',
+      css: '🎨', json: '📋', sql: '🗃️', markdown: '📝', yaml: '⚙️',
+    };
+
+    c.innerHTML = `
+      <!-- Project structure overview -->
+      ${structure.length ? `
+        <div class="mb-6">
+          <h3 class="text-sm font-semibold text-slate-300 mb-3">📁 Project Structure</h3>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-400 space-y-0.5">
+            ${structure.map(f => `
+              <div class="flex items-center gap-2 py-0.5">
+                <span class="text-slate-600 select-none">${LANG_ICON[(f.language || '').toLowerCase()] || '📄'}</span>
+                <span class="text-indigo-400">${esc(f.path)}</span>
+                ${f.description ? `<span class="text-slate-600 ml-2">— ${esc(f.description)}</span>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Generated file contents -->
+      <h3 class="text-sm font-semibold text-slate-300 mb-3">📝 Generated Files (${files.length})</h3>
+      <div class="space-y-3">
+        ${files.map((file, idx) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 cursor-pointer hover:bg-slate-800/40 transition-colors"
+                 onclick="toggleFileContent(${idx})">
+              <div class="flex items-center gap-2 min-w-0">
+                <span>${LANG_ICON[(file.language || '').toLowerCase()] || '📄'}</span>
+                <code class="text-xs text-indigo-400 truncate">${esc(file.path)}</code>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs text-slate-500 bg-slate-800 px-1.5 py-0.5 rounded">${esc(file.language || 'text')}</span>
+                <span id="file-chevron-${idx}" class="text-slate-500 text-xs transition-transform">▶</span>
+              </div>
+            </div>
+            <div id="file-content-${idx}" class="hidden">
+              <pre class="p-4 text-xs text-slate-300 overflow-x-auto leading-relaxed max-h-96"><code>${esc(file.content || '')}</code></pre>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function toggleFileContent(idx) {
+    const content = document.getElementById(`file-content-${idx}`);
+    const chevron = document.getElementById(`file-chevron-${idx}`);
+    if (!content) return;
+    const isHidden = content.classList.toggle('hidden');
+    if (chevron) chevron.textContent = isHidden ? '▶' : '▼';
+  }
+
+  // ── Raw JSON ───────────────────────────────────────────────────────────
+  function renderRawJson(d) {
+    document.getElementById('raw-json').textContent = JSON.stringify(d, null, 2);
+  }
+
+  // ── Tab Switching ──────────────────────────────────────────────────────
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-panel').forEach(p =>
+      p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+    // Graph needs dimensions — render after it becomes visible
+    if (tab === 'graph' && currentDesign) setTimeout(() => renderKnowledgeGraph(currentDesign), 30);
+  }
+
+  // ── Counts ─────────────────────────────────────────────────────────────
+  function updateCounts(d) {
+    document.getElementById('cnt-pages').textContent    = d.frontend?.pages?.length || 0;
+    document.getElementById('cnt-journeys').textContent = d.user_journey?.journeys?.length || 0;
+    document.getElementById('cnt-graph').textContent    = d.knowledge_graph?.entities?.length || 0;
+    document.getElementById('cnt-files').textContent    = d.generated_files?.length || 0;
+    // tests count is set inside renderTests()
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────
+  function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function hashStr(s) {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = Math.imul(31, h) + s.charCodeAt(i) | 0;
+    return h;
+  }
+
+  function emptyState(msg) {
+    return `<div class="flex flex-col items-center justify-center py-20 text-slate-600 col-span-full">
+      <svg class="w-14 h-14 mb-3 opacity-30" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+      </svg>
+      <p class="text-sm">${msg}</p>
+    </div>`;
+  }
+
+  function showEmptyState() {
+    document.getElementById('pages-grid').innerHTML = emptyState('Enter requirements and click Generate');
+  }
+
+  function clearResults() {
+    ['pages-grid','journeys-container','backend-container','tests-container','files-container']
+      .forEach(id => { document.getElementById(id).innerHTML = ''; });
+    document.getElementById('raw-json').textContent = '';
+    d3.select('#kg-svg').selectAll('*').remove();
+    document.getElementById('kg-legend').classList.add('hidden');
+    document.getElementById('entity-panel').classList.add('hidden');
+    ['cnt-pages','cnt-journeys','cnt-graph','cnt-backend','cnt-tests','cnt-files']
+      .forEach(id => { document.getElementById(id).textContent = '0'; });
+  }
+
+  function setWsLabel(text, color) {
+    const el = document.getElementById('ws-status');
+    el.textContent = text;
+    el.className = `text-sm font-mono text-${color}-400`;
+  }
+
+  function setStatus(msg, color = 'slate') {
+    document.getElementById('session-info').innerHTML =
+      `<span class="text-${color}-400">${esc(msg)}</span>`;
+  }
+
+  function showValidationErrors(errors) {
+    document.getElementById('session-info').innerHTML = `
+      <div class="text-amber-400 font-semibold mb-1">⚠ ${errors.length} validation issue(s)</div>
+      ${errors.slice(0, 4).map(e => `<div class="text-amber-300/60 truncate">· ${esc(String(e))}</div>`).join('')}
+    `;
+  }
+
+  function loadSample() {
+    document.getElementById('user-input').value =
+      'Build an e-commerce platform with product catalog, shopping cart, checkout, ' +
+      'order tracking, user accounts with authentication, customer reviews, and an ' +
+      'admin dashboard with analytics, product management, and order management.';
+  }
+
+  // ── Page Detail Modal ──────────────────────────────────────────────────
+  function showPageDetail(pageIdx) {
+    if (!currentDesign?.frontend?.pages?.[pageIdx]) return;
+    const page = currentDesign.frontend.pages[pageIdx];
+    const sections = page.sections || [];
+    const navLinks = page.navigation_links || [];
+    const theme = currentDesign.theme || {};
+
+    // Expanded SVG mockup at larger scale
+    const expandedSvg = `<svg width="100%" height="280" viewBox="0 0 480 280" xmlns="http://www.w3.org/2000/svg">
+      <rect width="480" height="280" fill="#1e293b" rx="8"/>
+      ${pageMockupSvgLarge(page)}
+    </svg>`;
+
+    const SECTION_ICONS = {
+      header: '🏷️', hero: '🖼️', nav: '🧭', form: '📝', list: '📋',
+      detail: '📄', footer: '🦶', sidebar: '📐', modal: '💬',
+      chart: '📊', cta: '🎯', default: '🧩'
+    };
+
+    const overlay = document.createElement('div');
+    overlay.id = 'page-detail-overlay';
+    overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm';
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+
+    overlay.innerHTML = `
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+          <div>
+            <h2 class="font-bold text-lg text-slate-100">${esc(page.name)}</h2>
+            <code class="text-xs text-indigo-400">${esc(page.file || page.name + '.html')}</code>
+          </div>
+          <div class="flex items-center gap-3">
+            ${page.auth_required
+              ? '<span class="text-xs bg-amber-500/15 text-amber-400 px-2 py-1 rounded">🔒 Auth Required</span>'
+              : '<span class="text-xs bg-slate-800 text-slate-500 px-2 py-1 rounded">Public</span>'}
+            <button onclick="document.getElementById('page-detail-overlay').remove()"
+              class="text-slate-500 hover:text-slate-200 text-xl leading-none">&times;</button>
+          </div>
+        </div>
+
+        <!-- Expanded Wireframe -->
+        <div class="px-5 pt-4">
+          <div class="bg-slate-800 rounded-xl overflow-hidden">${expandedSvg}</div>
+        </div>
+
+        ${page.description ? `<p class="px-5 pt-3 text-sm text-slate-400">${esc(page.description)}</p>` : ''}
+
+        <!-- Sections Grid -->
+        <div class="px-5 pt-4 pb-2">
+          <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Sections (${sections.length})</h3>
+          <div class="grid grid-cols-2 gap-2">
+            ${sections.map(s => `
+              <div class="bg-slate-800 border border-slate-700/50 rounded-lg p-3">
+                <div class="flex items-center gap-2 mb-1">
+                  <span>${SECTION_ICONS[s.type] || SECTION_ICONS.default}</span>
+                  <span class="text-sm font-medium text-slate-200 truncate">${esc(s.name)}</span>
+                </div>
+                <span class="text-xs text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded">${esc(s.type)}</span>
+                ${s.description ? `<p class="mt-1.5 text-xs text-slate-500">${esc(s.description)}</p>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Navigation Links (User Journey) -->
+        ${navLinks.length ? `
+          <div class="px-5 pt-3 pb-2">
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Navigation Links</h3>
+            <div class="space-y-1">
+              ${navLinks.map(link => `
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-indigo-400">→</span>
+                  <span class="text-slate-200 font-medium">${esc(link.label)}</span>
+                  <code class="text-slate-400">${esc(link.target_page)}</code>
+                  ${link.journey_ref ? `<span class="text-slate-500 truncate">— ${esc(link.journey_ref)}</span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- API Dependencies -->
+        ${page.api_dependencies?.length ? `
+          <div class="px-5 pt-3 pb-2">
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">API Dependencies</h3>
+            <div class="space-y-1">
+              ${page.api_dependencies.map(api => `
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">${esc(api.method)}</span>
+                  <code class="text-slate-300">${esc(api.endpoint)}</code>
+                  ${api.purpose ? `<span class="text-slate-500 truncate">— ${esc(api.purpose)}</span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Data Dependencies -->
+        ${page.data_dependencies?.length ? `
+          <div class="px-5 pt-3 pb-4">
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Data Dependencies</h3>
+            <div class="flex flex-wrap gap-1.5">
+              ${page.data_dependencies.map(dep => `
+                <span class="text-xs bg-slate-800 border border-slate-700 text-slate-300 px-2 py-1 rounded">${esc(dep.entity)} · <span class="text-slate-500">${esc(dep.operation)}</span></span>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+
+  /** Larger wireframe for the detail modal (480x280 viewBox). */
+  function pageMockupSvgLarge(page) {
+    const sidebar = page.layout === 'sidebar';
+    const sections = page.sections || [];
+    const parts = [];
+
+    if (sidebar) {
+      parts.push('<rect x="0" y="0" width="90" height="280" fill="#0f172a" rx="8"/>');
+      parts.push('<rect x="10" y="12" width="70" height="8" rx="4" fill="#6366f1" opacity=".8"/>');
+      [30,44,58,72,86,100].forEach(y =>
+        parts.push(`<rect x="10" y="${y}" width="55" height="5" rx="2.5" fill="#334155"/>`));
+      drawSectionsLarge(parts, sections, 100, 10, 370, 260);
+    } else {
+      parts.push('<rect x="0" y="0" width="480" height="28" fill="#0f172a"/>');
+      parts.push('<rect x="12" y="8" width="50" height="12" rx="6" fill="#6366f1" opacity=".8"/>');
+      parts.push('<rect x="380" y="8" width="35" height="12" rx="6" fill="#334155"/>');
+      parts.push('<rect x="420" y="8" width="35" height="12" rx="6" fill="#334155"/>');
+      drawSectionsLarge(parts, sections, 12, 36, 456, 234);
+    }
+    return parts.join('');
+  }
+
+  function drawSectionsLarge(parts, sections, areaX, areaY, areaW, areaH) {
+    const visible = sections.filter(s => s.type !== 'nav' && s.type !== 'header').slice(0, 8);
+    if (!visible.length) {
+      pushCardsLarge(parts, areaX, areaY + 8, areaW, areaH - 16, 3);
+      return;
+    }
+
+    // Try 2-column layout if >= 3 components
+    if (visible.length >= 3) {
+      const colW = (areaW - 8) / 2;
+      const leftComps = visible.filter((_, i) => i % 2 === 0);
+      const rightComps = visible.filter((_, i) => i % 2 === 1);
+      drawColumnLarge(parts, leftComps, areaX, areaY, colW, areaH);
+      drawColumnLarge(parts, rightComps, areaX + colW + 8, areaY, colW, areaH);
+    } else {
+      drawColumnLarge(parts, visible, areaX, areaY, areaW, areaH);
+    }
+  }
+
+  function drawColumnLarge(parts, comps, x, y, w, totalH) {
+    const gap = 6;
+    let curY = y + 4;
+    const slotH = Math.min(Math.floor((totalH - 4) / comps.length) - gap, 90);
+
+    comps.forEach(comp => {
+      const h = Math.max(slotH, 24);
+      const remaining = y + totalH - curY;
+      if (remaining < 20) return;
+      const drawH = Math.min(h, remaining);
+
+      const drawFn = WIREFRAME_REGISTRY[comp.type] || WIREFRAME_REGISTRY._fallback;
+      drawFn(parts, x, curY, w, drawH, comp);
+      // component label
+      parts.push(`<text x="${x+4}" y="${curY+drawH-3}" fill="#64748b" font-size="7" opacity=".6">${esc(comp.name || comp.type)}</text>`);
+      curY += drawH + gap;
+    });
+  }
+
+  function pushCardsLarge(parts, x, y, w, h, count) {
+    const gap = 8;
+    const cw = (w - gap * (count - 1)) / count;
+    for (let i = 0; i < count; i++) {
+      const cx = x + i * (cw + gap);
+      parts.push(`<rect x="${cx.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${h}" rx="6" fill="#334155" opacity=".55"/>`);
+      parts.push(`<rect x="${(cx+8).toFixed(1)}" y="${y+8}" width="${(cw*0.55).toFixed(1)}" height="6" rx="3" fill="#6366f1" opacity=".4"/>`);
+      parts.push(`<rect x="${(cx+8).toFixed(1)}" y="${y+20}" width="${(cw*0.8).toFixed(1)}" height="4" rx="2" fill="#475569" opacity=".4"/>`);
+      parts.push(`<rect x="${(cx+8).toFixed(1)}" y="${y+30}" width="${(cw*0.6).toFixed(1)}" height="4" rx="2" fill="#475569" opacity=".3"/>`);
+    }
+  }
+  </script>
+</body>
+</html>

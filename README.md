@@ -199,5 +199,37 @@ Returns the JSON Schema of the full design output for documentation and validati
 | Validation | Pydantic v2 |
 | Containerisation | Docker + Docker Compose |
 | **Designed Output** | React (frontend) + Node.js (backend) |
-#   a i _ w e b s i t e _ b u i l d e r  
+
+## LLM Log Metrics Report
+
+Use the helper script below to extract LLM input tokens, output tokens, and elapsed time from `logs.txt`, then render a report where the x-axis is the chronological LLM call index.
+
+```bash
+python plot_llm_metrics.py logs.txt
+```
+
+It writes:
+
+- `llm_metrics_report.html` - graph report with token and duration charts
+- `llm_metrics.csv` - extracted raw metrics for each `llm_invoke_done` event
+
+Optional arguments:
+
+```bash
+python plot_llm_metrics.py logs.txt --html-output report.html --csv-output report.csv
+```
+
+Export a PNG from the generated CSV:
+
+```bash
+python plot_llm_metrics.py llm_metrics.csv --png-output llm_metrics.png
+```
+
+You can also generate HTML and PNG together from the CSV source:
+
+```bash
+python plot_llm_metrics.py llm_metrics.csv --html-output report.html --png-output report.png
+```
+#   a i _ w e b s i t e _ b u i l d e r 
+ 
  

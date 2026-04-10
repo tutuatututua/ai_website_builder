@@ -1,0 +1,33 @@
+services:
+  # ── AI Design Service (FastAPI + LangGraph) ─────────────────────────
+  design-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DEBUG=false
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ── Node.js service placeholder (for generated backends) ────────────
+  node-runtime:
+    image: node:20-slim
+    working_dir: /workspace
+    volumes:
+      - node_workspace:/workspace
+    command: ["node", "-e", "console.log('Node.js runtime ready')"]
+    profiles:
+      - codegen   # only starts when explicitly needed
+
+volumes:
+  node_workspace:

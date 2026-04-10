@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Metrics Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 30%),
+        radial-gradient(circle at top right, rgba(234, 88, 12, 0.1), transparent 24%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    }
+    main {
+      width: min(1280px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 32px 0 48px;
+    }
+    .hero {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1;
+    }
+    p { margin: 0; color: var(--muted); }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 20px 0 24px;
+    }
+    .card, .panel {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .card { padding: 16px 18px; }
+    .card-label { font-size: 0.86rem; color: var(--muted); margin-bottom: 8px; }
+    .card-value { font-size: 1.55rem; font-weight: 700; }
+    .panel { padding: 18px; overflow: auto; }
+    svg { width: 100%; height: auto; display: block; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    @media (max-width: 720px) {
+      main { width: min(100vw - 20px, 1280px); padding-top: 20px; }
+      .panel { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <p>Source log: logs.txt</p>
+      <h1>LLM Token and Duration Report</h1>
+      <p>The x-axis is the chronological LLM call index extracted from each <code>llm_invoke_done</code> log event.</p>
+    </section>
+    <section class="cards"><div class="card"><div class="card-label">Total LLM calls</div><div class="card-value">100</div></div>
+<div class="card"><div class="card-label">Total input tokens</div><div class="card-value">1,321,489</div></div>
+<div class="card"><div class="card-label">Total output tokens</div><div class="card-value">558,841</div></div>
+<div class="card"><div class="card-label">Average duration</div><div class="card-value">2.8 min</div></div>
+<div class="card"><div class="card-label">P95 duration</div><div class="card-value">6.1 min</div></div>
+<div class="card"><div class="card-label">Slowest node</div><div class="card-value">system_architect</div></div></section>
+    <section class="panel">
+      <svg viewBox="0 0 1200 980" role="img" aria-label="LLM metrics charts">
+        <g transform="translate(36,72)">
+<text x="0" y="-12" font-size="20" font-weight="700" fill="#172554">Input Tokens per Call</text>
+<rect x="0" y="0" width="1128" height="250" rx="18" fill="#ffffff" stroke="#cbd5e1" />
+<line x1="64" y1="24.00" x2="1100" y2="24.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="29.00" text-anchor="end" font-size="12" fill="#475569">177,071</text>
+<line x1="64" y1="68.50" x2="1100" y2="68.50" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="73.50" text-anchor="end" font-size="12" fill="#475569">132,804</text>
+<line x1="64" y1="113.00" x2="1100" y2="113.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="118.00" text-anchor="end" font-size="12" fill="#475569">88,536</text>
+<line x1="64" y1="157.50" x2="1100" y2="157.50" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="162.50" text-anchor="end" font-size="12" fill="#475569">44,268</text>
+<line x1="64" y1="202.00" x2="1100" y2="202.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="207.00" text-anchor="end" font-size="12" fill="#475569">0</text>
+<line x1="64" y1="202" x2="1100" y2="202" stroke="#64748b" stroke-width="1.5" />
+<line x1="64" y1="24" x2="64" y2="202" stroke="#64748b" stroke-width="1.5" />
+<line x1="64.00" y1="202" x2="64.00" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="64.00" y="226" text-anchor="middle" font-size="12" fill="#475569">1</text>
+<line x1="179.11" y1="202" x2="179.11" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="179.11" y="226" text-anchor="middle" font-size="12" fill="#475569">12</text>
+<line x1="294.22" y1="202" x2="294.22" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="294.22" y="226" text-anchor="middle" font-size="12" fill="#475569">23</text>
+<line x1="409.33" y1="202" x2="409.33" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="409.33" y="226" text-anchor="middle" font-size="12" fill="#475569">34</text>
+<line x1="524.44" y1="202" x2="524.44" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="524.44" y="226" text-anchor="middle" font-size="12" fill="#475569">45</text>
+<line x1="639.56" y1="202" x2="639.56" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="639.56" y="226" text-anchor="middle" font-size="12" fill="#475569">56</text>
+<line x1="754.67" y1="202" x2="754.67" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="754.67" y="226" text-anchor="middle" font-size="12" fill="#475569">67</text>
+<line x1="869.78" y1="202" x2="869.78" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="869.78" y="226" text-anchor="middle" font-size="12" fill="#475569">78</text>
+<line x1="984.89" y1="202" x2="984.89" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="984.89" y="226" text-anchor="middle" font-size="12" fill="#475569">89</text>
+<line x1="1100.00" y1="202" x2="1100.00" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="1100.00" y="226" text-anchor="middle" font-size="12" fill="#475569">100</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="64.00,201.66 74.46,201.53 84.93,201.39 95.39,201.27 105.86,201.13 116.32,201.04 126.79,200.88 137.25,200.50 147.72,200.85 158.18,200.47 168.65,201.29 179.11,201.36 189.58,201.35 200.04,192.32 210.51,188.12 220.97,187.63 231.43,187.63 241.90,187.63 252.36,187.63 262.83,187.63 273.29,187.60 283.76,187.50 294.22,201.66 304.69,201.54 315.15,201.44 325.62,201.30 336.08,200.92 346.55,201.27 357.01,200.89 367.47,201.36 377.94,201.43 388.40,201.42 398.87,193.97 409.33,188.25 419.80,186.58 430.26,186.62 440.73,186.62 451.19,186.63 461.66,186.62 472.12,186.62 482.59,186.63 493.05,186.62 503.52,186.63 513.98,186.63 524.44,186.62 534.91,186.63 545.37,186.62 555.84,186.62 566.30,186.62 576.77,186.62 587.23,186.62 597.70,186.62 608.16,186.63 618.63,186.63 629.09,186.62 639.56,186.63 650.02,186.62 660.48,186.62 670.95,186.62 681.41,186.63 691.88,186.62 702.34,186.63 712.81,186.62 723.27,186.63 733.74,186.62 744.20,186.62 754.67,186.62 765.13,186.63 775.60,186.63 786.06,186.62 796.53,186.62 806.99,186.62 817.45,186.62 827.92,186.62 838.38,186.62 848.85,186.62 859.31,186.62 869.78,186.62 880.24,186.62 890.71,186.63 901.17,186.63 911.64,186.62 922.10,186.62 932.57,186.62 943.03,186.62 953.49,186.63 963.96,186.62 974.42,186.62 984.89,186.62 995.35,186.62 1005.82,186.62 1016.28,186.62 1026.75,186.62 1037.21,186.62 1047.68,186.63 1058.14,186.62 1068.61,186.62 1079.07,186.62 1089.54,40.18 1100.00,183.64" />
+<circle cx="64.00" cy="201.66" r="4.5" fill="#2563eb"><title>Call 1 | requirement_analyzer:intent_check | value=340.00 | time=47.11s</title></circle>
+<circle cx="74.46" cy="201.53" r="4.5" fill="#2563eb"><title>Call 2 | requirement_analyzer:intent_check | value=466.00 | time=59.69s</title></circle>
+<circle cx="84.93" cy="201.39" r="4.5" fill="#2563eb"><title>Call 3 | requirement_analyzer:intent_check | value=602.00 | time=104.51s</title></circle>
+<circle cx="95.39" cy="201.27" r="4.5" fill="#2563eb"><title>Call 4 | requirement_analyzer:intent_check | value=730.00 | time=173.36s</title></circle>
+<circle cx="105.86" cy="201.13" r="4.5" fill="#2563eb"><title>Call 5 | requirement_analyzer:intent_check | value=864.00 | time=112.38s</title></circle>
+<circle cx="116.32" cy="201.04" r="4.5" fill="#2563eb"><title>Call 6 | requirement_analyzer:intent_check | value=956.00 | time=221.93s</title></circle>
+<circle cx="126.79" cy="200.88" r="4.5" fill="#2563eb"><title>Call 7 | requirement_analyzer:intent_check | value=1,111.00 | time=68.58s</title></circle>
+<circle cx="137.25" cy="200.50" r="4.5" fill="#2563eb"><title>Call 8 | requirement_analyzer:fresh | value=1,496.00 | time=157.09s</title></circle>
+<circle cx="147.72" cy="200.85" r="4.5" fill="#2563eb"><title>Call 9 | requirement_analyzer:intent_check | value=1,141.00 | time=44.31s</title></circle>
+<circle cx="158.18" cy="200.47" r="4.5" fill="#2563eb"><title>Call 10 | requirement_analyzer:fresh | value=1,526.00 | time=165.53s</title></circle>
+<circle cx="168.65" cy="201.29" r="4.5" fill="#2563eb"><title>Call 11 | context_builder/theme | value=704.00 | time=92.40s</title></circle>
+<circle cx="179.11" cy="201.36" r="4.5" fill="#2563eb"><title>Call 12 | context_builder/user_journeys | value=640.00 | time=188.42s</title></circle>
+<circle cx="189.58" cy="201.35" r="4.5" fill="#2563eb"><title>Call 13 | context_builder/knowledge_graph | value=644.00 | time=397.21s</title></circle>
+<circle cx="200.04" cy="192.32" r="4.5" fill="#2563eb"><title>Call 14 | ux_ui_designer | value=9,627.00 | time=399.26s</title></circle>
+<circle cx="210.51" cy="188.12" r="4.5" fill="#2563eb"><title>Call 15 | system_architect | value=13,803.00 | time=579.36s</title></circle>
+<circle cx="220.97" cy="187.63" r="4.5" fill="#2563eb"><title>Call 16 | code_generator/frontend/main.tsx | value=14,296.00 | time=63.35s</title></circle>
+<circle cx="231.43" cy="187.63" r="4.5" fill="#2563eb"><title>Call 17 | code_generator/frontend/assets | value=14,293.00 | time=135.54s</title></circle>
+<circle cx="241.90" cy="187.63" r="4.5" fill="#2563eb"><title>Call 18 | code_generator/frontend/services | value=14,298.00 | time=141.16s</title></circle>
+<circle cx="252.36" cy="187.63" r="4.5" fill="#2563eb"><title>Call 19 | code_generator/frontend/App.tsx | value=14,295.00 | time=153.15s</title></circle>
+<circle cx="262.83" cy="187.63" r="4.5" fill="#2563eb"><title>Call 20 | code_generator/frontend/router.tsx | value=14,298.00 | time=172.48s</title></circle>
+<circle cx="273.29" cy="187.60" r="4.5" fill="#2563eb"><title>Call 21 | code_generator/frontend/styles | value=14,323.00 | time=247.27s</title></circle>
+<circle cx="283.76" cy="187.50" r="4.5" fill="#2563eb"><title>Call 22 | code_generator/frontend/store | value=14,424.00 | time=376.06s</title></circle>
+<circle cx="294.22" cy="201.66" r="4.5" fill="#2563eb"><title>Call 23 | requirement_analyzer:intent_check | value=340.00 | time=28.25s</title></circle>
+<circle cx="304.69" cy="201.54" r="4.5" fill="#2563eb"><title>Call 24 | requirement_analyzer:intent_check | value=459.00 | time=71.91s</title></circle>
+<circle cx="315.15" cy="201.44" r="4.5" fill="#2563eb"><title>Call 25 | requirement_analyzer:intent_check | value=556.00 | time=76.08s</title></circle>
+<circle cx="325.62" cy="201.30" r="4.5" fill="#2563eb"><title>Call 26 | requirement_analyzer:intent_check | value=693.00 | time=34.04s</title></circle>
+<circle cx="336.08" cy="200.92" r="4.5" fill="#2563eb"><title>Call 27 | requirement_analyzer:fresh | value=1,078.00 | time=61.77s</title></circle>
+<circle cx="346.55" cy="201.27" r="4.5" fill="#2563eb"><title>Call 28 | requirement_analyzer:intent_check | value=723.00 | time=61.17s</title></circle>
+<circle cx="357.01" cy="200.89" r="4.5" fill="#2563eb"><title>Call 29 | requirement_analyzer:fresh | value=1,108.00 | time=76.36s</title></circle>
+<circle cx="367.47" cy="201.36" r="4.5" fill="#2563eb"><title>Call 30 | context_builder/theme | value=634.00 | time=70.25s</title></circle>
+<circle cx="377.94" cy="201.43" r="4.5" fill="#2563eb"><title>Call 31 | context_builder/user_journeys | value=570.00 | time=108.75s</title></circle>
+<circle cx="388.40" cy="201.42" r="4.5" fill="#2563eb"><title>Call 32 | context_builder/knowledge_graph | value=574.00 | time=203.52s</title></circle>
+<circle cx="398.87" cy="193.97" r="4.5" fill="#2563eb"><title>Call 33 | ux_ui_designer | value=7,992.00 | time=220.16s</title></circle>
+<circle cx="409.33" cy="188.25" r="4.5" fill="#2563eb"><title>Call 34 | system_architect | value=13,676.00 | time=339.23s</title></circle>
+<circle cx="419.80" cy="186.58" r="4.5" fill="#2563eb"><title>Call 35 | code_generator/frontend/public | value=15,343.00 | time=101.23s</title></circle>
+<circle cx="430.26" cy="186.62" r="4.5" fill="#2563eb"><title>Call 36 | code_generator/retry/frontend/src/components/feedback/LoadingSpinner.tsx | value=15,296.00 | time=53.47s</title></circle>
+<circle cx="440.73" cy="186.62" r="4.5" fill="#2563eb"><title>Call 37 | code_generator/retry/frontend/src/components/product/VariationChip.tsx | value=15,297.00 | time=56.25s</title></circle>
+<circle cx="451.19" cy="186.63" r="4.5" fill="#2563eb"><title>Call 38 | code_generator/retry/frontend/src/components/layout/Footer.tsx | value=15,294.00 | time=59.30s</title></circle>
+<circle cx="461.66" cy="186.62" r="4.5" fill="#2563eb"><title>Call 39 | code_generator/retry/frontend/src/components/forms/QuantitySelector.tsx | value=15,296.00 | time=74.22s</title></circle>
+<circle cx="472.12" cy="186.62" r="4.5" fill="#2563eb"><title>Call 40 | code_generator/retry/frontend/src/components/product/StockIndicator.tsx | value=15,295.00 | time=77.94s</title></circle>
+<circle cx="482.59" cy="186.63" r="4.5" fill="#2563eb"><title>Call 41 | code_generator/retry/frontend/src/components/forms/Button.tsx | value=15,294.00 | time=86.45s</title></circle>
+<circle cx="493.05" cy="186.62" r="4.5" fill="#2563eb"><title>Call 42 | code_generator/retry/frontend/src/components/feedback/Badge.tsx | value=15,296.00 | time=86.72s</title></circle>
+<circle cx="503.52" cy="186.63" r="4.5" fill="#2563eb"><title>Call 43 | code_generator/retry/frontend/src/hooks/useProducts.ts | value=15,293.00 | time=98.24s</title></circle>
+<circle cx="513.98" cy="186.63" r="4.5" fill="#2563eb"><title>Call 44 | code_generator/retry/frontend/src/routes/index.tsx | value=15,291.00 | time=103.70s</title></circle>
+<circle cx="524.44" cy="186.62" r="4.5" fill="#2563eb"><title>Call 45 | code_generator/retry/frontend/src/components/home/CategoryGrid.tsx | value=15,295.00 | time=106.53s</title></circle>
+<circle cx="534.91" cy="186.63" r="4.5" fill="#2563eb"><title>Call 46 | code_generator/retry/frontend/src/components/product/ProductCard.tsx | value=15,294.00 | time=107.52s</title></circle>
+<circle cx="545.37" cy="186.62" r="4.5" fill="#2563eb"><title>Call 47 | code_generator/retry/frontend/src/components/feedback/Alert.tsx | value=15,295.00 | time=116.74s</title></circle>
+<circle cx="555.84" cy="186.62" r="4.5" fill="#2563eb"><title>Call 48 | code_generator/retry/frontend/src/pages/AdminLogin/styles.module.css | value=15,296.00 | time=119.18s</title></circle>
+<circle cx="566.30" cy="186.62" r="4.5" fill="#2563eb"><title>Call 49 | code_generator/retry/frontend/src/components/order/OrderSummary.tsx | value=15,296.00 | time=122.11s</title></circle>
+<circle cx="576.77" cy="186.62" r="4.5" fill="#2563eb"><title>Call 50 | code_generator/retry/frontend/src/components/product/ProductGallery.tsx | value=15,295.00 | time=122.70s</title></circle>
+<circle cx="587.23" cy="186.62" r="4.5" fill="#2563eb"><title>Call 51 | code_generator/retry/frontend/src/components/layout/CartDrawer.tsx | value=15,296.00 | time=124.58s</title></circle>
+<circle cx="597.70" cy="186.62" r="4.5" fill="#2563eb"><title>Call 52 | code_generator/retry/frontend/src/pages/OrderConfirmation/index.tsx | value=15,297.00 | time=128.79s</title></circle>
+<circle cx="608.16" cy="186.63" r="4.5" fill="#2563eb"><title>Call 53 | code_generator/retry/frontend/src/context/AuthContext.tsx | value=15,293.00 | time=128.83s</title></circle>
+<circle cx="618.63" cy="186.63" r="4.5" fill="#2563eb"><title>Call 54 | code_generator/retry/frontend/src/types/index.ts | value=15,289.00 | time=129.12s</title></circle>
+<circle cx="629.09" cy="186.62" r="4.5" fill="#2563eb"><title>Call 55 | code_generator/retry/frontend/src/pages/AdminProducts/styles.module.css | value=15,297.00 | time=130.06s</title></circle>
+<circle cx="639.56" cy="186.63" r="4.5" fill="#2563eb"><title>Call 56 | code_generator/retry/frontend/src/context/CartContext.tsx | value=15,294.00 | time=130.34s</title></circle>
+<circle cx="650.02" cy="186.62" r="4.5" fill="#2563eb"><title>Call 57 | code_generator/retry/frontend/src/components/layout/AdminSidebar.tsx | value=15,295.00 | time=132.08s</title></circle>
+<circle cx="660.48" cy="186.62" r="4.5" fill="#2563eb"><title>Call 58 | code_generator/retry/frontend/src/components/forms/Input.tsx | value=15,295.00 | time=132.29s</title></circle>
+<circle cx="670.95" cy="186.62" r="4.5" fill="#2563eb"><title>Call 59 | code_generator/retry/frontend/src/pages/Payment/index.tsx | value=15,298.00 | time=138.71s</title></circle>
+<circle cx="681.41" cy="186.63" r="4.5" fill="#2563eb"><title>Call 60 | code_generator/retry/frontend/src/styles/theme.ts | value=15,290.00 | time=144.62s</title></circle>
+<circle cx="691.88" cy="186.62" r="4.5" fill="#2563eb"><title>Call 61 | code_generator/retry/frontend/src/components/payment/PaymentStatus.tsx | value=15,297.00 | time=147.34s</title></circle>
+<circle cx="702.34" cy="186.63" r="4.5" fill="#2563eb"><title>Call 62 | code_generator/retry/frontend/src/pages/Checkout/styles.module.css | value=15,294.00 | time=149.83s</title></circle>
+<circle cx="712.81" cy="186.62" r="4.5" fill="#2563eb"><title>Call 63 | code_generator/retry/frontend/src/components/home/HeroSection.tsx | value=15,295.00 | time=154.08s</title></circle>
+<circle cx="723.27" cy="186.63" r="4.5" fill="#2563eb"><title>Call 64 | code_generator/retry/frontend/src/hooks/useCart.ts | value=15,292.00 | time=155.68s</title></circle>
+<circle cx="733.74" cy="186.62" r="4.5" fill="#2563eb"><title>Call 65 | code_generator/retry/frontend/src/pages/Payment/styles.module.css | value=15,295.00 | time=159.08s</title></circle>
+<circle cx="744.20" cy="186.62" r="4.5" fill="#2563eb"><title>Call 66 | code_generator/retry/frontend/src/components/order/OrderTracker.tsx | value=15,296.00 | time=159.41s</title></circle>
+<circle cx="754.67" cy="186.62" r="4.5" fill="#2563eb"><title>Call 67 | code_generator/retry/frontend/src/pages/OrderTracking/styles.module.css | value=15,296.00 | time=162.08s</title></circle>
+<circle cx="765.13" cy="186.63" r="4.5" fill="#2563eb"><title>Call 68 | code_generator/retry/frontend/src/pages/Home/styles.module.css | value=15,293.00 | time=163.92s</title></circle>
+<circle cx="775.60" cy="186.63" r="4.5" fill="#2563eb"><title>Call 69 | code_generator/retry/frontend/src/pages/Cart/styles.module.css | value=15,294.00 | time=164.13s</title></circle>
+<circle cx="786.06" cy="186.62" r="4.5" fill="#2563eb"><title>Call 70 | code_generator/retry/frontend/src/pages/AdminDashboard/index.tsx | value=15,298.00 | time=166.20s</title></circle>
+<circle cx="796.53" cy="186.62" r="4.5" fill="#2563eb"><title>Call 71 | code_generator/retry/frontend/src/pages/Home/index.tsx | value=15,298.00 | time=171.28s</title></circle>
+<circle cx="806.99" cy="186.62" r="4.5" fill="#2563eb"><title>Call 72 | code_generator/retry/frontend/src/pages/AdminLogin/index.tsx | value=15,295.00 | time=183.71s</title></circle>
+<circle cx="817.45" cy="186.62" r="4.5" fill="#2563eb"><title>Call 73 | code_generator/retry/frontend/src/pages/AdminProductEdit/index.tsx | value=15,299.00 | time=188.37s</title></circle>
+<circle cx="827.92" cy="186.62" r="4.5" fill="#2563eb"><title>Call 74 | code_generator/retry/frontend/src/components/layout/Header.tsx | value=15,300.00 | time=189.05s</title></circle>
+<circle cx="838.38" cy="186.62" r="4.5" fill="#2563eb"><title>Call 75 | code_generator/retry/frontend/src/components/order/CartItemCard.tsx | value=15,300.00 | time=194.19s</title></circle>
+<circle cx="848.85" cy="186.62" r="4.5" fill="#2563eb"><title>Call 76 | code_generator/retry/frontend/src/pages/ProductDetail/styles.module.css | value=15,295.00 | time=197.69s</title></circle>
+<circle cx="859.31" cy="186.62" r="4.5" fill="#2563eb"><title>Call 77 | code_generator/retry/frontend/src/components/layout/AdminLayout.tsx | value=15,297.00 | time=202.79s</title></circle>
+<circle cx="869.78" cy="186.62" r="4.5" fill="#2563eb"><title>Call 78 | code_generator/retry/frontend/src/pages/OrderTracking/index.tsx | value=15,299.00 | time=207.85s</title></circle>
+<circle cx="880.24" cy="186.62" r="4.5" fill="#2563eb"><title>Call 79 | code_generator/retry/frontend/src/components/forms/VariationSelector.tsx | value=15,296.00 | time=211.11s</title></circle>
+<circle cx="890.71" cy="186.63" r="4.5" fill="#2563eb"><title>Call 80 | code_generator/retry/frontend/src/styles/global.css | value=15,290.00 | time=219.75s</title></circle>
+<circle cx="901.17" cy="186.63" r="4.5" fill="#2563eb"><title>Call 81 | code_generator/retry/frontend/src/pages/ProductCatalog/styles.module.css | value=15,294.00 | time=222.21s</title></circle>
+<circle cx="911.64" cy="186.62" r="4.5" fill="#2563eb"><title>Call 82 | code_generator/retry/frontend/src/pages/OrderConfirmation/styles.module.css | value=15,296.00 | time=222.47s</title></circle>
+<circle cx="922.10" cy="186.62" r="4.5" fill="#2563eb"><title>Call 83 | code_generator/retry/frontend/src/components/feedback/ConfirmModal.tsx | value=15,297.00 | time=222.97s</title></circle>
+<circle cx="932.57" cy="186.62" r="4.5" fill="#2563eb"><title>Call 84 | code_generator/retry/frontend/src/pages/AdminOrderDetail/styles.module.css | value=15,299.00 | time=224.22s</title></circle>
+<circle cx="943.03" cy="186.62" r="4.5" fill="#2563eb"><title>Call 85 | code_generator/retry/frontend/src/components/payment/QRCodeDisplay.tsx | value=15,303.00 | time=225.10s</title></circle>
+<circle cx="953.49" cy="186.63" r="4.5" fill="#2563eb"><title>Call 86 | code_generator/retry/frontend/src/utils/api.ts | value=15,288.00 | time=225.88s</title></circle>
+<circle cx="963.96" cy="186.62" r="4.5" fill="#2563eb"><title>Call 87 | code_generator/retry/frontend/src/pages/AdminDashboard/styles.module.css | value=15,296.00 | time=227.83s</title></circle>
+<circle cx="974.42" cy="186.62" r="4.5" fill="#2563eb"><title>Call 88 | code_generator/retry/frontend/src/components/layout/AdminHeader.tsx | value=15,298.00 | time=231.75s</title></circle>
+<circle cx="984.89" cy="186.62" r="4.5" fill="#2563eb"><title>Call 89 | code_generator/retry/frontend/src/pages/AdminProductEdit/styles.module.css | value=15,299.00 | time=233.26s</title></circle>
+<circle cx="995.35" cy="186.62" r="4.5" fill="#2563eb"><title>Call 90 | code_generator/retry/frontend/src/pages/AdminOrders/index.tsx | value=15,297.00 | time=249.00s</title></circle>
+<circle cx="1005.82" cy="186.62" r="4.5" fill="#2563eb"><title>Call 91 | code_generator/retry/frontend/src/pages/Cart/index.tsx | value=15,296.00 | time=254.82s</title></circle>
+<circle cx="1016.28" cy="186.62" r="4.5" fill="#2563eb"><title>Call 92 | code_generator/retry/frontend/src/pages/AdminOrders/styles.module.css | value=15,297.00 | time=256.03s</title></circle>
+<circle cx="1026.75" cy="186.62" r="4.5" fill="#2563eb"><title>Call 93 | code_generator/retry/frontend/src/pages/AdminOrderDetail/index.tsx | value=15,300.00 | time=273.69s</title></circle>
+<circle cx="1037.21" cy="186.62" r="4.5" fill="#2563eb"><title>Call 94 | code_generator/retry/frontend/src/components/home/FeaturedProducts.tsx | value=15,295.00 | time=283.48s</title></circle>
+<circle cx="1047.68" cy="186.63" r="4.5" fill="#2563eb"><title>Call 95 | code_generator/retry/frontend/src/pages/Checkout/index.tsx | value=15,294.00 | time=285.00s</title></circle>
+<circle cx="1058.14" cy="186.62" r="4.5" fill="#2563eb"><title>Call 96 | code_generator/retry/frontend/src/components/layout/MainLayout.tsx | value=15,300.00 | time=342.71s</title></circle>
+<circle cx="1068.61" cy="186.62" r="4.5" fill="#2563eb"><title>Call 97 | code_generator/retry/frontend/src/pages/ProductCatalog/index.tsx | value=15,296.00 | time=363.21s</title></circle>
+<circle cx="1079.07" cy="186.62" r="4.5" fill="#2563eb"><title>Call 98 | code_generator/retry/frontend/src/pages/ProductDetail/index.tsx | value=15,295.00 | time=423.69s</title></circle>
+<circle cx="1089.54" cy="40.18" r="4.5" fill="#2563eb"><title>Call 99 | fix_loop | value=160,974.00 | time=211.98s</title></circle>
+<circle cx="1100.00" cy="183.64" r="4.5" fill="#2563eb"><title>Call 100 | fix_loop | value=18,266.00 | time=141.24s</title></circle>
+<text x="582.00" y="240" text-anchor="middle" font-size="13" fill="#475569">LLM call index</text>
+</g>
+        <g transform="translate(36,360)">
+<text x="0" y="-12" font-size="20" font-weight="700" fill="#172554">Output Tokens per Call</text>
+<rect x="0" y="0" width="1128" height="250" rx="18" fill="#ffffff" stroke="#cbd5e1" />
+<line x1="64" y1="24.00" x2="1100" y2="24.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="29.00" text-anchor="end" font-size="12" fill="#475569">17,850</text>
+<line x1="64" y1="68.50" x2="1100" y2="68.50" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="73.50" text-anchor="end" font-size="12" fill="#475569">13,387</text>
+<line x1="64" y1="113.00" x2="1100" y2="113.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="118.00" text-anchor="end" font-size="12" fill="#475569">8,925</text>
+<line x1="64" y1="157.50" x2="1100" y2="157.50" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="162.50" text-anchor="end" font-size="12" fill="#475569">4,462</text>
+<line x1="64" y1="202.00" x2="1100" y2="202.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="207.00" text-anchor="end" font-size="12" fill="#475569">0</text>
+<line x1="64" y1="202" x2="1100" y2="202" stroke="#64748b" stroke-width="1.5" />
+<line x1="64" y1="24" x2="64" y2="202" stroke="#64748b" stroke-width="1.5" />
+<line x1="64.00" y1="202" x2="64.00" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="64.00" y="226" text-anchor="middle" font-size="12" fill="#475569">1</text>
+<line x1="179.11" y1="202" x2="179.11" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="179.11" y="226" text-anchor="middle" font-size="12" fill="#475569">12</text>
+<line x1="294.22" y1="202" x2="294.22" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="294.22" y="226" text-anchor="middle" font-size="12" fill="#475569">23</text>
+<line x1="409.33" y1="202" x2="409.33" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="409.33" y="226" text-anchor="middle" font-size="12" fill="#475569">34</text>
+<line x1="524.44" y1="202" x2="524.44" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="524.44" y="226" text-anchor="middle" font-size="12" fill="#475569">45</text>
+<line x1="639.56" y1="202" x2="639.56" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="639.56" y="226" text-anchor="middle" font-size="12" fill="#475569">56</text>
+<line x1="754.67" y1="202" x2="754.67" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="754.67" y="226" text-anchor="middle" font-size="12" fill="#475569">67</text>
+<line x1="869.78" y1="202" x2="869.78" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="869.78" y="226" text-anchor="middle" font-size="12" fill="#475569">78</text>
+<line x1="984.89" y1="202" x2="984.89" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="984.89" y="226" text-anchor="middle" font-size="12" fill="#475569">89</text>
+<line x1="1100.00" y1="202" x2="1100.00" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="1100.00" y="226" text-anchor="middle" font-size="12" fill="#475569">100</text>
+<polyline fill="none" stroke="#ea580c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="64.00,191.19 74.46,187.47 84.93,176.92 95.39,162.42 105.86,177.13 116.32,152.91 126.79,192.15 137.25,155.92 147.72,193.20 158.18,168.13 168.65,177.81 179.11,151.27 189.58,104.94 200.04,107.21 210.51,40.18 220.97,185.51 231.43,167.12 241.90,161.62 252.36,158.88 262.83,149.17 273.29,127.59 283.76,83.53 294.22,192.21 304.69,180.26 315.15,173.10 325.62,191.45 336.08,174.91 346.55,177.11 357.01,170.49 367.47,177.74 377.94,157.17 388.40,114.56 398.87,119.76 409.33,75.06 419.80,166.70 430.26,183.78 440.73,183.80 451.19,181.52 461.66,177.23 472.12,176.73 482.59,180.92 493.05,170.96 503.52,167.64 513.98,161.14 524.44,163.85 534.91,162.03 545.37,155.54 555.84,167.88 566.30,170.01 576.77,163.00 587.23,153.44 597.70,150.46 608.16,164.30 618.63,152.13 629.09,152.15 639.56,152.49 650.02,149.48 660.48,165.50 670.95,147.05 681.41,144.82 691.88,143.98 702.34,143.19 712.81,143.20 723.27,148.29 733.74,139.74 744.20,136.47 754.67,152.15 765.13,144.53 775.60,155.80 786.06,134.07 796.53,139.22 806.99,148.77 817.45,122.86 827.92,140.69 838.38,133.76 848.85,133.44 859.31,143.32 869.78,119.13 880.24,140.96 890.71,136.89 901.17,116.65 911.64,134.38 922.10,136.98 932.57,127.02 943.03,130.02 953.49,134.67 963.96,133.84 974.42,129.09 984.89,107.63 995.35,99.31 1005.82,96.20 1016.28,118.54 1026.75,88.55 1037.21,86.95 1047.68,113.99 1058.14,86.98 1068.61,76.86 1079.07,59.84 1089.54,151.47 1100.00,157.10" />
+<circle cx="64.00" cy="191.19" r="4.5" fill="#ea580c"><title>Call 1 | requirement_analyzer:intent_check | value=1,084.00 | time=47.11s</title></circle>
+<circle cx="74.46" cy="187.47" r="4.5" fill="#ea580c"><title>Call 2 | requirement_analyzer:intent_check | value=1,457.00 | time=59.69s</title></circle>
+<circle cx="84.93" cy="176.92" r="4.5" fill="#ea580c"><title>Call 3 | requirement_analyzer:intent_check | value=2,515.00 | time=104.51s</title></circle>
+<circle cx="95.39" cy="162.42" r="4.5" fill="#ea580c"><title>Call 4 | requirement_analyzer:intent_check | value=3,969.00 | time=173.36s</title></circle>
+<circle cx="105.86" cy="177.13" r="4.5" fill="#ea580c"><title>Call 5 | requirement_analyzer:intent_check | value=2,494.00 | time=112.38s</title></circle>
+<circle cx="116.32" cy="152.91" r="4.5" fill="#ea580c"><title>Call 6 | requirement_analyzer:intent_check | value=4,923.00 | time=221.93s</title></circle>
+<circle cx="126.79" cy="192.15" r="4.5" fill="#ea580c"><title>Call 7 | requirement_analyzer:intent_check | value=988.00 | time=68.58s</title></circle>
+<circle cx="137.25" cy="155.92" r="4.5" fill="#ea580c"><title>Call 8 | requirement_analyzer:fresh | value=4,621.00 | time=157.09s</title></circle>
+<circle cx="147.72" cy="193.20" r="4.5" fill="#ea580c"><title>Call 9 | requirement_analyzer:intent_check | value=882.00 | time=44.31s</title></circle>
+<circle cx="158.18" cy="168.13" r="4.5" fill="#ea580c"><title>Call 10 | requirement_analyzer:fresh | value=3,396.00 | time=165.53s</title></circle>
+<circle cx="168.65" cy="177.81" r="4.5" fill="#ea580c"><title>Call 11 | context_builder/theme | value=2,426.00 | time=92.40s</title></circle>
+<circle cx="179.11" cy="151.27" r="4.5" fill="#ea580c"><title>Call 12 | context_builder/user_journeys | value=5,087.00 | time=188.42s</title></circle>
+<circle cx="189.58" cy="104.94" r="4.5" fill="#ea580c"><title>Call 13 | context_builder/knowledge_graph | value=9,733.00 | time=397.21s</title></circle>
+<circle cx="200.04" cy="107.21" r="4.5" fill="#ea580c"><title>Call 14 | ux_ui_designer | value=9,505.00 | time=399.26s</title></circle>
+<circle cx="210.51" cy="40.18" r="4.5" fill="#ea580c"><title>Call 15 | system_architect | value=16,227.00 | time=579.36s</title></circle>
+<circle cx="220.97" cy="185.51" r="4.5" fill="#ea580c"><title>Call 16 | code_generator/frontend/main.tsx | value=1,654.00 | time=63.35s</title></circle>
+<circle cx="231.43" cy="167.12" r="4.5" fill="#ea580c"><title>Call 17 | code_generator/frontend/assets | value=3,498.00 | time=135.54s</title></circle>
+<circle cx="241.90" cy="161.62" r="4.5" fill="#ea580c"><title>Call 18 | code_generator/frontend/services | value=4,049.00 | time=141.16s</title></circle>
+<circle cx="252.36" cy="158.88" r="4.5" fill="#ea580c"><title>Call 19 | code_generator/frontend/App.tsx | value=4,324.00 | time=153.15s</title></circle>
+<circle cx="262.83" cy="149.17" r="4.5" fill="#ea580c"><title>Call 20 | code_generator/frontend/router.tsx | value=5,298.00 | time=172.48s</title></circle>
+<circle cx="273.29" cy="127.59" r="4.5" fill="#ea580c"><title>Call 21 | code_generator/frontend/styles | value=7,462.00 | time=247.27s</title></circle>
+<circle cx="283.76" cy="83.53" r="4.5" fill="#ea580c"><title>Call 22 | code_generator/frontend/store | value=11,880.00 | time=376.06s</title></circle>
+<circle cx="294.22" cy="192.21" r="4.5" fill="#ea580c"><title>Call 23 | requirement_analyzer:intent_check | value=982.00 | time=28.25s</title></circle>
+<circle cx="304.69" cy="180.26" r="4.5" fill="#ea580c"><title>Call 24 | requirement_analyzer:intent_check | value=2,180.00 | time=71.91s</title></circle>
+<circle cx="315.15" cy="173.10" r="4.5" fill="#ea580c"><title>Call 25 | requirement_analyzer:intent_check | value=2,898.00 | time=76.08s</title></circle>
+<circle cx="325.62" cy="191.45" r="4.5" fill="#ea580c"><title>Call 26 | requirement_analyzer:intent_check | value=1,058.00 | time=34.04s</title></circle>
+<circle cx="336.08" cy="174.91" r="4.5" fill="#ea580c"><title>Call 27 | requirement_analyzer:fresh | value=2,717.00 | time=61.77s</title></circle>
+<circle cx="346.55" cy="177.11" r="4.5" fill="#ea580c"><title>Call 28 | requirement_analyzer:intent_check | value=2,496.00 | time=61.17s</title></circle>
+<circle cx="357.01" cy="170.49" r="4.5" fill="#ea580c"><title>Call 29 | requirement_analyzer:fresh | value=3,160.00 | time=76.36s</title></circle>
+<circle cx="367.47" cy="177.74" r="4.5" fill="#ea580c"><title>Call 30 | context_builder/theme | value=2,433.00 | time=70.25s</title></circle>
+<circle cx="377.94" cy="157.17" r="4.5" fill="#ea580c"><title>Call 31 | context_builder/user_journeys | value=4,496.00 | time=108.75s</title></circle>
+<circle cx="388.40" cy="114.56" r="4.5" fill="#ea580c"><title>Call 32 | context_builder/knowledge_graph | value=8,768.00 | time=203.52s</title></circle>
+<circle cx="398.87" cy="119.76" r="4.5" fill="#ea580c"><title>Call 33 | ux_ui_designer | value=8,247.00 | time=220.16s</title></circle>
+<circle cx="409.33" cy="75.06" r="4.5" fill="#ea580c"><title>Call 34 | system_architect | value=12,729.00 | time=339.23s</title></circle>
+<circle cx="419.80" cy="166.70" r="4.5" fill="#ea580c"><title>Call 35 | code_generator/frontend/public | value=3,540.00 | time=101.23s</title></circle>
+<circle cx="430.26" cy="183.78" r="4.5" fill="#ea580c"><title>Call 36 | code_generator/retry/frontend/src/components/feedback/LoadingSpinner.tsx | value=1,827.00 | time=53.47s</title></circle>
+<circle cx="440.73" cy="183.80" r="4.5" fill="#ea580c"><title>Call 37 | code_generator/retry/frontend/src/components/product/VariationChip.tsx | value=1,825.00 | time=56.25s</title></circle>
+<circle cx="451.19" cy="181.52" r="4.5" fill="#ea580c"><title>Call 38 | code_generator/retry/frontend/src/components/layout/Footer.tsx | value=2,054.00 | time=59.30s</title></circle>
+<circle cx="461.66" cy="177.23" r="4.5" fill="#ea580c"><title>Call 39 | code_generator/retry/frontend/src/components/forms/QuantitySelector.tsx | value=2,484.00 | time=74.22s</title></circle>
+<circle cx="472.12" cy="176.73" r="4.5" fill="#ea580c"><title>Call 40 | code_generator/retry/frontend/src/components/product/StockIndicator.tsx | value=2,534.00 | time=77.94s</title></circle>
+<circle cx="482.59" cy="180.92" r="4.5" fill="#ea580c"><title>Call 41 | code_generator/retry/frontend/src/components/forms/Button.tsx | value=2,114.00 | time=86.45s</title></circle>
+<circle cx="493.05" cy="170.96" r="4.5" fill="#ea580c"><title>Call 42 | code_generator/retry/frontend/src/components/feedback/Badge.tsx | value=3,113.00 | time=86.72s</title></circle>
+<circle cx="503.52" cy="167.64" r="4.5" fill="#ea580c"><title>Call 43 | code_generator/retry/frontend/src/hooks/useProducts.ts | value=3,446.00 | time=98.24s</title></circle>
+<circle cx="513.98" cy="161.14" r="4.5" fill="#ea580c"><title>Call 44 | code_generator/retry/frontend/src/routes/index.tsx | value=4,097.00 | time=103.70s</title></circle>
+<circle cx="524.44" cy="163.85" r="4.5" fill="#ea580c"><title>Call 45 | code_generator/retry/frontend/src/components/home/CategoryGrid.tsx | value=3,826.00 | time=106.53s</title></circle>
+<circle cx="534.91" cy="162.03" r="4.5" fill="#ea580c"><title>Call 46 | code_generator/retry/frontend/src/components/product/ProductCard.tsx | value=4,008.00 | time=107.52s</title></circle>
+<circle cx="545.37" cy="155.54" r="4.5" fill="#ea580c"><title>Call 47 | code_generator/retry/frontend/src/components/feedback/Alert.tsx | value=4,659.00 | time=116.74s</title></circle>
+<circle cx="555.84" cy="167.88" r="4.5" fill="#ea580c"><title>Call 48 | code_generator/retry/frontend/src/pages/AdminLogin/styles.module.css | value=3,422.00 | time=119.18s</title></circle>
+<circle cx="566.30" cy="170.01" r="4.5" fill="#ea580c"><title>Call 49 | code_generator/retry/frontend/src/components/order/OrderSummary.tsx | value=3,208.00 | time=122.11s</title></circle>
+<circle cx="576.77" cy="163.00" r="4.5" fill="#ea580c"><title>Call 50 | code_generator/retry/frontend/src/components/product/ProductGallery.tsx | value=3,911.00 | time=122.70s</title></circle>
+<circle cx="587.23" cy="153.44" r="4.5" fill="#ea580c"><title>Call 51 | code_generator/retry/frontend/src/components/layout/CartDrawer.tsx | value=4,870.00 | time=124.58s</title></circle>
+<circle cx="597.70" cy="150.46" r="4.5" fill="#ea580c"><title>Call 52 | code_generator/retry/frontend/src/pages/OrderConfirmation/index.tsx | value=5,168.00 | time=128.79s</title></circle>
+<circle cx="608.16" cy="164.30" r="4.5" fill="#ea580c"><title>Call 53 | code_generator/retry/frontend/src/context/AuthContext.tsx | value=3,781.00 | time=128.83s</title></circle>
+<circle cx="618.63" cy="152.13" r="4.5" fill="#ea580c"><title>Call 54 | code_generator/retry/frontend/src/types/index.ts | value=5,001.00 | time=129.12s</title></circle>
+<circle cx="629.09" cy="152.15" r="4.5" fill="#ea580c"><title>Call 55 | code_generator/retry/frontend/src/pages/AdminProducts/styles.module.css | value=4,999.00 | time=130.06s</title></circle>
+<circle cx="639.56" cy="152.49" r="4.5" fill="#ea580c"><title>Call 56 | code_generator/retry/frontend/src/context/CartContext.tsx | value=4,965.00 | time=130.34s</title></circle>
+<circle cx="650.02" cy="149.48" r="4.5" fill="#ea580c"><title>Call 57 | code_generator/retry/frontend/src/components/layout/AdminSidebar.tsx | value=5,267.00 | time=132.08s</title></circle>
+<circle cx="660.48" cy="165.50" r="4.5" fill="#ea580c"><title>Call 58 | code_generator/retry/frontend/src/components/forms/Input.tsx | value=3,660.00 | time=132.29s</title></circle>
+<circle cx="670.95" cy="147.05" r="4.5" fill="#ea580c"><title>Call 59 | code_generator/retry/frontend/src/pages/Payment/index.tsx | value=5,510.00 | time=138.71s</title></circle>
+<circle cx="681.41" cy="144.82" r="4.5" fill="#ea580c"><title>Call 60 | code_generator/retry/frontend/src/styles/theme.ts | value=5,734.00 | time=144.62s</title></circle>
+<circle cx="691.88" cy="143.98" r="4.5" fill="#ea580c"><title>Call 61 | code_generator/retry/frontend/src/components/payment/PaymentStatus.tsx | value=5,818.00 | time=147.34s</title></circle>
+<circle cx="702.34" cy="143.19" r="4.5" fill="#ea580c"><title>Call 62 | code_generator/retry/frontend/src/pages/Checkout/styles.module.css | value=5,897.00 | time=149.83s</title></circle>
+<circle cx="712.81" cy="143.20" r="4.5" fill="#ea580c"><title>Call 63 | code_generator/retry/frontend/src/components/home/HeroSection.tsx | value=5,896.00 | time=154.08s</title></circle>
+<circle cx="723.27" cy="148.29" r="4.5" fill="#ea580c"><title>Call 64 | code_generator/retry/frontend/src/hooks/useCart.ts | value=5,386.00 | time=155.68s</title></circle>
+<circle cx="733.74" cy="139.74" r="4.5" fill="#ea580c"><title>Call 65 | code_generator/retry/frontend/src/pages/Payment/styles.module.css | value=6,243.00 | time=159.08s</title></circle>
+<circle cx="744.20" cy="136.47" r="4.5" fill="#ea580c"><title>Call 66 | code_generator/retry/frontend/src/components/order/OrderTracker.tsx | value=6,571.00 | time=159.41s</title></circle>
+<circle cx="754.67" cy="152.15" r="4.5" fill="#ea580c"><title>Call 67 | code_generator/retry/frontend/src/pages/OrderTracking/styles.module.css | value=4,999.00 | time=162.08s</title></circle>
+<circle cx="765.13" cy="144.53" r="4.5" fill="#ea580c"><title>Call 68 | code_generator/retry/frontend/src/pages/Home/styles.module.css | value=5,763.00 | time=163.92s</title></circle>
+<circle cx="775.60" cy="155.80" r="4.5" fill="#ea580c"><title>Call 69 | code_generator/retry/frontend/src/pages/Cart/styles.module.css | value=4,633.00 | time=164.13s</title></circle>
+<circle cx="786.06" cy="134.07" r="4.5" fill="#ea580c"><title>Call 70 | code_generator/retry/frontend/src/pages/AdminDashboard/index.tsx | value=6,812.00 | time=166.20s</title></circle>
+<circle cx="796.53" cy="139.22" r="4.5" fill="#ea580c"><title>Call 71 | code_generator/retry/frontend/src/pages/Home/index.tsx | value=6,296.00 | time=171.28s</title></circle>
+<circle cx="806.99" cy="148.77" r="4.5" fill="#ea580c"><title>Call 72 | code_generator/retry/frontend/src/pages/AdminLogin/index.tsx | value=5,338.00 | time=183.71s</title></circle>
+<circle cx="817.45" cy="122.86" r="4.5" fill="#ea580c"><title>Call 73 | code_generator/retry/frontend/src/pages/AdminProductEdit/index.tsx | value=7,936.00 | time=188.37s</title></circle>
+<circle cx="827.92" cy="140.69" r="4.5" fill="#ea580c"><title>Call 74 | code_generator/retry/frontend/src/components/layout/Header.tsx | value=6,148.00 | time=189.05s</title></circle>
+<circle cx="838.38" cy="133.76" r="4.5" fill="#ea580c"><title>Call 75 | code_generator/retry/frontend/src/components/order/CartItemCard.tsx | value=6,843.00 | time=194.19s</title></circle>
+<circle cx="848.85" cy="133.44" r="4.5" fill="#ea580c"><title>Call 76 | code_generator/retry/frontend/src/pages/ProductDetail/styles.module.css | value=6,875.00 | time=197.69s</title></circle>
+<circle cx="859.31" cy="143.32" r="4.5" fill="#ea580c"><title>Call 77 | code_generator/retry/frontend/src/components/layout/AdminLayout.tsx | value=5,884.00 | time=202.79s</title></circle>
+<circle cx="869.78" cy="119.13" r="4.5" fill="#ea580c"><title>Call 78 | code_generator/retry/frontend/src/pages/OrderTracking/index.tsx | value=8,310.00 | time=207.85s</title></circle>
+<circle cx="880.24" cy="140.96" r="4.5" fill="#ea580c"><title>Call 79 | code_generator/retry/frontend/src/components/forms/VariationSelector.tsx | value=6,121.00 | time=211.11s</title></circle>
+<circle cx="890.71" cy="136.89" r="4.5" fill="#ea580c"><title>Call 80 | code_generator/retry/frontend/src/styles/global.css | value=6,529.00 | time=219.75s</title></circle>
+<circle cx="901.17" cy="116.65" r="4.5" fill="#ea580c"><title>Call 81 | code_generator/retry/frontend/src/pages/ProductCatalog/styles.module.css | value=8,559.00 | time=222.21s</title></circle>
+<circle cx="911.64" cy="134.38" r="4.5" fill="#ea580c"><title>Call 82 | code_generator/retry/frontend/src/pages/OrderConfirmation/styles.module.css | value=6,781.00 | time=222.47s</title></circle>
+<circle cx="922.10" cy="136.98" r="4.5" fill="#ea580c"><title>Call 83 | code_generator/retry/frontend/src/components/feedback/ConfirmModal.tsx | value=6,520.00 | time=222.97s</title></circle>
+<circle cx="932.57" cy="127.02" r="4.5" fill="#ea580c"><title>Call 84 | code_generator/retry/frontend/src/pages/AdminOrderDetail/styles.module.css | value=7,519.00 | time=224.22s</title></circle>
+<circle cx="943.03" cy="130.02" r="4.5" fill="#ea580c"><title>Call 85 | code_generator/retry/frontend/src/components/payment/QRCodeDisplay.tsx | value=7,218.00 | time=225.10s</title></circle>
+<circle cx="953.49" cy="134.67" r="4.5" fill="#ea580c"><title>Call 86 | code_generator/retry/frontend/src/utils/api.ts | value=6,752.00 | time=225.88s</title></circle>
+<circle cx="963.96" cy="133.84" r="4.5" fill="#ea580c"><title>Call 87 | code_generator/retry/frontend/src/pages/AdminDashboard/styles.module.css | value=6,835.00 | time=227.83s</title></circle>
+<circle cx="974.42" cy="129.09" r="4.5" fill="#ea580c"><title>Call 88 | code_generator/retry/frontend/src/components/layout/AdminHeader.tsx | value=7,311.00 | time=231.75s</title></circle>
+<circle cx="984.89" cy="107.63" r="4.5" fill="#ea580c"><title>Call 89 | code_generator/retry/frontend/src/pages/AdminProductEdit/styles.module.css | value=9,463.00 | time=233.26s</title></circle>
+<circle cx="995.35" cy="99.31" r="4.5" fill="#ea580c"><title>Call 90 | code_generator/retry/frontend/src/pages/AdminOrders/index.tsx | value=10,298.00 | time=249.00s</title></circle>
+<circle cx="1005.82" cy="96.20" r="4.5" fill="#ea580c"><title>Call 91 | code_generator/retry/frontend/src/pages/Cart/index.tsx | value=10,610.00 | time=254.82s</title></circle>
+<circle cx="1016.28" cy="118.54" r="4.5" fill="#ea580c"><title>Call 92 | code_generator/retry/frontend/src/pages/AdminOrders/styles.module.css | value=8,369.00 | time=256.03s</title></circle>
+<circle cx="1026.75" cy="88.55" r="4.5" fill="#ea580c"><title>Call 93 | code_generator/retry/frontend/src/pages/AdminOrderDetail/index.tsx | value=11,377.00 | time=273.69s</title></circle>
+<circle cx="1037.21" cy="86.95" r="4.5" fill="#ea580c"><title>Call 94 | code_generator/retry/frontend/src/components/home/FeaturedProducts.tsx | value=11,537.00 | time=283.48s</title></circle>
+<circle cx="1047.68" cy="113.99" r="4.5" fill="#ea580c"><title>Call 95 | code_generator/retry/frontend/src/pages/Checkout/index.tsx | value=8,826.00 | time=285.00s</title></circle>
+<circle cx="1058.14" cy="86.98" r="4.5" fill="#ea580c"><title>Call 96 | code_generator/retry/frontend/src/components/layout/MainLayout.tsx | value=11,534.00 | time=342.71s</title></circle>
+<circle cx="1068.61" cy="76.86" r="4.5" fill="#ea580c"><title>Call 97 | code_generator/retry/frontend/src/pages/ProductCatalog/index.tsx | value=12,549.00 | time=363.21s</title></circle>
+<circle cx="1079.07" cy="59.84" r="4.5" fill="#ea580c"><title>Call 98 | code_generator/retry/frontend/src/pages/ProductDetail/index.tsx | value=14,256.00 | time=423.69s</title></circle>
+<circle cx="1089.54" cy="151.47" r="4.5" fill="#ea580c"><title>Call 99 | fix_loop | value=5,067.00 | time=211.98s</title></circle>
+<circle cx="1100.00" cy="157.10" r="4.5" fill="#ea580c"><title>Call 100 | fix_loop | value=4,503.00 | time=141.24s</title></circle>
+<text x="582.00" y="240" text-anchor="middle" font-size="13" fill="#475569">LLM call index</text>
+</g>
+        <g transform="translate(36,648)">
+<text x="0" y="-12" font-size="20" font-weight="700" fill="#172554">Elapsed Time per Call (seconds)</text>
+<rect x="0" y="0" width="1128" height="250" rx="18" fill="#ffffff" stroke="#cbd5e1" />
+<line x1="64" y1="24.00" x2="1100" y2="24.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="29.00" text-anchor="end" font-size="12" fill="#475569">637</text>
+<line x1="64" y1="68.50" x2="1100" y2="68.50" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="73.50" text-anchor="end" font-size="12" fill="#475569">478</text>
+<line x1="64" y1="113.00" x2="1100" y2="113.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="118.00" text-anchor="end" font-size="12" fill="#475569">319</text>
+<line x1="64" y1="157.50" x2="1100" y2="157.50" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="162.50" text-anchor="end" font-size="12" fill="#475569">159</text>
+<line x1="64" y1="202.00" x2="1100" y2="202.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="54" y="207.00" text-anchor="end" font-size="12" fill="#475569">0</text>
+<line x1="64" y1="202" x2="1100" y2="202" stroke="#64748b" stroke-width="1.5" />
+<line x1="64" y1="24" x2="64" y2="202" stroke="#64748b" stroke-width="1.5" />
+<line x1="64.00" y1="202" x2="64.00" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="64.00" y="226" text-anchor="middle" font-size="12" fill="#475569">1</text>
+<line x1="179.11" y1="202" x2="179.11" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="179.11" y="226" text-anchor="middle" font-size="12" fill="#475569">12</text>
+<line x1="294.22" y1="202" x2="294.22" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="294.22" y="226" text-anchor="middle" font-size="12" fill="#475569">23</text>
+<line x1="409.33" y1="202" x2="409.33" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="409.33" y="226" text-anchor="middle" font-size="12" fill="#475569">34</text>
+<line x1="524.44" y1="202" x2="524.44" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="524.44" y="226" text-anchor="middle" font-size="12" fill="#475569">45</text>
+<line x1="639.56" y1="202" x2="639.56" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="639.56" y="226" text-anchor="middle" font-size="12" fill="#475569">56</text>
+<line x1="754.67" y1="202" x2="754.67" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="754.67" y="226" text-anchor="middle" font-size="12" fill="#475569">67</text>
+<line x1="869.78" y1="202" x2="869.78" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="869.78" y="226" text-anchor="middle" font-size="12" fill="#475569">78</text>
+<line x1="984.89" y1="202" x2="984.89" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="984.89" y="226" text-anchor="middle" font-size="12" fill="#475569">89</text>
+<line x1="1100.00" y1="202" x2="1100.00" y2="208" stroke="#64748b" stroke-width="1" />
+<text x="1100.00" y="226" text-anchor="middle" font-size="12" fill="#475569">100</text>
+<polyline fill="none" stroke="#059669" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="64.00,188.84 74.46,185.33 84.93,172.81 95.39,153.58 105.86,170.61 116.32,140.01 126.79,182.84 137.25,158.12 147.72,189.62 158.18,155.77 168.65,176.19 179.11,149.37 189.58,91.06 200.04,90.49 210.51,40.18 220.97,184.30 231.43,164.14 241.90,162.57 252.36,159.23 262.83,153.83 273.29,132.94 283.76,96.97 294.22,194.11 304.69,181.91 315.15,180.75 325.62,192.49 336.08,184.75 346.55,184.91 357.01,180.67 367.47,182.38 377.94,171.63 388.40,145.15 398.87,140.51 409.33,107.25 419.80,173.73 430.26,187.07 440.73,186.29 451.19,185.44 461.66,181.27 472.12,180.23 482.59,177.85 493.05,177.78 503.52,174.56 513.98,173.03 524.44,172.25 534.91,171.97 545.37,169.39 555.84,168.71 566.30,167.89 576.77,167.73 587.23,167.21 597.70,166.03 608.16,166.02 618.63,165.94 629.09,165.67 639.56,165.59 650.02,165.11 660.48,165.05 670.95,163.26 681.41,161.61 691.88,160.85 702.34,160.15 712.81,158.96 723.27,158.52 733.74,157.57 744.20,157.48 754.67,156.73 765.13,156.22 775.60,156.16 786.06,155.58 796.53,154.16 806.99,150.69 817.45,149.39 827.92,149.20 838.38,147.76 848.85,146.79 859.31,145.36 869.78,143.95 880.24,143.04 890.71,140.62 901.17,139.94 911.64,139.86 922.10,139.72 932.57,139.37 943.03,139.13 953.49,138.91 963.96,138.37 974.42,137.27 984.89,136.85 995.35,132.45 1005.82,130.83 1016.28,130.49 1026.75,125.56 1037.21,122.82 1047.68,122.40 1058.14,106.28 1068.61,100.55 1079.07,83.66 1089.54,142.79 1100.00,162.55" />
+<circle cx="64.00" cy="188.84" r="4.5" fill="#059669"><title>Call 1 | requirement_analyzer:intent_check | value=47.11 | time=47.11s</title></circle>
+<circle cx="74.46" cy="185.33" r="4.5" fill="#059669"><title>Call 2 | requirement_analyzer:intent_check | value=59.69 | time=59.69s</title></circle>
+<circle cx="84.93" cy="172.81" r="4.5" fill="#059669"><title>Call 3 | requirement_analyzer:intent_check | value=104.51 | time=104.51s</title></circle>
+<circle cx="95.39" cy="153.58" r="4.5" fill="#059669"><title>Call 4 | requirement_analyzer:intent_check | value=173.36 | time=173.36s</title></circle>
+<circle cx="105.86" cy="170.61" r="4.5" fill="#059669"><title>Call 5 | requirement_analyzer:intent_check | value=112.38 | time=112.38s</title></circle>
+<circle cx="116.32" cy="140.01" r="4.5" fill="#059669"><title>Call 6 | requirement_analyzer:intent_check | value=221.93 | time=221.93s</title></circle>
+<circle cx="126.79" cy="182.84" r="4.5" fill="#059669"><title>Call 7 | requirement_analyzer:intent_check | value=68.58 | time=68.58s</title></circle>
+<circle cx="137.25" cy="158.12" r="4.5" fill="#059669"><title>Call 8 | requirement_analyzer:fresh | value=157.09 | time=157.09s</title></circle>
+<circle cx="147.72" cy="189.62" r="4.5" fill="#059669"><title>Call 9 | requirement_analyzer:intent_check | value=44.31 | time=44.31s</title></circle>
+<circle cx="158.18" cy="155.77" r="4.5" fill="#059669"><title>Call 10 | requirement_analyzer:fresh | value=165.53 | time=165.53s</title></circle>
+<circle cx="168.65" cy="176.19" r="4.5" fill="#059669"><title>Call 11 | context_builder/theme | value=92.40 | time=92.40s</title></circle>
+<circle cx="179.11" cy="149.37" r="4.5" fill="#059669"><title>Call 12 | context_builder/user_journeys | value=188.42 | time=188.42s</title></circle>
+<circle cx="189.58" cy="91.06" r="4.5" fill="#059669"><title>Call 13 | context_builder/knowledge_graph | value=397.21 | time=397.21s</title></circle>
+<circle cx="200.04" cy="90.49" r="4.5" fill="#059669"><title>Call 14 | ux_ui_designer | value=399.26 | time=399.26s</title></circle>
+<circle cx="210.51" cy="40.18" r="4.5" fill="#059669"><title>Call 15 | system_architect | value=579.36 | time=579.36s</title></circle>
+<circle cx="220.97" cy="184.30" r="4.5" fill="#059669"><title>Call 16 | code_generator/frontend/main.tsx | value=63.35 | time=63.35s</title></circle>
+<circle cx="231.43" cy="164.14" r="4.5" fill="#059669"><title>Call 17 | code_generator/frontend/assets | value=135.54 | time=135.54s</title></circle>
+<circle cx="241.90" cy="162.57" r="4.5" fill="#059669"><title>Call 18 | code_generator/frontend/services | value=141.16 | time=141.16s</title></circle>
+<circle cx="252.36" cy="159.23" r="4.5" fill="#059669"><title>Call 19 | code_generator/frontend/App.tsx | value=153.15 | time=153.15s</title></circle>
+<circle cx="262.83" cy="153.83" r="4.5" fill="#059669"><title>Call 20 | code_generator/frontend/router.tsx | value=172.48 | time=172.48s</title></circle>
+<circle cx="273.29" cy="132.94" r="4.5" fill="#059669"><title>Call 21 | code_generator/frontend/styles | value=247.27 | time=247.27s</title></circle>
+<circle cx="283.76" cy="96.97" r="4.5" fill="#059669"><title>Call 22 | code_generator/frontend/store | value=376.06 | time=376.06s</title></circle>
+<circle cx="294.22" cy="194.11" r="4.5" fill="#059669"><title>Call 23 | requirement_analyzer:intent_check | value=28.25 | time=28.25s</title></circle>
+<circle cx="304.69" cy="181.91" r="4.5" fill="#059669"><title>Call 24 | requirement_analyzer:intent_check | value=71.91 | time=71.91s</title></circle>
+<circle cx="315.15" cy="180.75" r="4.5" fill="#059669"><title>Call 25 | requirement_analyzer:intent_check | value=76.08 | time=76.08s</title></circle>
+<circle cx="325.62" cy="192.49" r="4.5" fill="#059669"><title>Call 26 | requirement_analyzer:intent_check | value=34.04 | time=34.04s</title></circle>
+<circle cx="336.08" cy="184.75" r="4.5" fill="#059669"><title>Call 27 | requirement_analyzer:fresh | value=61.77 | time=61.77s</title></circle>
+<circle cx="346.55" cy="184.91" r="4.5" fill="#059669"><title>Call 28 | requirement_analyzer:intent_check | value=61.17 | time=61.17s</title></circle>
+<circle cx="357.01" cy="180.67" r="4.5" fill="#059669"><title>Call 29 | requirement_analyzer:fresh | value=76.36 | time=76.36s</title></circle>
+<circle cx="367.47" cy="182.38" r="4.5" fill="#059669"><title>Call 30 | context_builder/theme | value=70.25 | time=70.25s</title></circle>
+<circle cx="377.94" cy="171.63" r="4.5" fill="#059669"><title>Call 31 | context_builder/user_journeys | value=108.75 | time=108.75s</title></circle>
+<circle cx="388.40" cy="145.15" r="4.5" fill="#059669"><title>Call 32 | context_builder/knowledge_graph | value=203.52 | time=203.52s</title></circle>
+<circle cx="398.87" cy="140.51" r="4.5" fill="#059669"><title>Call 33 | ux_ui_designer | value=220.16 | time=220.16s</title></circle>
+<circle cx="409.33" cy="107.25" r="4.5" fill="#059669"><title>Call 34 | system_architect | value=339.23 | time=339.23s</title></circle>
+<circle cx="419.80" cy="173.73" r="4.5" fill="#059669"><title>Call 35 | code_generator/frontend/public | value=101.23 | time=101.23s</title></circle>
+<circle cx="430.26" cy="187.07" r="4.5" fill="#059669"><title>Call 36 | code_generator/retry/frontend/src/components/feedback/LoadingSpinner.tsx | value=53.47 | time=53.47s</title></circle>
+<circle cx="440.73" cy="186.29" r="4.5" fill="#059669"><title>Call 37 | code_generator/retry/frontend/src/components/product/VariationChip.tsx | value=56.25 | time=56.25s</title></circle>
+<circle cx="451.19" cy="185.44" r="4.5" fill="#059669"><title>Call 38 | code_generator/retry/frontend/src/components/layout/Footer.tsx | value=59.30 | time=59.30s</title></circle>
+<circle cx="461.66" cy="181.27" r="4.5" fill="#059669"><title>Call 39 | code_generator/retry/frontend/src/components/forms/QuantitySelector.tsx | value=74.22 | time=74.22s</title></circle>
+<circle cx="472.12" cy="180.23" r="4.5" fill="#059669"><title>Call 40 | code_generator/retry/frontend/src/components/product/StockIndicator.tsx | value=77.94 | time=77.94s</title></circle>
+<circle cx="482.59" cy="177.85" r="4.5" fill="#059669"><title>Call 41 | code_generator/retry/frontend/src/components/forms/Button.tsx | value=86.45 | time=86.45s</title></circle>
+<circle cx="493.05" cy="177.78" r="4.5" fill="#059669"><title>Call 42 | code_generator/retry/frontend/src/components/feedback/Badge.tsx | value=86.72 | time=86.72s</title></circle>
+<circle cx="503.52" cy="174.56" r="4.5" fill="#059669"><title>Call 43 | code_generator/retry/frontend/src/hooks/useProducts.ts | value=98.24 | time=98.24s</title></circle>
+<circle cx="513.98" cy="173.03" r="4.5" fill="#059669"><title>Call 44 | code_generator/retry/frontend/src/routes/index.tsx | value=103.70 | time=103.70s</title></circle>
+<circle cx="524.44" cy="172.25" r="4.5" fill="#059669"><title>Call 45 | code_generator/retry/frontend/src/components/home/CategoryGrid.tsx | value=106.53 | time=106.53s</title></circle>
+<circle cx="534.91" cy="171.97" r="4.5" fill="#059669"><title>Call 46 | code_generator/retry/frontend/src/components/product/ProductCard.tsx | value=107.52 | time=107.52s</title></circle>
+<circle cx="545.37" cy="169.39" r="4.5" fill="#059669"><title>Call 47 | code_generator/retry/frontend/src/components/feedback/Alert.tsx | value=116.74 | time=116.74s</title></circle>
+<circle cx="555.84" cy="168.71" r="4.5" fill="#059669"><title>Call 48 | code_generator/retry/frontend/src/pages/AdminLogin/styles.module.css | value=119.18 | time=119.18s</title></circle>
+<circle cx="566.30" cy="167.89" r="4.5" fill="#059669"><title>Call 49 | code_generator/retry/frontend/src/components/order/OrderSummary.tsx | value=122.11 | time=122.11s</title></circle>
+<circle cx="576.77" cy="167.73" r="4.5" fill="#059669"><title>Call 50 | code_generator/retry/frontend/src/components/product/ProductGallery.tsx | value=122.70 | time=122.70s</title></circle>
+<circle cx="587.23" cy="167.21" r="4.5" fill="#059669"><title>Call 51 | code_generator/retry/frontend/src/components/layout/CartDrawer.tsx | value=124.58 | time=124.58s</title></circle>
+<circle cx="597.70" cy="166.03" r="4.5" fill="#059669"><title>Call 52 | code_generator/retry/frontend/src/pages/OrderConfirmation/index.tsx | value=128.79 | time=128.79s</title></circle>
+<circle cx="608.16" cy="166.02" r="4.5" fill="#059669"><title>Call 53 | code_generator/retry/frontend/src/context/AuthContext.tsx | value=128.83 | time=128.83s</title></circle>
+<circle cx="618.63" cy="165.94" r="4.5" fill="#059669"><title>Call 54 | code_generator/retry/frontend/src/types/index.ts | value=129.12 | time=129.12s</title></circle>
+<circle cx="629.09" cy="165.67" r="4.5" fill="#059669"><title>Call 55 | code_generator/retry/frontend/src/pages/AdminProducts/styles.module.css | value=130.06 | time=130.06s</title></circle>
+<circle cx="639.56" cy="165.59" r="4.5" fill="#059669"><title>Call 56 | code_generator/retry/frontend/src/context/CartContext.tsx | value=130.34 | time=130.34s</title></circle>
+<circle cx="650.02" cy="165.11" r="4.5" fill="#059669"><title>Call 57 | code_generator/retry/frontend/src/components/layout/AdminSidebar.tsx | value=132.08 | time=132.08s</title></circle>
+<circle cx="660.48" cy="165.05" r="4.5" fill="#059669"><title>Call 58 | code_generator/retry/frontend/src/components/forms/Input.tsx | value=132.29 | time=132.29s</title></circle>
+<circle cx="670.95" cy="163.26" r="4.5" fill="#059669"><title>Call 59 | code_generator/retry/frontend/src/pages/Payment/index.tsx | value=138.71 | time=138.71s</title></circle>
+<circle cx="681.41" cy="161.61" r="4.5" fill="#059669"><title>Call 60 | code_generator/retry/frontend/src/styles/theme.ts | value=144.62 | time=144.62s</title></circle>
+<circle cx="691.88" cy="160.85" r="4.5" fill="#059669"><title>Call 61 | code_generator/retry/frontend/src/components/payment/PaymentStatus.tsx | value=147.34 | time=147.34s</title></circle>
+<circle cx="702.34" cy="160.15" r="4.5" fill="#059669"><title>Call 62 | code_generator/retry/frontend/src/pages/Checkout/styles.module.css | value=149.83 | time=149.83s</title></circle>
+<circle cx="712.81" cy="158.96" r="4.5" fill="#059669"><title>Call 63 | code_generator/retry/frontend/src/components/home/HeroSection.tsx | value=154.08 | time=154.08s</title></circle>
+<circle cx="723.27" cy="158.52" r="4.5" fill="#059669"><title>Call 64 | code_generator/retry/frontend/src/hooks/useCart.ts | value=155.68 | time=155.68s</title></circle>
+<circle cx="733.74" cy="157.57" r="4.5" fill="#059669"><title>Call 65 | code_generator/retry/frontend/src/pages/Payment/styles.module.css | value=159.08 | time=159.08s</title></circle>
+<circle cx="744.20" cy="157.48" r="4.5" fill="#059669"><title>Call 66 | code_generator/retry/frontend/src/components/order/OrderTracker.tsx | value=159.41 | time=159.41s</title></circle>
+<circle cx="754.67" cy="156.73" r="4.5" fill="#059669"><title>Call 67 | code_generator/retry/frontend/src/pages/OrderTracking/styles.module.css | value=162.08 | time=162.08s</title></circle>
+<circle cx="765.13" cy="156.22" r="4.5" fill="#059669"><title>Call 68 | code_generator/retry/frontend/src/pages/Home/styles.module.css | value=163.92 | time=163.92s</title></circle>
+<circle cx="775.60" cy="156.16" r="4.5" fill="#059669"><title>Call 69 | code_generator/retry/frontend/src/pages/Cart/styles.module.css | value=164.13 | time=164.13s</title></circle>
+<circle cx="786.06" cy="155.58" r="4.5" fill="#059669"><title>Call 70 | code_generator/retry/frontend/src/pages/AdminDashboard/index.tsx | value=166.20 | time=166.20s</title></circle>
+<circle cx="796.53" cy="154.16" r="4.5" fill="#059669"><title>Call 71 | code_generator/retry/frontend/src/pages/Home/index.tsx | value=171.28 | time=171.28s</title></circle>
+<circle cx="806.99" cy="150.69" r="4.5" fill="#059669"><title>Call 72 | code_generator/retry/frontend/src/pages/AdminLogin/index.tsx | value=183.71 | time=183.71s</title></circle>
+<circle cx="817.45" cy="149.39" r="4.5" fill="#059669"><title>Call 73 | code_generator/retry/frontend/src/pages/AdminProductEdit/index.tsx | value=188.37 | time=188.37s</title></circle>
+<circle cx="827.92" cy="149.20" r="4.5" fill="#059669"><title>Call 74 | code_generator/retry/frontend/src/components/layout/Header.tsx | value=189.05 | time=189.05s</title></circle>
+<circle cx="838.38" cy="147.76" r="4.5" fill="#059669"><title>Call 75 | code_generator/retry/frontend/src/components/order/CartItemCard.tsx | value=194.19 | time=194.19s</title></circle>
+<circle cx="848.85" cy="146.79" r="4.5" fill="#059669"><title>Call 76 | code_generator/retry/frontend/src/pages/ProductDetail/styles.module.css | value=197.69 | time=197.69s</title></circle>
+<circle cx="859.31" cy="145.36" r="4.5" fill="#059669"><title>Call 77 | code_generator/retry/frontend/src/components/layout/AdminLayout.tsx | value=202.79 | time=202.79s</title></circle>
+<circle cx="869.78" cy="143.95" r="4.5" fill="#059669"><title>Call 78 | code_generator/retry/frontend/src/pages/OrderTracking/index.tsx | value=207.85 | time=207.85s</title></circle>
+<circle cx="880.24" cy="143.04" r="4.5" fill="#059669"><title>Call 79 | code_generator/retry/frontend/src/components/forms/VariationSelector.tsx | value=211.11 | time=211.11s</title></circle>
+<circle cx="890.71" cy="140.62" r="4.5" fill="#059669"><title>Call 80 | code_generator/retry/frontend/src/styles/global.css | value=219.75 | time=219.75s</title></circle>
+<circle cx="901.17" cy="139.94" r="4.5" fill="#059669"><title>Call 81 | code_generator/retry/frontend/src/pages/ProductCatalog/styles.module.css | value=222.21 | time=222.21s</title></circle>
+<circle cx="911.64" cy="139.86" r="4.5" fill="#059669"><title>Call 82 | code_generator/retry/frontend/src/pages/OrderConfirmation/styles.module.css | value=222.47 | time=222.47s</title></circle>
+<circle cx="922.10" cy="139.72" r="4.5" fill="#059669"><title>Call 83 | code_generator/retry/frontend/src/components/feedback/ConfirmModal.tsx | value=222.97 | time=222.97s</title></circle>
+<circle cx="932.57" cy="139.37" r="4.5" fill="#059669"><title>Call 84 | code_generator/retry/frontend/src/pages/AdminOrderDetail/styles.module.css | value=224.22 | time=224.22s</title></circle>
+<circle cx="943.03" cy="139.13" r="4.5" fill="#059669"><title>Call 85 | code_generator/retry/frontend/src/components/payment/QRCodeDisplay.tsx | value=225.10 | time=225.10s</title></circle>
+<circle cx="953.49" cy="138.91" r="4.5" fill="#059669"><title>Call 86 | code_generator/retry/frontend/src/utils/api.ts | value=225.88 | time=225.88s</title></circle>
+<circle cx="963.96" cy="138.37" r="4.5" fill="#059669"><title>Call 87 | code_generator/retry/frontend/src/pages/AdminDashboard/styles.module.css | value=227.83 | time=227.83s</title></circle>
+<circle cx="974.42" cy="137.27" r="4.5" fill="#059669"><title>Call 88 | code_generator/retry/frontend/src/components/layout/AdminHeader.tsx | value=231.75 | time=231.75s</title></circle>
+<circle cx="984.89" cy="136.85" r="4.5" fill="#059669"><title>Call 89 | code_generator/retry/frontend/src/pages/AdminProductEdit/styles.module.css | value=233.26 | time=233.26s</title></circle>
+<circle cx="995.35" cy="132.45" r="4.5" fill="#059669"><title>Call 90 | code_generator/retry/frontend/src/pages/AdminOrders/index.tsx | value=249.00 | time=249.00s</title></circle>
+<circle cx="1005.82" cy="130.83" r="4.5" fill="#059669"><title>Call 91 | code_generator/retry/frontend/src/pages/Cart/index.tsx | value=254.82 | time=254.82s</title></circle>
+<circle cx="1016.28" cy="130.49" r="4.5" fill="#059669"><title>Call 92 | code_generator/retry/frontend/src/pages/AdminOrders/styles.module.css | value=256.03 | time=256.03s</title></circle>
+<circle cx="1026.75" cy="125.56" r="4.5" fill="#059669"><title>Call 93 | code_generator/retry/frontend/src/pages/AdminOrderDetail/index.tsx | value=273.69 | time=273.69s</title></circle>
+<circle cx="1037.21" cy="122.82" r="4.5" fill="#059669"><title>Call 94 | code_generator/retry/frontend/src/components/home/FeaturedProducts.tsx | value=283.48 | time=283.48s</title></circle>
+<circle cx="1047.68" cy="122.40" r="4.5" fill="#059669"><title>Call 95 | code_generator/retry/frontend/src/pages/Checkout/index.tsx | value=285.00 | time=285.00s</title></circle>
+<circle cx="1058.14" cy="106.28" r="4.5" fill="#059669"><title>Call 96 | code_generator/retry/frontend/src/components/layout/MainLayout.tsx | value=342.71 | time=342.71s</title></circle>
+<circle cx="1068.61" cy="100.55" r="4.5" fill="#059669"><title>Call 97 | code_generator/retry/frontend/src/pages/ProductCatalog/index.tsx | value=363.21 | time=363.21s</title></circle>
+<circle cx="1079.07" cy="83.66" r="4.5" fill="#059669"><title>Call 98 | code_generator/retry/frontend/src/pages/ProductDetail/index.tsx | value=423.69 | time=423.69s</title></circle>
+<circle cx="1089.54" cy="142.79" r="4.5" fill="#059669"><title>Call 99 | fix_loop | value=211.98 | time=211.98s</title></circle>
+<circle cx="1100.00" cy="162.55" r="4.5" fill="#059669"><title>Call 100 | fix_loop | value=141.24 | time=141.24s</title></circle>
+<text x="582.00" y="240" text-anchor="middle" font-size="13" fill="#475569">LLM call index</text>
+</g>
+      </svg>
+    </section>
+    <section class="panel" style="margin-top: 20px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Call</th>
+            <th>Node</th>
+            <th>Input Tokens</th>
+            <th>Output Tokens</th>
+            <th>Seconds</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>requirement_analyzer:intent_check</td><td>340</td><td>1,084</td><td>47.109</td><td>2026-04-09T02:58:16.951596Z</td></tr>
+<tr><td>2</td><td>requirement_analyzer:intent_check</td><td>466</td><td>1,457</td><td>59.692</td><td>2026-04-09T03:02:14.606210Z</td></tr>
+<tr><td>3</td><td>requirement_analyzer:intent_check</td><td>602</td><td>2,515</td><td>104.506</td><td>2026-04-09T03:05:38.412315Z</td></tr>
+<tr><td>4</td><td>requirement_analyzer:intent_check</td><td>730</td><td>3,969</td><td>173.362</td><td>2026-04-09T03:09:14.746173Z</td></tr>
+<tr><td>5</td><td>requirement_analyzer:intent_check</td><td>864</td><td>2,494</td><td>112.381</td><td>2026-04-09T03:11:53.719428Z</td></tr>
+<tr><td>6</td><td>requirement_analyzer:intent_check</td><td>956</td><td>4,923</td><td>221.931</td><td>2026-04-09T03:18:15.317470Z</td></tr>
+<tr><td>7</td><td>requirement_analyzer:intent_check</td><td>1,111</td><td>988</td><td>68.585</td><td>2026-04-09T03:20:42.323481Z</td></tr>
+<tr><td>8</td><td>requirement_analyzer:fresh</td><td>1,496</td><td>4,621</td><td>157.094</td><td>2026-04-09T03:23:13.491639Z</td></tr>
+<tr><td>9</td><td>requirement_analyzer:intent_check</td><td>1,141</td><td>882</td><td>44.308</td><td>2026-04-09T03:25:06.880293Z</td></tr>
+<tr><td>10</td><td>requirement_analyzer:fresh</td><td>1,526</td><td>3,396</td><td>165.531</td><td>2026-04-09T03:27:45.187190Z</td></tr>
+<tr><td>11</td><td>context_builder/theme</td><td>704</td><td>2,426</td><td>92.396</td><td>2026-04-09T03:29:13.975597Z</td></tr>
+<tr><td>12</td><td>context_builder/user_journeys</td><td>640</td><td>5,087</td><td>188.420</td><td>2026-04-09T03:30:46.347955Z</td></tr>
+<tr><td>13</td><td>context_builder/knowledge_graph</td><td>644</td><td>9,733</td><td>397.210</td><td>2026-04-09T03:34:06.672563Z</td></tr>
+<tr><td>14</td><td>ux_ui_designer</td><td>9,627</td><td>9,505</td><td>399.256</td><td>2026-04-09T03:40:30.084421Z</td></tr>
+<tr><td>15</td><td>system_architect</td><td>13,803</td><td>16,227</td><td>579.361</td><td>2026-04-09T03:49:44.788009Z</td></tr>
+<tr><td>16</td><td>code_generator/frontend/main.tsx</td><td>14,296</td><td>1,654</td><td>63.354</td><td>2026-04-09T03:50:45.715504Z</td></tr>
+<tr><td>17</td><td>code_generator/frontend/assets</td><td>14,293</td><td>3,498</td><td>135.541</td><td>2026-04-09T03:51:55.427067Z</td></tr>
+<tr><td>18</td><td>code_generator/frontend/services</td><td>14,298</td><td>4,049</td><td>141.161</td><td>2026-04-09T03:52:01.043457Z</td></tr>
+<tr><td>19</td><td>code_generator/frontend/App.tsx</td><td>14,295</td><td>4,324</td><td>153.148</td><td>2026-04-09T03:52:11.768833Z</td></tr>
+<tr><td>20</td><td>code_generator/frontend/router.tsx</td><td>14,298</td><td>5,298</td><td>172.477</td><td>2026-04-09T03:52:30.542678Z</td></tr>
+<tr><td>21</td><td>code_generator/frontend/styles</td><td>14,323</td><td>7,462</td><td>247.266</td><td>2026-04-09T03:53:42.140123Z</td></tr>
+<tr><td>22</td><td>code_generator/frontend/store</td><td>14,424</td><td>11,880</td><td>376.055</td><td>2026-04-09T03:55:45.924285Z</td></tr>
+<tr><td>23</td><td>requirement_analyzer:intent_check</td><td>340</td><td>982</td><td>28.245</td><td>2026-04-09T04:22:56.287938Z</td></tr>
+<tr><td>24</td><td>requirement_analyzer:intent_check</td><td>459</td><td>2,180</td><td>71.911</td><td>2026-04-09T04:28:26.041512Z</td></tr>
+<tr><td>25</td><td>requirement_analyzer:intent_check</td><td>556</td><td>2,898</td><td>76.080</td><td>2026-04-09T04:30:19.288360Z</td></tr>
+<tr><td>26</td><td>requirement_analyzer:intent_check</td><td>693</td><td>1,058</td><td>34.038</td><td>2026-04-09T04:36:41.144280Z</td></tr>
+<tr><td>27</td><td>requirement_analyzer:fresh</td><td>1,078</td><td>2,717</td><td>61.769</td><td>2026-04-09T04:37:40.444021Z</td></tr>
+<tr><td>28</td><td>requirement_analyzer:intent_check</td><td>723</td><td>2,496</td><td>61.170</td><td>2026-04-09T04:39:37.146220Z</td></tr>
+<tr><td>29</td><td>requirement_analyzer:fresh</td><td>1,108</td><td>3,160</td><td>76.360</td><td>2026-04-09T04:40:51.103273Z</td></tr>
+<tr><td>30</td><td>context_builder/theme</td><td>634</td><td>2,433</td><td>70.246</td><td>2026-04-09T04:41:57.734124Z</td></tr>
+<tr><td>31</td><td>context_builder/user_journeys</td><td>570</td><td>4,496</td><td>108.751</td><td>2026-04-09T04:42:35.030217Z</td></tr>
+<tr><td>32</td><td>context_builder/knowledge_graph</td><td>574</td><td>8,768</td><td>203.524</td><td>2026-04-09T04:44:06.246142Z</td></tr>
+<tr><td>33</td><td>ux_ui_designer</td><td>7,992</td><td>8,247</td><td>220.164</td><td>2026-04-09T04:47:37.622490Z</td></tr>
+<tr><td>34</td><td>system_architect</td><td>13,676</td><td>12,729</td><td>339.227</td><td>2026-04-09T04:53:04.585318Z</td></tr>
+<tr><td>35</td><td>code_generator/frontend/public</td><td>15,343</td><td>3,540</td><td>101.228</td><td>2026-04-09T04:54:42.636801Z</td></tr>
+<tr><td>36</td><td>code_generator/retry/frontend/src/components/feedback/LoadingSpinner.tsx</td><td>15,296</td><td>1,827</td><td>53.466</td><td>2026-04-09T05:31:04.322206Z</td></tr>
+<tr><td>37</td><td>code_generator/retry/frontend/src/components/product/VariationChip.tsx</td><td>15,297</td><td>1,825</td><td>56.251</td><td>2026-04-09T05:31:07.048578Z</td></tr>
+<tr><td>38</td><td>code_generator/retry/frontend/src/components/layout/Footer.tsx</td><td>15,294</td><td>2,054</td><td>59.305</td><td>2026-04-09T05:31:10.081734Z</td></tr>
+<tr><td>39</td><td>code_generator/retry/frontend/src/components/forms/QuantitySelector.tsx</td><td>15,296</td><td>2,484</td><td>74.216</td><td>2026-04-09T05:31:24.792546Z</td></tr>
+<tr><td>40</td><td>code_generator/retry/frontend/src/components/product/StockIndicator.tsx</td><td>15,295</td><td>2,534</td><td>77.939</td><td>2026-04-09T05:31:28.506453Z</td></tr>
+<tr><td>41</td><td>code_generator/retry/frontend/src/components/forms/Button.tsx</td><td>15,294</td><td>2,114</td><td>86.450</td><td>2026-04-09T05:31:37.020568Z</td></tr>
+<tr><td>42</td><td>code_generator/retry/frontend/src/components/feedback/Badge.tsx</td><td>15,296</td><td>3,113</td><td>86.715</td><td>2026-04-09T05:31:37.319671Z</td></tr>
+<tr><td>43</td><td>code_generator/retry/frontend/src/hooks/useProducts.ts</td><td>15,293</td><td>3,446</td><td>98.238</td><td>2026-04-09T05:31:48.920841Z</td></tr>
+<tr><td>44</td><td>code_generator/retry/frontend/src/routes/index.tsx</td><td>15,291</td><td>4,097</td><td>103.704</td><td>2026-04-09T05:31:54.151879Z</td></tr>
+<tr><td>45</td><td>code_generator/retry/frontend/src/components/home/CategoryGrid.tsx</td><td>15,295</td><td>3,826</td><td>106.532</td><td>2026-04-09T05:31:56.963134Z</td></tr>
+<tr><td>46</td><td>code_generator/retry/frontend/src/components/product/ProductCard.tsx</td><td>15,294</td><td>4,008</td><td>107.520</td><td>2026-04-09T05:31:57.843550Z</td></tr>
+<tr><td>47</td><td>code_generator/retry/frontend/src/components/feedback/Alert.tsx</td><td>15,295</td><td>4,659</td><td>116.737</td><td>2026-04-09T05:32:07.103042Z</td></tr>
+<tr><td>48</td><td>code_generator/retry/frontend/src/pages/AdminLogin/styles.module.css</td><td>15,296</td><td>3,422</td><td>119.182</td><td>2026-04-09T05:32:09.424854Z</td></tr>
+<tr><td>49</td><td>code_generator/retry/frontend/src/components/order/OrderSummary.tsx</td><td>15,296</td><td>3,208</td><td>122.115</td><td>2026-04-09T05:32:12.538545Z</td></tr>
+<tr><td>50</td><td>code_generator/retry/frontend/src/components/product/ProductGallery.tsx</td><td>15,295</td><td>3,911</td><td>122.703</td><td>2026-04-09T05:32:13.041840Z</td></tr>
+<tr><td>51</td><td>code_generator/retry/frontend/src/components/layout/CartDrawer.tsx</td><td>15,296</td><td>4,870</td><td>124.576</td><td>2026-04-09T05:32:14.885555Z</td></tr>
+<tr><td>52</td><td>code_generator/retry/frontend/src/pages/OrderConfirmation/index.tsx</td><td>15,297</td><td>5,168</td><td>128.789</td><td>2026-04-09T05:32:19.008619Z</td></tr>
+<tr><td>53</td><td>code_generator/retry/frontend/src/context/AuthContext.tsx</td><td>15,293</td><td>3,781</td><td>128.828</td><td>2026-04-09T05:32:19.280244Z</td></tr>
+<tr><td>54</td><td>code_generator/retry/frontend/src/types/index.ts</td><td>15,289</td><td>5,001</td><td>129.115</td><td>2026-04-09T05:32:19.585326Z</td></tr>
+<tr><td>55</td><td>code_generator/retry/frontend/src/pages/AdminProducts/styles.module.css</td><td>15,297</td><td>4,999</td><td>130.063</td><td>2026-04-09T05:32:20.317466Z</td></tr>
+<tr><td>56</td><td>code_generator/retry/frontend/src/context/CartContext.tsx</td><td>15,294</td><td>4,965</td><td>130.345</td><td>2026-04-09T05:32:20.795388Z</td></tr>
+<tr><td>57</td><td>code_generator/retry/frontend/src/components/layout/AdminSidebar.tsx</td><td>15,295</td><td>5,267</td><td>132.081</td><td>2026-04-09T05:32:22.396128Z</td></tr>
+<tr><td>58</td><td>code_generator/retry/frontend/src/components/forms/Input.tsx</td><td>15,295</td><td>3,660</td><td>132.291</td><td>2026-04-09T05:32:22.412343Z</td></tr>
+<tr><td>59</td><td>code_generator/retry/frontend/src/pages/Payment/index.tsx</td><td>15,298</td><td>5,510</td><td>138.712</td><td>2026-04-09T05:32:28.698091Z</td></tr>
+<tr><td>60</td><td>code_generator/retry/frontend/src/styles/theme.ts</td><td>15,290</td><td>5,734</td><td>144.617</td><td>2026-04-09T05:32:34.836408Z</td></tr>
+<tr><td>61</td><td>code_generator/retry/frontend/src/components/payment/PaymentStatus.tsx</td><td>15,297</td><td>5,818</td><td>147.336</td><td>2026-04-09T05:32:37.509807Z</td></tr>
+<tr><td>62</td><td>code_generator/retry/frontend/src/pages/Checkout/styles.module.css</td><td>15,294</td><td>5,897</td><td>149.833</td><td>2026-04-09T05:32:39.809430Z</td></tr>
+<tr><td>63</td><td>code_generator/retry/frontend/src/components/home/HeroSection.tsx</td><td>15,295</td><td>5,896</td><td>154.082</td><td>2026-04-09T05:32:44.283285Z</td></tr>
+<tr><td>64</td><td>code_generator/retry/frontend/src/hooks/useCart.ts</td><td>15,292</td><td>5,386</td><td>155.682</td><td>2026-04-09T05:32:45.910682Z</td></tr>
+<tr><td>65</td><td>code_generator/retry/frontend/src/pages/Payment/styles.module.css</td><td>15,295</td><td>6,243</td><td>159.084</td><td>2026-04-09T05:32:49.073598Z</td></tr>
+<tr><td>66</td><td>code_generator/retry/frontend/src/components/order/OrderTracker.tsx</td><td>15,296</td><td>6,571</td><td>159.410</td><td>2026-04-09T05:32:49.595237Z</td></tr>
+<tr><td>67</td><td>code_generator/retry/frontend/src/pages/OrderTracking/styles.module.css</td><td>15,296</td><td>4,999</td><td>162.083</td><td>2026-04-09T05:32:52.085336Z</td></tr>
+<tr><td>68</td><td>code_generator/retry/frontend/src/pages/Home/styles.module.css</td><td>15,293</td><td>5,763</td><td>163.922</td><td>2026-04-09T05:32:53.642226Z</td></tr>
+<tr><td>69</td><td>code_generator/retry/frontend/src/pages/Cart/styles.module.css</td><td>15,294</td><td>4,633</td><td>164.126</td><td>2026-04-09T05:32:53.872056Z</td></tr>
+<tr><td>70</td><td>code_generator/retry/frontend/src/pages/AdminDashboard/index.tsx</td><td>15,298</td><td>6,812</td><td>166.199</td><td>2026-04-09T05:32:55.998638Z</td></tr>
+<tr><td>71</td><td>code_generator/retry/frontend/src/pages/Home/index.tsx</td><td>15,298</td><td>6,296</td><td>171.279</td><td>2026-04-09T05:33:00.996833Z</td></tr>
+<tr><td>72</td><td>code_generator/retry/frontend/src/pages/AdminLogin/index.tsx</td><td>15,295</td><td>5,338</td><td>183.705</td><td>2026-04-09T05:33:13.497970Z</td></tr>
+<tr><td>73</td><td>code_generator/retry/frontend/src/pages/AdminProductEdit/index.tsx</td><td>15,299</td><td>7,936</td><td>188.369</td><td>2026-04-09T05:33:18.180739Z</td></tr>
+<tr><td>74</td><td>code_generator/retry/frontend/src/components/layout/Header.tsx</td><td>15,300</td><td>6,148</td><td>189.052</td><td>2026-04-09T05:33:18.908931Z</td></tr>
+<tr><td>75</td><td>code_generator/retry/frontend/src/components/order/CartItemCard.tsx</td><td>15,300</td><td>6,843</td><td>194.188</td><td>2026-04-09T05:33:23.947898Z</td></tr>
+<tr><td>76</td><td>code_generator/retry/frontend/src/pages/ProductDetail/styles.module.css</td><td>15,295</td><td>6,875</td><td>197.687</td><td>2026-04-09T05:33:27.211735Z</td></tr>
+<tr><td>77</td><td>code_generator/retry/frontend/src/components/layout/AdminLayout.tsx</td><td>15,297</td><td>5,884</td><td>202.792</td><td>2026-04-09T05:33:32.434513Z</td></tr>
+<tr><td>78</td><td>code_generator/retry/frontend/src/pages/OrderTracking/index.tsx</td><td>15,299</td><td>8,310</td><td>207.851</td><td>2026-04-09T05:33:37.419669Z</td></tr>
+<tr><td>79</td><td>code_generator/retry/frontend/src/components/forms/VariationSelector.tsx</td><td>15,296</td><td>6,121</td><td>211.113</td><td>2026-04-09T05:33:40.819927Z</td></tr>
+<tr><td>80</td><td>code_generator/retry/frontend/src/styles/global.css</td><td>15,290</td><td>6,529</td><td>219.755</td><td>2026-04-09T05:33:49.538747Z</td></tr>
+<tr><td>81</td><td>code_generator/retry/frontend/src/pages/ProductCatalog/styles.module.css</td><td>15,294</td><td>8,559</td><td>222.212</td><td>2026-04-09T05:33:51.726481Z</td></tr>
+<tr><td>82</td><td>code_generator/retry/frontend/src/pages/OrderConfirmation/styles.module.css</td><td>15,296</td><td>6,781</td><td>222.475</td><td>2026-04-09T05:33:51.891827Z</td></tr>
+<tr><td>83</td><td>code_generator/retry/frontend/src/components/feedback/ConfirmModal.tsx</td><td>15,297</td><td>6,520</td><td>222.970</td><td>2026-04-09T05:33:52.558994Z</td></tr>
+<tr><td>84</td><td>code_generator/retry/frontend/src/pages/AdminOrderDetail/styles.module.css</td><td>15,299</td><td>7,519</td><td>224.218</td><td>2026-04-09T05:33:53.699377Z</td></tr>
+<tr><td>85</td><td>code_generator/retry/frontend/src/components/payment/QRCodeDisplay.tsx</td><td>15,303</td><td>7,218</td><td>225.100</td><td>2026-04-09T05:33:54.693045Z</td></tr>
+<tr><td>86</td><td>code_generator/retry/frontend/src/utils/api.ts</td><td>15,288</td><td>6,752</td><td>225.877</td><td>2026-04-09T05:33:55.540938Z</td></tr>
+<tr><td>87</td><td>code_generator/retry/frontend/src/pages/AdminDashboard/styles.module.css</td><td>15,296</td><td>6,835</td><td>227.826</td><td>2026-04-09T05:33:57.271270Z</td></tr>
+<tr><td>88</td><td>code_generator/retry/frontend/src/components/layout/AdminHeader.tsx</td><td>15,298</td><td>7,311</td><td>231.750</td><td>2026-04-09T05:34:01.267005Z</td></tr>
+<tr><td>89</td><td>code_generator/retry/frontend/src/pages/AdminProductEdit/styles.module.css</td><td>15,299</td><td>9,463</td><td>233.256</td><td>2026-04-09T05:34:02.711362Z</td></tr>
+<tr><td>90</td><td>code_generator/retry/frontend/src/pages/AdminOrders/index.tsx</td><td>15,297</td><td>10,298</td><td>249.001</td><td>2026-04-09T05:34:18.466539Z</td></tr>
+<tr><td>91</td><td>code_generator/retry/frontend/src/pages/Cart/index.tsx</td><td>15,296</td><td>10,610</td><td>254.824</td><td>2026-04-09T05:34:24.015032Z</td></tr>
+<tr><td>92</td><td>code_generator/retry/frontend/src/pages/AdminOrders/styles.module.css</td><td>15,297</td><td>8,369</td><td>256.032</td><td>2026-04-09T05:34:25.309037Z</td></tr>
+<tr><td>93</td><td>code_generator/retry/frontend/src/pages/AdminOrderDetail/index.tsx</td><td>15,300</td><td>11,377</td><td>273.694</td><td>2026-04-09T05:34:42.975334Z</td></tr>
+<tr><td>94</td><td>code_generator/retry/frontend/src/components/home/FeaturedProducts.tsx</td><td>15,295</td><td>11,537</td><td>283.479</td><td>2026-04-09T05:34:52.708737Z</td></tr>
+<tr><td>95</td><td>code_generator/retry/frontend/src/pages/Checkout/index.tsx</td><td>15,294</td><td>8,826</td><td>284.999</td><td>2026-04-09T05:34:53.990813Z</td></tr>
+<tr><td>96</td><td>code_generator/retry/frontend/src/components/layout/MainLayout.tsx</td><td>15,300</td><td>11,534</td><td>342.712</td><td>2026-04-09T05:35:51.435352Z</td></tr>
+<tr><td>97</td><td>code_generator/retry/frontend/src/pages/ProductCatalog/index.tsx</td><td>15,296</td><td>12,549</td><td>363.210</td><td>2026-04-09T05:36:11.809005Z</td></tr>
+<tr><td>98</td><td>code_generator/retry/frontend/src/pages/ProductDetail/index.tsx</td><td>15,295</td><td>14,256</td><td>423.689</td><td>2026-04-09T05:37:11.842948Z</td></tr>
+<tr><td>99</td><td>fix_loop</td><td>160,974</td><td>5,067</td><td>211.976</td><td>2026-04-09T05:48:47.418169Z</td></tr>
+<tr><td>100</td><td>fix_loop</td><td>18,266</td><td>4,503</td><td>141.236</td><td>2026-04-09T05:51:07.986388Z</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
