@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from pipeline.llm import invoke_llm, _json_dump
+from pipeline.llm import invoke_llm, _json_dump, _slim_existing_design
 from pipeline.state import DesignState
 
 # ── Phase 1: cheap sufficiency check ────────────────────────────────────
@@ -41,6 +41,7 @@ Rules:
 - For incremental updates with an existing design, the bar is lower — \
     even a short instruction like "add a blog page" is sufficient when the \
     target of the change is clear.
+- Return compact JSON only. Each question must be 15 words or fewer. No prose outside the JSON object.
 """
 
 # ── Phase 2a: requirement gathering for FRESH BUILDS ────────────────────
@@ -234,7 +235,7 @@ def _ensure_project_name(result: dict, user_input: str) -> dict:
 
 async def requirement_analyzer(state: DesignState) -> dict:
     """Two-phase requirement analysis: check sufficiency first, then extract."""
-    existing = _json_dump(state.get("existing_design")) if state.get("existing_design") else "null"
+    existing = _json_dump(_slim_existing_design(state["existing_design"])) if state.get("existing_design") else "null"
     history = _json_dump(state.get("conversation_history", [])) or "[]"
 
     # ── Phase 1: intent / sufficiency check (cheap) ─────────────────────

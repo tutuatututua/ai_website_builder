@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Thai Snack Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../theme/theme.css">
+    <style>
+        /* Page-specific layout styles */
+        .checkout-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: var(--spacing-xl, 32px) var(--container-padding, 32px);
+        }
+
+        /* Progress Indicator */
+        .checkout-progress {
+            background: var(--surface, #FFFFFF);
+            border-radius: 12px;
+            padding: var(--spacing-lg, 24px);
+            margin-bottom: var(--spacing-xl, 32px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 15%;
+            right: 15%;
+            height: 2px;
+            background: var(--accent, #FFD23F);
+            z-index: 1;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            background: var(--surface, #FFFFFF);
+            padding: 0 var(--spacing-sm, 8px);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs, 4px);
+            transition: all 0.3s ease;
+        }
+
+        .step.completed .step-number {
+            background: var(--success, #10B981);
+            color: white;
+        }
+
+        .step.active .step-number {
+            background: var(--primary, #FF6B35);
+            color: white;
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.2);
+        }
+
+        .step.pending .step-number {
+            background: var(--background, #FAFAFA);
+            color: var(--text-secondary, #6B7280);
+            border: 2px solid var(--accent, #FFD23F);
+        }
+
+        .step-label {
+            font-family: 'Prompt', sans-serif;
+            font-size: 14px;
+            color: var(--text-secondary, #6B7280);
+            font-weight: 500;
+        }
+
+        .step.active .step-label {
+            color: var(--primary, #FF6B35);
+            font-weight: 600;
+        }
+
+        .secure-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs, 8px);
+            margin-top: var(--spacing-md, 16px);
+            color: var(--success, #10B981);
+            font-family: 'Prompt', sans-serif;
+            font-size: 14px;
+        }
+
+        /* Layout Grid */
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: var(--spacing-xl, 32px);
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form Styling */
+        .delivery-form-container {
+            background: var(--surface, #FFFFFF);
+            border-radius: 12px;
+            padding: var(--spacing-xl, 32px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .form-header {
+            margin-bottom: var(--spacing-lg, 24px);
+            padding-bottom: var(--spacing-md, 16px);
+            border-bottom: 2px solid var(--background, #FAFAFA);
+        }
+
+        .form-header h1 {
+            font-family: 'Kanit', sans-serif;
+            font-size: 28px;
+            color: var(--text-primary, #1A1A2E);
+            margin: 0 0 var(--spacing-xs, 8px) 0;
+            font-weight: 600;
+        }
+
+        .form-header p {
+            font-family: 'Prompt', sans-serif;
+            color: var(--text-secondary, #6B7280);
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg, 24px);
+        }
+
+        .form-label {
+            display: block;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 500;
+            color: var(--text-primary, #1A1A2E);
+            margin-bottom: var(--spacing-xs, 8px);
+            font-size: 15px;
+        }
+
+        .form-label .required {
+            color: var(--error, #EF4444);
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: var(--surface, #FFFFFF);
+            color: var(--text-primary, #1A1A2E);
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary, #FF6B35);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        /* Special styling for email field - highlighted as crucial */
+        .email-field .form-input {
+            border-color: var(--accent, #FFD23F);
+            border-width: 3px;
+            background: linear-gradient(to right, #FFFBEB, var(--surface, #FFFFFF));
+        }
+
+        .email-field .form-input:focus {
+            border-color: var(--warning, #F59E0B);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+        }
+
+        .email-field .form-label {
+            color: var(--warning, #F59E0B);
+            font-weight: 600;
+        }
+
+        .email-hint {
+            font-size: 13px;
+            color: var(--warning, #F59E0B);
+            margin-top: 4px;
+            font-family: 'Prompt', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md, 16px);
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar Styling */
+        .order-summary {
+            background: var(--surface, #FFFFFF);
+            border-radius: 12px;
+            padding: var(--spacing-lg, 24px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md, 16px);
+            padding-bottom: var(--spacing-md, 16px);
+            border-bottom: 2px solid var(--background, #FAFAFA);
+        }
+
+        .summary-header h2 {
+            font-family: 'Kanit', sans-serif;
+            font-size: 20px;
+            margin: 0;
+            color: var(--text-primary, #1A1A2E);
+        }
+
+        .item-count {
+            background: var(--accent, #FFD23F);
+            color: var(--text-primary, #1A1A2E);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .summary-details {
+            margin-bottom: var(--spacing-md, 16px);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm, 12px);
+            font-family: 'Prompt', sans-serif;
+            color: var(--text-secondary, #6B7280);
+        }
+
+        .summary-row.total {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary, #1A1A2E);
+            padding-top: var(--spacing-md, 16px);
+            border-top: 2px solid var(--background, #FAFAFA);
+            margin-top: var(--spacing-md, 16px);
+        }
+
+        .delivery-info {
+            background: var(--background, #FAFAFA);
+            padding: var(--spacing-md, 16px);
+            border-radius: 8px;
+            margin-bottom: var(--spacing-md, 16px);
+        }
+
+        .delivery-label {
+            font-size: 12px;
+            color: var(--text-secondary, #6B7280);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        .delivery-value {
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+            color: var(--text-primary, #1A1A2E);
+        }
+
+        .edit-cart-link {
+            display: block;
+            text-align: center;
+            color: var(--secondary, #004E89);
+            font-family: 'Prompt', sans-serif;
+            font-size: 14px;
+            text-decoration: none;
+            padding: var(--spacing-sm, 12px);
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .edit-cart-link:hover {
+            background: rgba(0, 78, 137, 0.05);
+            text-decoration: underline;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--primary, #FF6B35);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #E55A2B;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary, #6B7280);
+            border: 2px solid #E5E7EB;
+            margin-top: var(--spacing-sm, 12px);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-secondary, #6B7280);
+            color: var(--text-primary, #1A1A2E);
+        }
+
+        /* Location Banner */
+        .location-banner {
+            background: linear-gradient(135deg, #EBF8FF 0%, #E6FFFA 100%);
+            border-left: 4px solid var(--secondary, #004E89);
+            padding: var(--spacing-md, 16px) var(--spacing-lg, 24px);
+            border-radius: 0 8px 8px 0;
+            margin-bottom: var(--spacing-xl, 32px);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md, 16px);
+        }
+
+        .location-banner.warning {
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+            border-left-color: var(--warning, #F59E0B);
+        }
+
+        .location-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .location-content h3 {
+            font-family: 'Kanit', sans-serif;
+            font-size: 16px;
+            margin: 0 0 4px 0;
+            color: var(--secondary, #004E89);
+        }
+
+        .location-content p {
+            font-family: 'Prompt', sans-serif;
+            font-size: 14px;
+            color: var(--text-secondary, #6B7280);
+            margin: 0;
+        }
+
+        /* Global Navigation */
+        .global-nav {
+            background: var(--surface, #FFFFFF);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: 0 var(--container-padding, 32px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            font-family: 'Kanit', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-xl, 32px);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+            color: var(--text-primary, #1A1A2E);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-size: 16px;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary, #FF6B35);
+        }
+
+        .cart-link {
+            background: var(--accent, #FFD23F);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .global-footer {
+            background: var(--text-primary, #1A1A2E);
+            color: white;
+            padding: var(--spacing-xl, 48px) 0;
+            margin-top: var(--spacing-xxl, 64px);
+        }
+
+        .footer-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: 0 var(--container-padding, 32px);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-xl, 32px);
+        }
+
+        .footer-section h4 {
+            font-family: 'Kanit', sans-serif;
+            font-size: 18px;
+            margin-bottom: var(--spacing-md, 16px);
+            color: var(--accent, #FFD23F);
+        }
+
+        .footer-section p,
+        .footer-section a {
+            font-family: 'Prompt', sans-serif;
+            color: #9CA3AF;
+            text-decoration: none;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary, #FF6B35);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: var(--spacing-xl, 32px);
+            margin-top: var(--spacing-xl, 32px);
+            border-top: 1px solid #374151;
+            font-family: 'Prompt', sans-serif;
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        .thailand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 107, 53, 0.2);
+            color: var(--primary, #FF6B35);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: var(--spacing-sm, 8px);
+        }
+
+        /* Helper text */
+        .field-hint {
+            font-size: 13px;
+            color: var(--text-secondary, #6B7280);
+            margin-top: 4px;
+            font-family: 'Prompt', sans-serif;
+        }
+    </style>
+</head>
+<body style="background-color: var(--background, #FAFAFA); margin: 0; padding: 0;">
+
+    <!-- Global Navigation -->
+    <nav class="global-nav">
+        <div class="nav-container">
+            <a href="Index.html" class="logo">
+                <span>🍿</span> Thai Snack Store
+            </a>
+            <ul class="nav-links">
+                <li><a href="Index.html">Home</a></li>
+                <li><a href="Store.html">Shop</a></li>
+                <li><a href="TrackOrder.html">Track Order</a></li>
+                <li><a href="Cart.html" class="cart-link">Cart (3)</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Location Banner -->
+    <div class="checkout-container" style="padding-bottom: 0;">
+        <div class="location-banner">
+            <div class="location-icon">🇹🇭</div>
+            <div class="location-content">
+                <3>Thailand Delivery Only</h3>
+                <p>We currently deliver to all 77 provinces across Thailand. Please ensure your shipping address is within Thailand.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Checkout Content -->
+    <main class="checkout-container">
+        <!-- Progress Indicator -->
+        <div class="checkout-progress">
+            <div class="progress-steps">
+                <div class="step completed">
+                    <div class="step-number">✓</div>
+                    <span class="step-label">Cart</span>
+                </div>
+                <div class="step active">
+                    <div class="step-number">2</div>
+                    <span class="step-label">Delivery</span>
+                </div>
+                <div class="step pending">
+                    <div class="step-number">3</div>
+                    <span class="step-label">Payment</span>
+                </div>
+            </div>
+            <div class="secure-badge">
+                <span>🔒</span>
+                <span>Secure Checkout - SSL Encrypted</span>
+            </div>
+        </div>
+
+        <div class="checkout-layout">
+            <!-- Delivery Form -->
+            <div class="delivery-form-container">
+                <div class="form-header">
+                    <h1>Delivery Details</h1>
+                    <p>No account required. Just enter your details and we'll deliver your snacks!</p>
+                </div>
+
+                <form action="Payment.html" method="get">
+                    <!-- Email Field - Highlighted as Crucial -->
+                    <div class="form-group email-field">
+                        <label class="form-label" for="email">
+                            Email Address <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="your@email.com"
+                            required
+                        >
+                        <div class="email-hint">
+                            <span>📧</span> 
+                            <strong>Important:</strong> We'll send your Order ID to this email for tracking
+                        </div>
+                    </div>
+
+                    <!-- Full Name -->
+                    <div class="form-group">
+                        <label class="form-label" for="fullname">
+                            Full Name <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="fullname" 
+                            name="fullname" 
+                            class="form-input" 
+                            placeholder="ชื่อ-นามสกุล / Full Name"
+                            required
+                        >
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="form-group">
+                        <label class="form-label" for="phone">
+                            Phone Number <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            name="phone" 
+                            class="form-input" 
+                            placeholder="0xx-xxx-xxxx"
+                            pattern="[0]{1}[0-9]{2}-[0-9]{3}-[0-9]{4}"
+                            required
+                        >
+                        <div class="field-hint">Thai format: 081-234-5678</div>
+                    </div>
+
+                    <!-- Address Line 1 -->
+                    <div class="form-group">
+                        <label class="form-label" for="address1">
+                            Address Line 1 <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="address1" 
+                            name="address1" 
+                            class="form-input" 
+                            placeholder="House number, building, street name"
+                            required
+                        >
+                    </div>
+
+                    <!-- Address Line 2 -->
+                    <div class="form-group">
+                        <label class="form-label" for="address2">
+                            Address Line 2 (Optional)
+                        </label>
+                        <input 
+                            type="text" 
+                            id="address2" 
+                            name="address2" 
+                            class="form-input" 
+                            placeholder="Soi, sub-district, etc."
+                        >
+                    </div>
+
+                    <!-- Province and Postal Code Row -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="province">
+                                Province <span class="required">*</span>
+                            </label>
+                            <select id="province" name="province" class="form-select" required>
+                                <option value="">Select Province</option>
+                                <option value="กรุงเทพมหานคร">กรุงเทพมหานคร (Bangkok)</option>
+                                <option value="กระบี่">กระบี่ (Krabi)</option>
+                                <option value="กาญจนบุรี">กาญจนบุรี (Kanchanaburi)</option>
+                                <option value="กาฬสินธุ์">กาฬสินธุ์ (Kalasin)</option>
+                                <option value="กำแพงเพชร">กำแพงเพชร (Kamphaeng Phet)</option>
+                                <option value="ขอนแก่น">ขอนแก่น (Khon Kaen)</option>
+                                <option value="จันทบุรี">จันทบุรี (Chanthaburi)</option>
+                                <option value="ฉะเชิงเทรา">ฉะเชิงเทรา (Chachoengsao)</option>
+                                <option value="ชลบุรี">ชลบุรี (Chon Buri)</option>
+                                <option value="ชัยนาท">ชัยนาท (Chai Nat)</option>
+                                <option value="ชัยภูมิ">ชัยภูมิ (Chaiyaphum)</option>
+                                <option value="ชุมพร">ชุมพร (Chumphon)</option>
+                                <option value="เชียงราย">เชียงราย (Chiang Rai)</option>
+                                <option value="เชียงใหม่">เชียงใหม่ (Chiang Mai)</option>
+                                <option value="ตรัง">ตรัง (Trang)</option>
+                                <option value="ตราด">ตราด (Trat)</option>
+                                <option value="ตาก">ตาก (Tak)</option>
+                                <option value="นครนายก">นครนายก (Nakhon Nayok)</option>
+                                <option value="นครปฐม">นครปฐม (Nakhon Pathom)</option>
+                                <option value="นครพนม">นครพนม (Nakhon Phanom)</option>
+                                <option value="นครราชสีมา">นครราชสีมา (Nakhon Ratchasima)</option>
+                                <option value="นครศรีธรรมราช">นครศรีธรรมราช (Nakhon Si Thammarat)</option>
+                                <option value="นครสวรรค์">นครสวรรค์ (Nakhon Sawan)</option>
+                                <option value="นนทบุรี">นนทบุรี (Nonthaburi)</option>
+                                <option value="นราธิวาส">นราธิวาส (Narathiwat)</option>
+                                <option value="น่าน">น่าน (Nan)</option>
+                                <option value="บึงกาฬ">บึงกาฬ (Bueng Kan)</option>
+                                <option value="บุรีรัมย์">บุรีรัมย์ (Buri Ram)</option>
+                                <option value="ประจวบคีรีขันธ์">ประจวบคีรีขันธ์ (Prachuap Khiri Khan)</option>
+                                <option value="ปทุมธานี">ปทุมธานี (Pathum Thani)</option>
+                                <option value="ปราจีนบุรี">ปราจีนบุรี (Prachin Buri)</option>
+                                <option value="ปัตตานี">ปัตตานี (Pattani)</option>
+                                <option value="พระนครศรีอยุธยา">พระนครศรีอยุธยา (Phra Nakhon Si Ayutthaya)</option>
+                                <option value="พะเยา">พะเยา (Phayao)</option>
+                                <option value="พังงา">พังงา (Phang Nga)</option>
+                                <option value="พัทลุง">พัทลุง (Phatthalung)</option>
+                                <option value="พิจิตร">พิจิตร (Phichit)</option>
+                                <option value="พิษณุโลก">พิษณุโลก (Phitsanulok)</option>
+                                <option value="เพชรบุรี">เพชรบุรี (Phetchaburi)</option>
+                                <option value="เพชรบูรณ์">เพชรบูรณ์ (Phetchabun)</option>
+                                <option value="แพร่">แพร่ (Phrae)</option>
+                                <option value="ภูเก็ต">ภูเก็ต (Phuket)</option>
+                                <option value="มหาสารคาม">มหาสารคาม (Maha Sarakham)</option>
+                                <option value="มุกดาหาร">มุกดาหาร (Mukdahan)</option>
+                                <option value="แม่ฮ่องสอน">แม่ฮ่องสอน (Mae Hong Son)</option>
+                                <option value="ยโสธร">ยโสธร (Yasothon)</option>
+                                <option value="ยะลา">ยะลา (Yala)</option>
+                                <option value="ร้อยเอ็ด">ร้อยเอ็ด (Roi Et)</option>
+                                <option value="ระนอง">ระนอง (Ranong)</option>
+                                <option value="ระยอง">ระยอง (Rayong)</option>
+                                <option value="ราชบุรี">ราชบุรี (Ratchaburi)</option>
+                                <option value="ลพบุรี">ลพบุรี (Lop Buri)</option>
+                                <option value="ลำปาง">ลำปาง (Lampang)</option>
+                                <option value="ลำพูน">ลำพูน (Lamphun)</option>
+                                <option value="เลย">เลย (Loei)</option>
+                                <option value="ศรีสะเกษ">ศรีสะเกษ (Si Sa Ket)</option>
+                                <option value="สกลนคร">สกลนคร (Sakon Nakhon)</option>
+                                <option value="สงขลา">สงขลา (Songkhla)</option>
+                                <option value="สตูล">สตูล (Satun)</option>
+                                <option value="สมุทรปราการ">สมุทรปราการ (Samut Prakan)</option>
+                                <option value="สมุทรสงคราม">สมุทรสงคราม (Samut Songkhram)</option>
+                                <option value="สมุทรสาคร">สมุทรสาคร (Samut Sakhon)</option>
+                                <option value="สระแก้ว">สระแก้ว (Sa Kaeo)</option>
+                                <option value="สระบุรี">สระบุรี (Saraburi)</option>
+                                <option value="สิงห์บุรี">สิงห์บุรี (Sing Buri)</option>
+                                <option value="สุโขทัย">สุโขทัย (Sukhothai)</option>
+                                <option value="สุพรรณบุรี">สุพรรณบุรี (Suphan Buri)</option>
+                                <option value="สุราษฎร์ธานี">สุราษฎร์ธานี (Surat Thani)</option>
+                                <option value="สุรินทร์">สุรินทร์ (Surin)</option>
+                                <option value="หนองคาย">หนองคาย (Nong Khai)</option>
+                                <option value="หนองบัวลำภู">หนองบัวลำภู (Nong Bua Lamphu)</option>
+                                <option value="อ่างทอง">อ่างทอง (Ang Thong)</option>
+                                <option value="อำนาจเจริญ">อำนาจเจริญ (Amnat Charoen)</option>
+                                <option value="อุดรธานี">อุดรธานี (Udon Thani)</option>
+                                <option value="อุตรดิตถ์">อุตรดิตถ์ (Uttaradit)</option>
+                                <option value="อุทัยธานี">อุทัยธานี (Uthai Thani)</option>
+                                <option value="อุบลราชธานี">อุบลราชธานี (Ubon Ratchathani)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="postal">
+                                Postal Code <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="postal" 
+                                name="postal" 
+                                class="form-input" 
+                                placeholder="10110"
+                                pattern="[0-9]{5}"
+                                maxlength="5"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Special Instructions -->
+                    <div class="form-group">
+                        <label class="form-label" for="instructions">
+                            Special Instructions (Optional)
+                        </label>
+                        <textarea 
+                            id="instructions" 
+                            name="instructions" 
+                            class="form-textarea" 
+                            placeholder="Gate codes, floor numbers, delivery preferences, etc."
+                        ></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <button type="submit" class="btn btn-primary">
+                        Proceed to Payment →
+                    </button>
+                    <a href="Cart.html" class="btn btn-secondary">
+                        ← Back to Cart
+                    </a>
+                </form>
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <aside class="order-summary">
+                <div class="summary-header">
+                    <h2>Order Summary</h2>
+                    <span class="item-count">3 items</span>
+                </div>
+
+                <div class="summary-details">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>฿1,250.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>฿50.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax</span>
+                        <span>฿0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span>฿1,300.00</span>
+                    </div>
+                </div>
+
+                <div class="delivery-info">
+                    <div class="delivery-label">Delivery To</div>
+                    <div class="delivery-value" id="delivery-province">Select a province...</div>
+                </div>
+
+                <a href="Cart.html" class="edit-cart-link">
+                    ✎ Edit Cart Items
+                </a>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="global-footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h4>Thai Snack Store</h4>
+                <p>Your favorite Thai snacks delivered straight to your door. No account needed, just order and enjoy!</p>
+                <div class="thailand-badge">
+                    <span>🇹🇭</span> Thailand Delivery Only
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <p><a href="Index.html">About Us</a></p>
+                <p><a href="Index.html#delivery">Delivery Areas</a></p>
+                <p><a href="TrackOrder.html">How to Track</a></p>
+            </div>
+            <div class="footer-section">
+                <h4>Contact Us</h4>
+                <p>📱 Line: @ThaiSnackStore</p>
+                <p>📘 Facebook: Thai Snack Store</p>
+                <p>📧 Email: hello@thaistack.store</p>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <p>Monday - Friday: 9:00 - 18:00</p>
+                <p>Saturday: 10:00 - 16:00</p>
+                <p>Sunday: Closed</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 Thai Snack Store. All rights reserved. | Delivering happiness across Thailand 🚚</p>
+        </div>
+    </footer>
+
+    <script>
+        // Simple script to update delivery province display
+        document.getElementById('province').addEventListener('change', function() {
+            const provinceText = this.value || 'Select a province...';
+            document.getElementById('delivery-province').textContent = provinceText;
+        });
+    </script>
+</body>
+</html>

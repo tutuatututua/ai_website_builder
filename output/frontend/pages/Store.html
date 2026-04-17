@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - Thai Snack Store</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&family=Prompt:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Page-specific Layout & Components */
+        .store-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: var(--spacing-lg, 24px);
+        }
+        
+        /* Location Banner */
+        .location-banner {
+            background-color: var(--warning, #F59E0B);
+            color: #fff;
+            padding: var(--spacing-md, 16px);
+            text-align: center;
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            font-size: 0.95rem;
+        }
+        
+        .location-banner select {
+            margin-left: var(--spacing-sm, 8px);
+            padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+            border-radius: 4px;
+            border: none;
+            font-family: inherit;
+            background: white;
+            color: var(--text-primary, #1A1A2E);
+        }
+        
+        /* Filter Section */
+        .filter-section {
+            background: var(--surface, #FFFFFF);
+            padding: var(--spacing-lg, 24px);
+            margin: var(--spacing-lg, 24px) 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .search-bar {
+            width: 100%;
+            padding: var(--spacing-md, 16px);
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            font-size: 1rem;
+            margin-bottom: var(--spacing-md, 16px);
+            transition: border-color 0.3s;
+        }
+        
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--primary, #FF6B35);
+        }
+        
+        .category-tabs {
+            display: flex;
+            gap: var(--spacing-sm, 8px);
+            flex-wrap: wrap;
+        }
+        
+        .category-tab {
+            padding: var(--spacing-sm, 8px) var(--spacing-lg, 24px);
+            background: var(--background, #FAFAFA);
+            border: 2px solid transparent;
+            border-radius: 24px;
+            cursor: pointer;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-weight: 600;
+            color: var(--text-secondary, #6B7280);
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .category-tab:hover,
+        .category-tab.active {
+            background: var(--primary, #FF6B35);
+            color: white;
+            border-color: var(--primary, #FF6B35);
+        }
+        
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: var(--spacing-lg, 24px);
+            margin-top: var(--spacing-lg, 24px);
+        }
+        
+        .product-card {
+            background: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        .product-image {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            background: var(--background, #FAFAFA);
+        }
+        
+        .product-info {
+            padding: var(--spacing-md, 16px);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .product-name-th {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary, #1A1A2E);
+            margin: 0 0 var(--spacing-xs, 4px) 0;
+            line-height: 1.3;
+        }
+        
+        .product-name-en {
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            font-size: 0.9rem;
+            color: var(--text-secondary, #6B7280);
+            margin: 0 0 var(--spacing-md, 16px) 0;
+            line-height: 1.4;
+        }
+        
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: var(--spacing-sm, 8px);
+            border-top: 1px solid #f3f4f6;
+        }
+        
+        .product-price {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--primary, #FF6B35);
+        }
+        
+        .add-to-cart {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--accent, #FFD23F);
+            border: none;
+            color: var(--text-primary, #1A1A2E);
+            font-size: 1.75rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            line-height: 1;
+            padding-bottom: 4px;
+        }
+        
+        .add-to-cart:hover {
+            background: var(--primary, #FF6B35);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .stock-indicator {
+            position: absolute;
+            top: var(--spacing-sm, 8px);
+            right: var(--spacing-sm, 8px);
+            background: var(--success, #10B981);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stock-indicator.low {
+            background: var(--warning, #F59E0B);
+        }
+        
+        /* Cart Drawer */
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 400px;
+            max-width: 100%;
+            height: 100vh;
+            background: var(--surface, #FFFFFF);
+            box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .cart-drawer:target {
+            right: 0;
+        }
+        
+        .cart-header {
+            background: var(--primary, #FF6B35);
+            color: white;
+            padding: var(--spacing-md, 16px) var(--spacing-lg, 24px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cart-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            margin: 0;
+            font-size: 1.25rem;
+        }
+        
+        .close-cart {
+            color: white;
+            text-decoration: none;
+            font-size: 2rem;
+            line-height: 1;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+        
+        .close-cart:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-md, 16px);
+        }
+        
+        .cart-item {
+            display: flex;
+            gap: var(--spacing-md, 16px);
+            padding: var(--spacing-md, 16px) 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        .cart-item-image {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: var(--background, #FAFAFA);
+        }
+        
+        .cart-item-details {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            margin: 0 0 var(--spacing-xs, 4px) 0;
+            font-size: 1rem;
+            color: var(--text-primary, #1A1A2E);
+        }
+        
+        .cart-item-price {
+            color: var(--primary, #FF6B35);
+            font-weight: 600;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+        }
+        
+        .quantity-stepper {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm, 8px);
+            margin-top: var(--spacing-sm, 8px);
+        }
+        
+        .quantity-stepper button {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .quantity-stepper button:hover {
+            background: var(--background, #FAFAFA);
+            border-color: var(--primary, #FF6B35);
+        }
+        
+        .quantity-stepper span {
+            min-width: 24px;
+            text-align: center;
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            font-weight: 500;
+        }
+        
+        .cart-footer {
+            padding: var(--spacing-lg, 24px);
+            background: var(--background, #FAFAFA);
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .subtotal {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.35rem;
+            margin-bottom: var(--spacing-sm, 8px);
+            color: var(--text-primary, #1A1A2E);
+        }
+        
+        .delivery-note {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6B7280);
+            margin-bottom: var(--spacing-lg, 24px);
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs, 4px);
+        }
+        
+        .checkout-btn {
+            display: block;
+            width: 100%;
+            padding: var(--spacing-md, 16px);
+            background: var(--secondary, #004E89);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .checkout-btn:hover {
+            background: #003a6b;
+        }
+        
+        /* Overlay */
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+            z-index: 999;
+        }
+        
+        .cart-drawer:target + .cart-overlay {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Global Header */
+        .global-header {
+            position: sticky;
+            top: 0;
+            background: var(--surface, #FFFFFF);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: var(--spacing-md, 16px) var(--spacing-lg, 24px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary, #FF6B35);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm, 8px);
+        }
+        
+        .main-nav {
+            display: flex;
+            gap: var(--spacing-xl, 32px);
+        }
+        
+        .main-nav a {
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            text-decoration: none;
+            color: var(--text-primary, #1A1A2E);
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+        
+        .main-nav a:hover,
+        .main-nav a.active {
+            color: var(--primary, #FF6B35);
+        }
+        
+        .main-nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary, #FF6B35);
+            border-radius: 2px;
+        }
+        
+        .cart-link {
+            position: relative;
+            padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+            background: var(--accent, #FFD23F);
+            border-radius: 24px;
+            text-decoration: none;
+            color: var(--text-primary, #1A1A2E);
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-weight: 600;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs, 4px);
+        }
+        
+        .cart-link:hover {
+            transform: scale(1.05);
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--error, #EF4444);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        /* Global Footer */
+        .global-footer {
+            background: var(--text-primary, #1A1A2E);
+            color: white;
+            padding: var(--spacing-xl, 48px) var(--spacing-lg, 24px);
+            margin-top: var(--spacing-xl, 48px);
+        }
+        
+        .footer-content {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-xl, 32px);
+        }
+        
+        .footer-section h3 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            margin-bottom: var(--spacing-md, 16px);
+            color: var(--accent, #FFD23F);
+            font-size: 1.1rem;
+        }
+        
+        .footer-section p {
+            color: #9CA3AF;
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            line-height: 1.6;
+        }
+        
+        .footer-section a {
+            display: block;
+            color: #9CA3AF;
+            text-decoration: none;
+            margin-bottom: var(--spacing-sm, 8px);
+            font-family: var(--font-body, 'Prompt', sans-serif);
+            transition: color 0.3s;
+        }
+        
+        .footer-section a:hover {
+            color: var(--accent, #FFD23F);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: var(--spacing-md, 16px);
+            }
+            
+            .main-nav {
+                display: none;
+            }
+            
+            .cart-drawer {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .category-tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .category-tab {
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Location Banner -->
+    <div class="location-banner">
+        <span>📍 Delivery available in Thailand only — </span>
+        <select aria-label="Select province">
+            <option>Select Province...</option>
+            <option>Bangkok</option>
+            <option>Chiang Mai</option>
+            <option>Phuket</option>
+            <option>Chonburi (Pattaya)</option>
+            <option>Nonthaburi</option>
+            <option>Samut Prakan</option>
+        </select>
+    </div>
+
+    <!-- Global Header -->
+    <header class="global-header">
+        <div class="header-content">
+            <a href="Index.html" class="logo">
+                <span>🍿</span>
+                <span>Thai Snack Store</span>
+            </a>
+            <nav class="main-nav">
+                <a href="Index.html">Home</a>
+                <a href="Store.html" class="active">Shop</a>
+                <a href="TrackOrder.html">Track Order</a>
+            </nav>
+            <a href="#cart-drawer" class="cart-link">
+                <span>Cart</span>
+                <span class="cart-count">3</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="store-container">
+        <div class="filter-section">
+            <input type="search" class="search-bar" placeholder="Search for snacks... (e.g., Tao Kae Noi, Pocky, Bento)">
+            
+            <div class="category-tabs">
+                <a href="#" class="category-tab active">All Snacks</a>
+                <a href="#" class="category-tab">Chips & Crisps</a>
+                <a href="#" class="category-tab">Candy</a>
+                <a href="#" class="category-tab">Cookies</a>
+                <a href="#" class="category-tab">Drinks</a>
+            </div>
+        </div>
+
+        <div class="product-grid">
+            <!-- Product 1 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/FF6B35/FFFFFF?text=Tao+Kae+Noi" alt="Tao Kae Noi Seaweed" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">เถ้าแก่น้อย สาหร่ายอบกรอบ</h3>
+                    <p class="product-name-en">Tao Kae Noi Crispy Seaweed Original</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿45</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 2 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/004E89/FFFFFF?text=Pocky" alt="Pocky Chocolate" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">ป็อกกี้ ช็อกโกแลต</h3>
+                    <p class="product-name-en">Pocky Chocolate Stick Biscuit</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿35</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 3 -->
+            <article class="product-card">
+                <span class="stock-indicator low">Low Stock</span>
+                <img src="https://placehold.co/400x300/FFD23F/1A1A2E?text=Lay's" alt="Lay's Salmon" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">เลย์ รสนอร์เวย์ซาร์ดีน</h3>
+                    <p class="product-name-en">Lay's Norwegian Salmon Flavor</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿30</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 4 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/10B981/FFFFFF?text=Hello+Panda" alt="Hello Panda" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">เฮลโลแพนด้า สอดไส้ช็อกโกแลต</h3>
+                    <p class="product-name-en">Hello Panda Chocolate Filled Cookies</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿25</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 5 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/EF4444/FFFFFF?text=Bento" alt="Bento Squid" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">เบนโตะ ปลาหมึกอบแห้ง</h3>
+                    <p class="product-name-en">Bento Squid Seafood Snack Sweet & Spicy</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿20</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 6 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/8B5CF6/FFFFFF?text=Taro" alt="Taro Fish Snack" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">ทาโร รสออริจินอล</h3>
+                    <p class="product-name-en">Taro Fish Snack Original Flavor</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿15</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 7 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/06B6D4/FFFFFF?text=Ichitan" alt="Ichitan Green Tea" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">อิชิตัน กรีนที ออริจินอล</h3>
+                    <p class="product-name-en">Ichitan Green Tea Original 500ml</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿20</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 8 -->
+            <article class="product-card">
+                <span class="stock-indicator low">Low Stock</span>
+                <img src="https://placehold.co/400x300/EC4899/FFFFFF?text=Euro" alt="Euro Puff" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">ยูโร ไพรส์ เค้กสตรอว์เบอร์รี</h3>
+                    <p class="product-name-en">Euro Puff Cake Strawberry Cream</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿12</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 9 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/F97316/FFFFFF?text=Knor" alt="Knor Soup" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">คนอร์ คัพโจ๊ก รสหมู</h3>
+                    <p class="product-name-en">Knorr Cup Jok Pork Flavor Porridge</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿25</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 10 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/84CC16/FFFFFF?text=Double+Mint" alt="Double Mint" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">ดับเบิ้ลมินต์ ลูกอมรสมินต์</h3>
+                    <p class="product-name-en">Double Mint Candy Roll</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿15</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 11 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/14B8A6/FFFFFF?text=Oreo" alt="Oreo" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">โอรีโอ แซนด์วิชคุกกี้</h3>
+                    <p class="product-name-en">Oreo Chocolate Sandwich Cookies</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿35</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Product 12 -->
+            <article class="product-card">
+                <span class="stock-indicator">In Stock</span>
+                <img src="https://placehold.co/400x300/A855F7/FFFFFF?text=Mama" alt="Mama Noodles" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name-th">มาม่า รสต้มยำกุ้ง</h3>
+                    <p class="product-name-en">Mama Instant Noodles Tom Yum Shrimp</p>
+                    <div class="product-footer">
+                        <span class="product-price">฿8</span>
+                        <a href="#cart-drawer" class="add-to-cart" aria-label="Add to cart">+</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <!-- Cart Drawer -->
+    <div id="cart-drawer" class="cart-drawer">
+        <div class="cart-header">
+            <h2 class="cart-title">Your Cart (3)</h2>
+            <a href="#" class="close-cart" aria-label="Close cart">×</a>
+        </div>
+        
+        <div class="cart-items">
+            <div class="cart-item">
+                <img src="https://placehold.co/80x60/FF6B35/FFFFFF?text=TKN" alt="Tao Kae Noi" class="cart-item-image">
+                <div class="cart-item-details">
+                    <h4 class="cart-item-name">เถ้าแก่น้อย สาหร่ายอบกรอบ</h4>
+                    <div class="cart-item-price">฿45</div>
+                    <div class="quantity-stepper">
+                        <button aria-label="Decrease quantity">-</button>
+                        <span>2</span>
+                        <button aria-label="Increase quantity">+</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cart-item">
+                <img src="https://placehold.co/80x60/004E89/FFFFFF?text=Pocky" alt="Pocky" class="cart-item-image">
+                <div class="cart-item-details">
+                    <h4 class="cart-item-name">ป็อกกี้ ช็อกโกแลต</h4>
+                    <div class="cart-item-price">฿35</div>
+                    <div class="quantity-stepper">
+                        <button aria-label="Decrease quantity">-</button>
+                        <span>1</span>
+                        <button aria-label="Increase quantity">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-item">
+                <img src="https://placehold.co/80x60/10B981/FFFFFF?text=Hello" alt="Hello Panda" class="cart-item-image">
+                <div class="cart-item-details">
+                    <h4 class="cart-item-name">เฮลโลแพนด้า ช็อกโกแลต</h4>
+                    <div class="cart-item-price">฿25</div>
+                    <div class="quantity-stepper">
+                        <button aria-label="Decrease quantity">-</button>
+                        <span>1</span>
+                        <button aria-label="Increase quantity">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="cart-footer">
+            <div class="subtotal">
+                <span>Subtotal</span>
+                <span>฿150</span>
+            </div>
+            <p class="delivery-note">
+                <span>🚚</span>
+                <span>Free delivery over ฿500</span>
+            </p>
+            <a href="Cart.html" class="checkout-btn">View Cart & Checkout</a>
+        </div>
+    </div>
+    <a href="#" class="cart-overlay" aria-label="Close cart overlay"></a>
+
+    <!-- Global Footer -->
+    <footer class="global-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Thai Snack Store</h3>
+                <p>Authentic Thai snacks delivered fresh to your door. From crispy seaweed to sweet treats, we bring the flavors of Thailand to you.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="Index.html">About Us</a>
+                <a href="Index.html#delivery">Delivery Areas</a>
+                <a href="TrackOrder.html">How to Track</a>
+                <a href="Store.html">Shop All Snacks</a>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Service</h3>
+                <a href="TrackOrder.html">Track Your Order</a>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Return Policy</a>
+                <a href="#">FAQ</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <a href="#">Line: @thaisnack</a>
+                <a href="#">Facebook: ThaiSnackStore</a>
+                <a href="mailto:hello@thaisnack.store">hello@thaisnack.store</a>
+                <p style="margin-top: var(--spacing-md, 16px); font-size: 0.875rem;">Available 9:00 - 18:00 ICT</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

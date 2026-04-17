@@ -3,9 +3,12 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 import structlog
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.routes.design import router as design_router
@@ -25,10 +28,13 @@ structlog.configure(
 )
 
 
+os.makedirs(settings.output_dir, exist_ok=True)
+
+
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(_app: FastAPI):  # noqa: ARG001
     logger = structlog.get_logger()
-    logger.info("app_starting", version="1.0.0", model=settings.llm_model)
+    logger.info("app_starting", version="1.0.0", model=settings.llm_model, output_dir=settings.output_dir)
     yield
     logger.info("app_shutting_down")
 
@@ -74,6 +80,10 @@ async def favicon():
 @app.get("/")
 async def serve_frontend():
     return FileResponse("frontend/index.html")
+
+
+# Serve generated output files (e.g. /output/frontend/pages/Home.html)
+app.mount("/output", StaticFiles(directory=settings.output_dir, html=True), name="output")
 
 
 @app.get("/ws/test")

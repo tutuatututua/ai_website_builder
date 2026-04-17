@@ -5,6 +5,7 @@ import uuid
 import structlog
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from app.services.design_service import save_session, write_generated_files
 from pipeline.graph import create_pipeline
 
 router = APIRouter()
@@ -130,10 +131,14 @@ async def design_websocket(websocket: WebSocket) -> None:
 
             # ── Pipeline completed normally ──────────────────────────────
             design_output = final.get("design_output", {})
+            if design_output:
+                write_generated_files(design_output, session_id)
+                save_session(design_output, user_input, session_id)
             validation_errors = final.get("validation_errors", [])
 
             await websocket.send_json({
                 "type": "complete",
+                "session_id": session_id,
                 "design": design_output,
                 "validation_errors": validation_errors,
             })

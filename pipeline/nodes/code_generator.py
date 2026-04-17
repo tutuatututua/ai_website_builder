@@ -44,11 +44,7 @@ Rules:
   The result must look like a properly styled, visually complete mockup page.
 - Include realistic placeholder content (mock data, lorem ipsum, sample images via placeholder URLs).
 - Navigation between pages must use relative <a href="OtherPage.html"> links.
-- The theme.css file must define CSS custom properties (--primary, --secondary,
-  --accent, --background, --surface, --text-primary, --text-secondary, --error,
-  --success, --warning, --font-heading, --font-body, --spacing, etc.)
-  plus base element styles (body, h1-h6, a, button, input, form, table, etc.)
-  matching the theme specification.
+- Do NOT generate theme.css — it is handled separately.
 - Do NOT include markdown fencing or commentary.
 
 Return JSON:
@@ -101,6 +97,36 @@ Return JSON:
 }}
 """
 
+THEME_CSS_PROMPT = """\
+Generate the shared theme CSS file for the web application.
+This file defines CSS custom properties and base element styles only.
+Do NOT generate HTML. Do NOT include markdown fencing or commentary.
+
+FILE: frontend/theme/theme.css
+
+THEME SPECIFICATION:
+{theme}
+
+PROJECT NAME: {project_name}
+
+Requirements:
+- Define CSS custom properties on :root matching every color, typography, spacing, and layout token in the spec.
+  Use these variable names: --primary, --secondary, --accent, --background, --surface,
+  --text-primary, --text-secondary, --error, --success, --warning,
+  --font-heading, --font-body, --font-size-base, --line-height, --spacing,
+  --max-width, --container-padding, --border-radius.
+- Add base element styles for: body, h1–h6, p, a, button, input, select, textarea, form, table, thead, tbody, tr, th, td, ul, ol, li.
+- All styles must use the custom properties defined above (e.g. color: var(--text-primary)).
+- Do NOT include any page layout, grid, or component-specific CSS.
+
+Return JSON:
+{{
+    "path": "frontend/theme/theme.css",
+    "language": "css",
+    "content": "<complete CSS as a single string>"
+}}
+"""
+
 
 # ── helpers ─────────────────────────────────────────────────────────────
 
@@ -143,6 +169,10 @@ def _extract_page_names(specs: list[dict]) -> set[str]:
             # "frontend/pages/Home.html" → "Home"
             names.add(parts[2].rsplit(".", 1)[0])
     return names
+
+
+_REQUIREMENTS_KEYS_FOR_CODEGEN = {"project_name", "description", "features", "pages", "branding"}
+_THEME_KEYS_FOR_CODEGEN = {"style", "color_palette", "typography", "layout_rules"}
 
 
 def _build_filtered_context(specs: list[dict], state: DesignState) -> dict:
@@ -197,11 +227,16 @@ def _build_filtered_context(specs: list[dict], state: DesignState) -> dict:
         "routing": frontend.get("routing", {}),
     }
 
+    reqs = state.get("requirements", {})
+    slim_reqs = {k: v for k, v in reqs.items() if k in _REQUIREMENTS_KEYS_FOR_CODEGEN and v}
+    theme = state.get("theme", {})
+    slim_theme = {k: v for k, v in theme.items() if k in _THEME_KEYS_FOR_CODEGEN}
+
     return {
-        "requirements": _json_dump(state.get("requirements", {})),
+        "requirements": _json_dump(slim_reqs),
         "frontend": _json_dump(filtered_frontend),
         "backend": _json_dump(filtered_backend),
-        "theme": _json_dump(state.get("theme", {})),
+        "theme": _json_dump(slim_theme),
         "dependencies": _json_dump(state.get("dependencies", {})),
     }
 
@@ -222,6 +257,31 @@ async def _generate_batch(
     except Exception:
         logger.error("code_generator_batch_failed", batch=label, exc_info=True)
         return []
+
+
+def _is_theme_css(specs: list[dict]) -> bool:
+    return len(specs) == 1 and specs[0].get("path", "").replace("\\", "/") == "frontend/theme/theme.css"
+
+
+async def _generate_theme_css(spec: dict, state: DesignState) -> dict:
+    """Generate theme.css using a CSS-only prompt with minimal context."""
+    theme = state.get("theme", {})
+    slim_theme = {k: v for k, v in theme.items() if k in _THEME_KEYS_FOR_CODEGEN}
+    project_name = state.get("requirements", {}).get("project_name", "Web App")
+    try:
+        prompt = THEME_CSS_PROMPT.format(
+            theme=_json_dump(slim_theme),
+            project_name=project_name,
+        )
+        result = await invoke_llm(prompt, "code_generator/frontend/theme")
+        return {
+            "path": result.get("path", spec["path"]),
+            "language": "css",
+            "content": result.get("content", ""),
+        }
+    except Exception:
+        logger.error("code_generator_theme_css_failed", exc_info=True)
+        return {"path": spec["path"], "language": "css", "content": ""}
 
 
 async def _generate_single(spec: dict, context: dict) -> dict:
@@ -270,14 +330,19 @@ async def code_generator(state: DesignState) -> dict:
 
     batch_tasks = {
         label: asyncio.create_task(
-            _generate_batch(specs, _build_filtered_context(specs, state), label)
+            _generate_theme_css(specs[0], state)
+            if _is_theme_css(specs)
+            else _generate_batch(specs, _build_filtered_context(specs, state), label)
         )
         for label, specs in groups.items()
     }
 
     generated: dict[str, dict] = {}
     for label, task in batch_tasks.items():
-        for file_result in await task:
+        raw = await task
+        # _generate_theme_css returns a single dict; _generate_batch returns a list
+        file_results = [raw] if isinstance(raw, dict) else raw
+        for file_result in file_results:
             path = file_result.get("path", "")
             content = file_result.get("content", "")
             if path and content and content.strip():
@@ -298,7 +363,11 @@ async def code_generator(state: DesignState) -> dict:
             break
         logger.info("code_generator_retry", attempt=attempt, missing=len(missing))
         retry_tasks = [
-            asyncio.create_task(_generate_single(spec, _build_filtered_context([spec], state)))
+            asyncio.create_task(
+                _generate_theme_css(spec, state)
+                if _is_theme_css([spec])
+                else _generate_single(spec, _build_filtered_context([spec], state))
+            )
             for spec in missing
         ]
         retry_results = await asyncio.gather(*retry_tasks)

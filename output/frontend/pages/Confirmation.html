@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed - Thai Snack Store</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Prompt:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Page-specific styles using theme CSS custom properties */
+        .confirmation-hero {
+            text-align: center;
+            padding: calc(var(--spacing) * 12) calc(var(--spacing) * 4);
+            background: linear-gradient(135deg, var(--background) 0%, var(--surface) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto calc(var(--spacing) * 6);
+            animation: scaleIn 0.5s ease-out;
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+        
+        .success-icon svg {
+            width: 40px;
+            height: 40px;
+            color: white;
+        }
+        
+        @keyframes scaleIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .celebration-graphic {
+            font-size: 4rem;
+            margin-bottom: calc(var(--spacing) * 4);
+            animation: bounce 1s infinite;
+            display: inline-block;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .order-id-container {
+            background: var(--surface);
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: calc(var(--spacing) * 6);
+            margin: calc(var(--spacing) * 8) auto;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .order-id-label {
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: calc(var(--spacing) * 2);
+        }
+        
+        .order-id-value {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.05em;
+            margin-bottom: calc(var(--spacing) * 4);
+        }
+        
+        .copy-button {
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+            border-radius: 8px;
+            font-family: var(--font-body);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+            font-size: 0.9rem;
+        }
+        
+        .copy-button:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .qr-placeholder {
+            width: 120px;
+            height: 120px;
+            background: var(--background);
+            margin: calc(var(--spacing) * 4) auto 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            border: 1px solid #E5E7EB;
+        }
+        
+        .email-banner {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border-left: 4px solid var(--success);
+            padding: calc(var(--spacing) * 4);
+            margin: calc(var(--spacing) * 6) auto;
+            max-width: 600px;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: calc(var(--spacing) * 4);
+        }
+        
+        .email-icon {
+            flex-shrink: 0;
+            color: var(--success);
+        }
+        
+        .email-content h3 {
+            margin: 0 0 calc(var(--spacing) * 2) 0;
+            color: var(--text-primary);
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+        }
+        
+        .email-content p {
+            margin: 0 0 calc(var(--spacing) * 2) 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .next-steps {
+            max-width: 600px;
+            margin: calc(var(--spacing) * 8) auto calc(var(--spacing) * 12);
+            text-align: center;
+            padding: 0 calc(var(--spacing) * 4);
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: calc(var(--spacing) * 3);
+            margin-top: calc(var(--spacing) * 6);
+        }
+        
+        @media (min-width: 640px) {
+            .button-group {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: calc(var(--spacing) * 3) calc(var(--spacing) * 8);
+            border-radius: 8px;
+            text-decoration: none;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-primary);
+            padding: calc(var(--spacing) * 3) calc(var(--spacing) * 8);
+            border-radius: 8px;
+            text-decoration: none;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            display: inline-block;
+            border: 2px solid var(--text-secondary);
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .delivery-info {
+            margin-top: calc(var(--spacing) * 6);
+            padding: calc(var(--spacing) * 4);
+            background: var(--background);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        .delivery-info strong {
+            color: var(--text-primary);
+        }
+        
+        /* Location Banner */
+        .location-banner {
+            background: var(--secondary);
+            color: white;
+            text-align: center;
+            padding: calc(var(--spacing) * 2);
+            font-size: 0.9rem;
+            font-family: var(--font-body);
+        }
+        
+        /* Header Styles */
+        .global-header {
+            position: sticky;
+            top: 0;
+            background: var(--surface);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .global-header nav {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: calc(var(--spacing) * 8);
+            align-items: center;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .cart-badge {
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-left: calc(var(--spacing) * 2);
+        }
+        
+        /* Footer Styles */
+        .global-footer {
+            background: var(--text-primary);
+            color: white;
+            padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
+            margin-top: calc(var(--spacing) * 12);
+        }
+        
+        .footer-content {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: calc(var(--spacing) * 8);
+        }
+        
+        .footer-section h3,
+        .footer-section h4 {
+            font-family: var(--font-heading);
+            margin-bottom: calc(var(--spacing) * 4);
+            color: white;
+        }
+        
+        .footer-section p {
+            color: #9CA3AF;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .footer-section li {
+            margin-bottom: calc(var(--spacing) * 2);
+        }
+        
+        .footer-section a {
+            color: #9CA3AF;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .footer-section a:hover {
+            color: white;
+        }
+        
+        .footer-bottom {
+            max-width: var(--max-width);
+            margin: calc(var(--spacing) * 8) auto 0;
+            padding-top: calc(var(--spacing) * 4);
+            border-top: 1px solid #374151;
+            text-align: center;
+            color: #6B7280;
+            font-size: 0.875rem;
+        }
+        
+        .line-link {
+            color: #06C755 !important;
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+        }
+        
+        .facebook-link {
+            color: #1877F2 !important;
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Location Banner -->
+    <div class="location-banner">
+        <span>🚚 Delivery available throughout Thailand only</span>
+    </div>
+
+    <!-- Global Navigation -->
+    <header class="global-header">
+        <nav>
+            <a href="Index.html" class="logo">Thai Snack Store</a>
+            <div class="nav-links">
+                <a href="Index.html">Home</a>
+                <a href="Store.html">Shop</a>
+                <a href="TrackOrder.html">Track Order</a>
+                <a href="Cart.html">
+                    Cart
+                    <span class="cart-badge">3</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Success Message Section -->
+        <section class="confirmation-hero">
+            <div class="celebration-graphic">🎉</div>
+            <div class="success-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h1 style="font-family: var(--font-heading); font-size: 2.5rem; color: var(--text-primary); margin: 0 0 calc(var(--spacing) * 2) 0;">Order Confirmed!</h1>
+            <p style="font-family: var(--font-body); color: var(--text-secondary); font-size: 1.125rem; max-width: 600px; margin: 0 auto;">
+                Thank you for your purchase! Your delicious Thai snacks are being prepared for delivery.
+            </p>
+        </section>
+
+        <!-- Order ID Display Section -->
+        <section style="padding: 0 calc(var(--spacing) * 4);">
+            <div class="order-id-container">
+                <div class="order-id-label">Your Order ID</div>
+                <div class="order-id-value">TH-SNACK-2024-78432</div>
+                <button class="copy-button" onclick="navigator.clipboard.writeText('TH-SNACK-2024-78432').then(() => { this.innerHTML = '✓ Copied!'; setTimeout(() => { this.innerHTML = '<svg width=\'16\' height=\'16\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\' style=\'margin-right: 4px;\'><rect x=\'9\' y=\'9\' width=\'13\' height=\'13\' rx=\'2\' ry=\'2\'></rect><path d=\'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\'></path></svg> Copy to Clipboard'; }, 2000); })">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copy to Clipboard
+                </button>
+                <div style="margin-top: calc(var(--spacing) * 3); color: var(--text-secondary); font-size: 0.875rem; font-family: var(--font-body);">
+                    💡 Save this number! You'll need it to track your delivery
+                </div>
+                <div class="qr-placeholder">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                </div>
+                <div style="margin-top: calc(var(--spacing) * 2); font-size: 0.75rem; color: var(--text-secondary);">Scan to track</div>
+            </div>
+        </section>
+
+        <!-- Email Confirmation Section -->
+        <section style="padding: 0 calc(var(--spacing) * 4);">
+            <div class="email-banner">
+                <div class="email-icon">
+                    <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        <circle cx="18" cy="6" r="3" fill="currentColor" stroke="none" style="color: var(--success);"></circle>
+                        <path d="M16 6l2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </div>
+                <div class="email-content">
+                    <h3>Confirmation Email Sent</h3>
+                    <p>We've sent your order details to: <strong style="color: var(--primary);">tomy@tourist-email.com</strong></p>
+                    <p style="margin-top: calc(var(--spacing) * 2);">
+                        📧 Please check your spam folder if you don't see it in your inbox.<br>
+                        🏨 <em>Tip for hotel guests: Forward this email to your receptionist or concierge to help coordinate delivery.</em>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Next Steps Section -->
+        <section class="next-steps">
+            <h2 style="font-family: var(--font-heading); color: var(--text-primary); margin-bottom: calc(var(--spacing) * 2);">What's Next?</h2>
+            
+            <div class="button-group">
+                <a href="TrackOrder.html" class="btn-primary">Track Your Order</a>
+                <a href="Store.html" class="btn-secondary">Continue Shopping</a>
+            </div>
+
+            <div class="delivery-info">
+                <p>
+                    <strong>Estimated Delivery:</strong><br>
+                    🚚 <strong>2-3 business days</strong> in Bangkok<br>
+                    🚚 <strong>3-5 business days</strong> for other provinces
+                </p>
+                <p style="margin-top: calc(var(--spacing) * 3); font-size: 0.8rem;">
+                    Need help? Contact us via <a href="#" style="color: var(--primary);">Line</a> or call 02-123-4567
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="global-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Thai Snack Store</h3>
+                <p>Delivering the best Thai snacks directly to your door. No account needed, just pure snacking joy!</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="Index.html">About Us</a></li>
+                    <li><a href="Index.html#delivery">Delivery Areas</a></li>
+                    <li><a href="TrackOrder.html">How to Track</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact Us</h4>
+                <p>
+                    <a href="#" class="line-link">
+                        <span style="font-size: 1.2rem;">💬</span> Line Official Account
+                    </a>
+                </p>
+                <p style="margin-top: calc(var(--spacing) * 2);">
+                    <a href="#" class="facebook-link">
+                        <span style="font-size: 1.2rem;">📘</span> Facebook Page
+                    </a>
+                </p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Thai Snack Store. Delivery available in Thailand only.</p>
+        </div>
+    </footer>
+</body>
+</html>

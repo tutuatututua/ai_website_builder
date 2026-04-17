@@ -148,5 +148,42 @@ async def invoke_llm(prompt: str, node_name: str) -> dict:
 
 
 def _json_dump(obj: object) -> str:
-    """Convenience wrapper that serialises *obj* to indented JSON."""
-    return json.dumps(obj, indent=2, default=str)
+    """Serialise *obj* to compact JSON (no whitespace) for use in LLM prompts."""
+    return json.dumps(obj, separators=(",", ":"), default=str)
+
+
+def _slim_existing_design(existing: dict) -> dict:
+    """Return a compact summary of existing_design for change analysis / requirement extraction.
+
+    Strips generated_files (full HTML/CSS content) and bulky section details —
+    the LLM only needs structural metadata to understand what already exists.
+    """
+    frontend = existing.get("frontend", {})
+    backend = existing.get("backend", {})
+    kg = existing.get("knowledge_graph", {})
+    theme = existing.get("theme", {})
+
+    return {
+        "version": existing.get("version"),
+        "change_type": existing.get("change_type"),
+        "pages": [
+            {
+                "name": p.get("name"),
+                "file": p.get("file"),
+                "auth_required": p.get("auth_required"),
+                "layout": p.get("layout"),
+            }
+            for p in frontend.get("pages", [])
+        ],
+        "entities": [e.get("name") for e in kg.get("entities", [])],
+        "theme": {
+            "style": theme.get("style"),
+            "color_palette": theme.get("color_palette"),
+        },
+        "api_endpoints": [
+            f"{ep.get('method','').upper()} {ep.get('path','')}"
+            for m in backend.get("modules", [])
+            for ep in m.get("endpoints", [])
+        ],
+        "requirements": existing.get("requirements", {}),
+    }

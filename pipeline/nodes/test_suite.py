@@ -10,6 +10,7 @@ import re
 
 import structlog
 
+from pipeline.nodes.ux_ui_designer import normalize_pages
 from pipeline.state import DesignState
 
 logger = structlog.get_logger()
@@ -214,6 +215,10 @@ async def test_suite(state: DesignState) -> dict:
     project_structure = state.get("project_structure", [])
     generated_files = state.get("generated_files", [])
 
+    # Deterministically fix duplicate/invalid page filenames before any check
+    if frontend.get("pages"):
+        frontend = {**frontend, "pages": normalize_pages(frontend["pages"])}
+
     # Run all checks
     all_errors: list[dict] = []
     all_errors.extend(_check_duplicate_routes(frontend))
@@ -237,11 +242,32 @@ async def test_suite(state: DesignState) -> dict:
     )
 
     result: dict = {
+        "frontend": frontend,   # return normalized frontend so state is updated
         "test_results": {
             "phase1_results": phase1_results,
             "phase1_pass": phase1_pass,
             "overall_verdict": overall_verdict,
         },
+    }
+
+    existing = state.get("existing_design")
+    version = (existing.get("version", 0) + 1) if existing else 1
+
+    # Always assemble design_output so the UI can show results even with errors.
+    # Mark partial=True when there are unresolved issues so the frontend can warn the user.
+    result["design_output"] = {
+        "version": version,
+        "change_type": state.get("change_type", "new_project"),
+        "partial": len(all_errors) > 0,
+        "theme": theme,
+        "user_journey": user_journey,
+        "knowledge_graph": knowledge_graph,
+        "frontend": frontend,
+        "backend": backend,
+        "database": database,
+        "project_structure": project_structure,
+        "generated_files": generated_files,
+        "tests": state.get("test_results", {}),
     }
 
     if all_errors:
@@ -250,22 +276,5 @@ async def test_suite(state: DesignState) -> dict:
     else:
         result["validation_errors"] = []
         result["fix_instructions"] = []
-        # Assemble final design output on success
-        existing = state.get("existing_design")
-        version = (existing.get("version", 0) + 1) if existing else 1
-
-        result["design_output"] = {
-            "version": version,
-            "change_type": state.get("change_type", "new_project"),
-            "theme": theme,
-            "user_journey": user_journey,
-            "knowledge_graph": knowledge_graph,
-            "frontend": frontend,
-            "backend": backend,
-            "database": database,
-            "project_structure": project_structure,
-            "generated_files": generated_files,
-            "tests": state.get("test_results", {}),
-        }
 
     return result

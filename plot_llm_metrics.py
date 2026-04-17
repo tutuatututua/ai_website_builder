@@ -475,7 +475,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "input_path",
         nargs="?",
-        default="logs.txt",
+        default="logs2.txt",
         help="Path to the source log file or llm_metrics.csv file.",
     )
     parser.add_argument(

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Thai Snack Store</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <style>
+        /* Page-specific layout and styling */
+        .payment-page {
+            background: var(--background);
+            min-height: 100vh;
+            padding-bottom: var(--spacing-16);
+        }
+        
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: var(--spacing-8) var(--container-padding);
+        }
+        
+        /* Progress Steps */
+        .progress-header {
+            margin-bottom: var(--spacing-8);
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: var(--spacing-4);
+            flex-wrap: wrap;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-2);
+            font-family: var(--font-heading);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .step-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+        
+        .step.active .step-number {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .step.completed .step-number {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+        
+        .step.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .step-divider {
+            color: var(--text-secondary);
+            opacity: 0.4;
+        }
+        
+        /* Main Layout Grid */
+        .payment-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--spacing-8);
+            align-items: start;
+        }
+        
+        @media (min-width: 1024px) {
+            .payment-layout {
+                grid-template-columns: 1.4fr 1fr;
+            }
+        }
+        
+        /* Payment Methods Section */
+        .payment-methods-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-6);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-6);
+            padding-bottom: var(--spacing-4);
+            border-bottom: 2px solid var(--background);
+        }
+        
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        .ssl-badge {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-2);
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: var(--spacing-2) var(--spacing-3);
+            border-radius: var(--radius-md);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        /* Payment Options */
+        .payment-option {
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-4);
+            margin-bottom: var(--spacing-3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .payment-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .payment-option.selected {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.03);
+        }
+        
+        .payment-option-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-3);
+        }
+        
+        .payment-radio {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        
+        .payment-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--background);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .payment-info {
+            flex: 1;
+        }
+        
+        .payment-name {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: var(--spacing-1);
+        }
+        
+        .payment-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .payment-details {
+            margin-top: var(--spacing-4);
+            padding-top: var(--spacing-4);
+            border-top: 1px solid var(--border-color);
+            display: none;
+        }
+        
+        .payment-option.selected .payment-details {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* QR Code Placeholder */
+        .qr-container {
+            background: var(--background);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-8);
+            text-align: center;
+        }
+        
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background: white;
+            margin: 0 auto var(--spacing-4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            border-radius: var(--radius-md);
+        }
+        
+        .qr-instruction {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: var(--spacing-2);
+        }
+        
+        /* Credit Card Form */
+        .card-form {
+            display: grid;
+            gap: var(--spacing-4);
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-4);
+        }
+        
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        .form-input {
+            padding: var(--spacing-3);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            background: var(--surface);
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+        
+        .card-icons {
+            display: flex;
+            gap: var(--spacing-2);
+            margin-top: var(--spacing-2);
+        }
+        
+        .card-icon {
+            width: 40px;
+            height: 26px;
+            background: var(--background);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Bank Options */
+        .bank-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-3);
+            margin-top: var(--spacing-3);
+        }
+        
+        .bank-option {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-3);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-heading);
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+        
+        .bank-option:hover {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+            color: var(--primary);
+        }
+        
+        /* Order Summary Sidebar */
+        .order-summary-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-6);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: var(--spacing-4);
+        }
+        
+        .summary-title {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            margin: 0 0 var(--spacing-4) 0;
+            padding-bottom: var(--spacing-3);
+            border-bottom: 2px solid var(--background);
+        }
+        
+        .delivery-summary {
+            background: var(--background);
+            padding: var(--spacing-4);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-4);
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+        
+        .delivery-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: var(--spacing-1);
+        }
+        
+        .delivery-address {
+            color: var(--text-secondary);
+        }
+        
+        .phone-number {
+            color: var(--primary);
+            font-weight: 500;
+            margin-top: var(--spacing-1);
+            display: block;
+        }
+        
+        .items-toggle {
+            color: var(--primary);
+            font-size: 0.875rem;
+            cursor: pointer;
+            margin-bottom: var(--spacing-3);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-1);
+            font-weight: 500;
+        }
+        
+        .item-list {
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-2) 0;
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--background);
+        }
+        
+        .item-row:last-child {
+            border-bottom: none;
+        }
+        
+        .item-name {
+            color: var(--text-primary);
+        }
+        
+        .item-qty {
+            color: var(--text-secondary);
+            margin-left: var(--spacing-1);
+        }
+        
+        .item-price {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .currency {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .totals-section {
+            border-top: 2px solid var(--background);
+            padding-top: var(--spacing-4);
+            margin-top: var(--spacing-4);
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-2);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .total-row.grand-total {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: var(--font-heading);
+            margin-top: var(--spacing-3);
+            padding-top: var(--spacing-3);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .email-notice {
+            background: rgba(0, 78, 137, 0.05);
+            border: 1px solid var(--secondary);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-3);
+            margin-top: var(--spacing-4);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-2);
+        }
+        
+        .email-icon {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        /* Action Section */
+        .action-section {
+            margin-top: var(--spacing-8);
+            text-align: center;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .terms-check {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-3);
+            margin-bottom: var(--spacing-6);
+            text-align: left;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        .terms-check input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        
+        .terms-check a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .terms-check a:hover {
+            text-decoration: underline;
+        }
+        
+        .btn-pay {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: var(--spacing-4) var(--spacing-8);
+            font-size: 1.25rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            width: 100%;
+            font-family: var(--font-heading);
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(255, 107, 53, 0.2);
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-pay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255, 107, 53, 0.3);
+            background: #ff5722;
+        }
+        
+        .guest-notice {
+            margin-top: var(--spacing-4);
+            color: var(--success);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-2);
+            font-weight: 500;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: var(--spacing-6);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.2s;
+        }
+        
+        .back-link:hover {
+            color: var(--primary);
+        }
+        
+        /* Global Navigation (assumed partial from theme.css but added for completeness) */
+        .global-header {
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: var(--spacing-4) var(--container-padding);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .brand-logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-6);
+        }
+        
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-family: var(--font-heading);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .cart-link {
+            background: var(--accent);
+            color: var(--text-primary) !important;
+            padding: var(--spacing-2) var(--spacing-4);
+            border-radius: var(--radius-md);
+        }
+        
+        /* Footer */
+        .global-footer {
+            background: var(--text-primary);
+            color: white;
+            padding: var(--spacing-8) 0;
+            margin-top: var(--spacing-16);
+        }
+        
+        .footer-content {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 var(--container-padding);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-8);
+        }
+        
+        @media (max-width: 640px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .footer-section h4 {
+            font-family: var(--font-heading);
+            margin-bottom: var(--spacing-3);
+            color: var(--accent);
+        }
+        
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-2);
+        }
+        
+        .footer-links a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+        
+        .footer-bottom {
+            max-width: var(--max-width);
+            margin: var(--spacing-8) auto 0;
+            padding: var(--spacing-4) var(--container-padding) 0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.875rem;
+        }
+        
+        .thailand-only {
+            color: var(--warning);
+            font-size: 0.875rem;
+            margin-top: var(--spacing-2);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Global Navigation -->
+    <header class="global-header">
+        <nav class="nav-container">
+            <a href="Index.html" class="brand-logo">Thai Snack Store</a>
+            <div class="nav-links">
+                <a href="Index.html">Home</a>
+                <a href="Store.html">Shop</a>
+                <a href="TrackOrder.html">Track Order</a>
+                <a href="Cart.html" class="cart-link">Cart (3)</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="payment-page">
+        <div class="container">
+            <!-- Progress Indicator -->
+            <div class="progress-header">
+                <div class="progress-steps">
+                    <div class="step completed">
+                        <span class="step-number">✓</span>
+                        <span>Cart</span>
+                    </div>
+                    <span class="step-divider">→</span>
+                    <div class="step completed">
+                        <span class="step-number">✓</span>
+                        <span>Delivery</span>
+                    </div>
+                    <span class="step-divider">→</span>
+                    <div class="step active">
+                        <span class="step-number">3</span>
+                        <span>Payment</span>
+                    </div>
+                    <span class="step-divider">→</span>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <span>Confirmation</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="payment-layout">
+                <!-- Payment Methods -->
+                <section class="payment-methods-card">
+                    <div class="section-header">
+                        <h1 class="section-title">วิธีการชำระเงิน</h1>
+                        <div class="ssl-badge">
+                            <span>🔒</span>
+                            <span>SSL Secure</span>
+                        </div>
+                    </div>
+
+                    <!-- PromptPay -->
+                    <label class="payment-option selected">
+                        <div class="payment-option-header">
+                            <input type="radio" name="payment" value="promptpay" class="payment-radio" checked>
+                            <div class="payment-icon">📱</div>
+                            <div class="payment-info">
+                                <span class="payment-name">PromptPay</span>
+                                <span class="payment-description">Scan QR Code with Thai banking app</span>
+                            </div>
+                        </div>
+                        <div class="payment-details">
+                            <div class="qr-container">
+                                <div class="qr-code">📲</div>
+                                <div style="font-weight: 600; color: var(--text-primary); margin-bottom: var(--spacing-2);">
+                                    Scan to Pay ฿240
+                                </div>
+                                <div class="qr-instruction">
+                                    Open SCB, KBank, Bangkok Bank, or any Thai banking app<br>
+                                    Valid for 15 minutes
+                                </div>
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- Credit Card -->
+                    <label class="payment-option">
+                        <div class="payment-option-header">
+                            <input type="radio" name="payment" value="card" class="payment-radio">
+                            <div class="payment-icon">💳</div>
+                            <div class="payment-info">
+                                <span class="payment-name">Credit / Debit Card</span>
+                                <span class="payment-description">Visa, Mastercard, JCB accepted</span>
+                            </div>
+                        </div>
+                        <div class="payment-details">
+                            <div class="card-form">
+                                <div class="form-group">
+                                    <label class="form-label">Card Number</label>
+                                    <input type="text" class="form-input" placeholder="0000 0000 0000 0000" maxlength="19">
+                                    <div class="card-icons">
+                                        <div class="card-icon">VISA</div>
+                                        <div class="card-icon">MC</div>
+                                        <div class="card-icon">JCB</div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Cardholder Name</label>
+                                    <input type="text" class="form-input" placeholder="Name as shown on card">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Expiry Date</label>
+                                        <input type="text" class="form-input" placeholder="MM/YY" maxlength="5">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">CVV</label>
+                                        <input type="text" class="form-input" placeholder="123" maxlength="3">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- Online Banking -->
+                    <label class="payment-option">
+                        <div class="payment-option-header">
+                            <input type="radio" name="payment" value="banking" class="payment-radio">
+                            <div class="payment-icon">🏦</div>
+                            <div class="payment-info">
+                                <span class="payment-name">Online Banking</span>
+                                <span class="payment-description">Internet Banking payment</span>
+                            </div>
+                        </div>
+                        <div class="payment-details">
+                            <div class="bank-grid">
+                                <div class="bank-option">SCB</div>
+                                <div class="bank-option">KBank</div>
+                                <div class="bank-option">Bangkok Bank</div>
+                                <div class="bank-option">Krungthai</div>
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- TrueMoney -->
+                    <label class="payment-option">
+                        <div class="payment-option-header">
+                            <input type="radio" name="payment" value="truemoney" class="payment-radio">
+                            <div class="payment-icon" style="background: #ff6600; color: white;">🧡</div>
+                            <div class="payment-info">
+                                <span class="payment-name">TrueMoney Wallet</span>
+                                <span class="payment-description">Pay with TrueMoney balance</span>
+                            </div>
+                        </div>
+                    </label>
+                </section>
+
+                <!-- Order Summary -->
+                <aside class="order-summary-card">
+                    <h2 class="summary-title">สรุปคำสั่งซื้อ</h2>
+                    
+                    <div class="delivery-summary">
+                        <span class="delivery-label">จัดส่งที่:</span>
+                        <div class="delivery-address">
+                            123 ถนนสุขุมวิท ซอย 21<br>
+                            แขวงคลองเตยเหนือ เขตวัฒนา<br>
+                            กรุงเทพมหานคร 10110
+                            <span class="phone-number">081-234-5678</span>
+                        </div>
+                    </div>
+
+                    <div class="items-toggle">
+                        ดูรายการสินค้า (3 รายการ) ▼
+                    </div>
+
+                    <div class="item-list">
+                        <div class="item-row">
+                            <div>
+                                <span class="item-name">Lay's Thai Spicy Seafood</span>
+                                <span class="item-qty">x2</span>
+                            </div>
+                            <span class="item-price"><span class="currency">฿</span>80</span>
+                        </div>
+                        <div class="item-row">
+                            <div>
+                                <span class="item-name">Tao Kae Noi Big Sheet</span>
+                                <span class="item-qty">x1</span>
+                            </div>
+                            <span class="item-price"><span class="currency">฿</span>45</span>
+                        </div>
+                        <div class="item-row">
+                            <div>
+                                <span class="item-name">Pocky Chocolate</span>
+                                <span class="item-qty">x3</span>
+                            </div>
+                            <span class="item-price"><span class="currency">฿</span>75</span>
+                        </div>
+                    </div>
+
+                    <div class="totals-section">
+                        <div class="total-row">
+                            <span>Subtotal</span>
+                            <span><span class="currency">฿</span>200</span>
+                        </div>
+                        <div class="total-row">
+                            <span>Delivery Fee</span>
+                            <span><span class="currency">฿</span>40</span>
+                        </div>
+                        <div class="total-row grand-total">
+                            <span>Total</span>
+                            <span><span class="currency">฿</span>240</span>
+                        </div>
+                    </div>
+
+                    <div class="email-notice">
+                        <span class="email-icon">📧</span>
+                        <span>Order confirmation will be sent to: <strong>customer@email.com</strong></span>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Complete Order Action -->
+            <section class="action-section">
+                <label class="terms-check">
+                    <input type="checkbox" checked>
+                    <span>I agree to the <a href="#">Terms and Conditions</a> and <a href="#">Privacy Policy</a>. I understand that no account creation is required to complete this purchase.</span>
+                </label>
+
+                <a href="Confirmation.html" class="btn-pay">
+                    ชำระเงิน <span class="currency">฿</span>240 ตอนนี้
+                </a>
+
+                <div class="guest-notice">
+                    <span>✓</span>
+                    <span>No account needed - Order ID will be sent to your email</span>
+                </div>
+
+                <a href="Checkout.html" class="back-link">← กลับไปแก้ไขข้อมูลจัดส่ง</a>
+            </section>
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="global-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Thai Snack Store</h4>
+                <p>Authentic Thai snacks delivered to your door</p>
+                <div class="thailand-only">
+                    <span>🇹🇭</span>
+                    <span>Delivery available in Thailand only</span>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="Index.html">About Us</a>
+                <a href="Index.html#delivery">Delivery Areas</a>
+                <a href="TrackOrder.html">How to Track</a>
+                <a href="#">Contact (Line)</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Thai Snack Store. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -96,6 +96,23 @@ Return JSON:
 """
 
 
+def _slim_frontend_for_architect(frontend: dict) -> dict:
+    """Strip section/content details — architect only needs page names + API deps."""
+    return {
+        "pages": [
+            {
+                "name": p.get("name"),
+                "file": p.get("file"),
+                "api_dependencies": p.get("api_dependencies", []),
+                "data_dependencies": p.get("data_dependencies", []),
+                "auth_required": p.get("auth_required"),
+            }
+            for p in frontend.get("pages", [])
+        ],
+        "routing": frontend.get("routing", {}),
+    }
+
+
 async def system_architect(state: DesignState) -> dict:
     """Design backend, API, database, and project structure in one call."""
     existing = state.get("existing_design")
@@ -111,7 +128,7 @@ async def system_architect(state: DesignState) -> dict:
 
     prompt = SYSTEM_ARCHITECT_PROMPT.format(
         requirements=_json_dump(state.get("requirements", {})),
-        frontend=_json_dump(state.get("frontend", {})),
+        frontend=_json_dump(_slim_frontend_for_architect(state.get("frontend", {}))),
         knowledge_graph=_json_dump(state.get("knowledge_graph", {})),
         change_type=state.get("change_type", "new_project"),
         existing_backend=_json_dump(existing.get("backend", {})) if existing else "null",
@@ -119,9 +136,20 @@ async def system_architect(state: DesignState) -> dict:
     )
     result = await invoke_llm(prompt, "system_architect")
 
+    project_structure = result.get("project_structure", [])
+
+    # Guarantee the shared theme CSS is always present — the LLM sometimes omits it
+    _THEME_CSS = {
+        "path": "frontend/theme/theme.css",
+        "language": "css",
+        "description": "Shared theme CSS (color palette, typography, spacing, component styles)",
+    }
+    if not any(f.get("path") == _THEME_CSS["path"] for f in project_structure):
+        project_structure = [_THEME_CSS] + project_structure
+
     return {
         "backend": result.get("backend", {}),
         "database": result.get("database", {}),
-        "project_structure": result.get("project_structure", []),
+        "project_structure": project_structure,
         "dependencies": result.get("dependencies", {}),
     }

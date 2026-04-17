@@ -1,0 +1,159 @@
+:root {
+  /* Color Palette */
+  --primary: #FF6B35;
+  --secondary: #004E89;
+  --accent: #FFD23F;
+  --background: #FAFAFA;
+  --surface: #FFFFFF;
+  --text-primary: #1A1A2E;
+  --text-secondary: #6B7280;
+  --error: #EF4444;
+  --success: #10B981;
+  --warning: #F59E0B;
+  
+  /* Typography */
+  --font-heading: Kanit, sans-serif;
+  --font-body: Prompt, sans-serif;
+  --font-size-base: 16px;
+  --font-weight-heading: 600;
+  --font-weight-body: 400;
+  --line-height: 1.6;
+  
+  /* Layout & Spacing */
+  --spacing: 4px;
+  --max-width: 1280px;
+  --grid-columns: 12;
+  --container-padding: 32px;
+  --container-padding-mobile: 16px;
+  --container-padding-tablet: 24px;
+  --container-padding-desktop: 32px;
+  --border-radius: 8px;
+  
+  /* Breakpoints */
+  --breakpoint-mobile: 640px;
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1024px;
+  --breakpoint-wide: 1280px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height);
+  color: var(--text-primary);
+  background-color: var(--background);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-heading);
+  color: var(--text-primary);
+  line-height: calc(var(--line-height) * 0.9);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+h1 { font-size: calc(var(--font-size-base) * 3.052); }
+h2 { font-size: calc(var(--font-size-base) * 2.441); }
+h3 { font-size: calc(var(--font-size-base) * 1.953); }
+h4 { font-size: calc(var(--font-size-base) * 1.563); }
+h5 { font-size: calc(var(--font-size-base) * 1.25); }
+h6 { font-size: var(--font-size-base); }
+
+p {
+  margin-bottom: calc(var(--spacing) * 4);
+  color: var(--text-primary);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--secondary);
+}
+
+button {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-heading);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
+  background-color: var(--primary);
+  color: var(--surface);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+button:hover {
+  background-color: var(--secondary);
+}
+
+input,
+select,
+textarea {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  padding: calc(var(--spacing) * 3);
+  border: 1px solid var(--text-secondary);
+  border-radius: var(--border-radius);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  width: 100%;
+}
+
+textarea {
+  resize: vertical;
+  min-height: calc(var(--spacing) * 25);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--surface);
+}
+
+thead {
+  background-color: var(--secondary);
+  color: var(--surface);
+}
+
+th, td {
+  padding: calc(var(--spacing) * 3);
+  text-align: left;
+  border-bottom: 1px solid var(--background);
+}
+
+th {
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-heading);
+}
+
+tbody tr:hover {
+  background-color: var(--background);
+}
+
+ul, ol {
+  padding-left: calc(var(--spacing) * 6);
+  margin-bottom: calc(var(--spacing) * 4);
+  color: var(--text-primary);
+}
+
+li {
+  margin-bottom: calc(var(--spacing) * 2);
+}

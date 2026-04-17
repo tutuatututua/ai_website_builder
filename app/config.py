@@ -29,6 +29,7 @@ class Settings(BaseSettings):
 
     # Pipeline
     max_fix_attempts: int = 3
+    output_dir: str = "output"
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 

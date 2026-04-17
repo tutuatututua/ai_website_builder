@@ -6,7 +6,7 @@ calling the LLM at all.
 """
 from __future__ import annotations
 
-from pipeline.llm import invoke_llm, _json_dump
+from pipeline.llm import invoke_llm, _json_dump, _slim_existing_design
 from pipeline.state import DesignState
 
 CHANGE_ANALYZER_PROMPT = """\
@@ -74,7 +74,7 @@ async def change_analyzer(state: DesignState) -> dict:
     prompt = CHANGE_ANALYZER_PROMPT.format(
         user_input=state["user_input"],
         requirements=_json_dump(state.get("requirements", {})),
-        existing_design=_json_dump(existing),
+        existing_design=_json_dump(_slim_existing_design(existing)),
     )
     result = await invoke_llm(prompt, "change_analyzer")
 

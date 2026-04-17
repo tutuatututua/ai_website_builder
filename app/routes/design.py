@@ -6,7 +6,7 @@ from fastapi.responses import Response
 
 from app.models.request import DesignRequest
 from app.models.response import DesignResponse
-from app.services.design_service import DesignService
+from app.services.design_service import DesignService, list_sessions, load_session
 
 router = APIRouter()
 logger = structlog.get_logger()
@@ -16,13 +16,9 @@ _service = DesignService()
 
 @router.post("/design", response_model=DesignResponse)
 async def create_design(request: DesignRequest) -> DesignResponse:
-    """Accept user requirements and return a structured system design.
-
-    Supports both initial generation and incremental updates when
-    ``existing_design`` is provided.
-    """
+    """Accept user requirements and return a structured system design."""
     try:
-        result = await _service.generate_design(
+        result, _session_id = await _service.generate_design(
             user_input=request.user_input,
             existing_design=request.existing_design,
         )
@@ -30,6 +26,21 @@ async def create_design(request: DesignRequest) -> DesignResponse:
     except Exception as exc:
         logger.error("design_endpoint_error", error=str(exc), exc_info=True)
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.get("/sessions")
+async def get_sessions() -> list[dict]:
+    """List all saved design sessions (newest first)."""
+    return list_sessions()
+
+
+@router.get("/sessions/{session_id}")
+async def get_session(session_id: str) -> dict:
+    """Load a specific saved session by ID."""
+    data = load_session(session_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return data
 
 
 @router.get("/design/schema")
@@ -42,12 +53,7 @@ async def design_schema() -> dict:
 
 @router.get("/design/graph")
 async def design_graph(format: str = "mermaid"):
-    """Return the pipeline graph visualization.
-
-    Query params:
-      - format=mermaid  (default) — returns Mermaid text
-      - format=png      — returns PNG image
-    """
+    """Return the pipeline graph visualization."""
     from pipeline.graph import build_graph
 
     graph = build_graph().compile()

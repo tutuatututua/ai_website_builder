@@ -86,6 +86,14 @@
     </div>
     <div class="flex items-center gap-4">
       <div id="ws-status" class="text-sm font-mono text-slate-500">○ Idle</div>
+      <button onclick="openSessionPicker()"
+        class="text-xs text-slate-500 hover:text-slate-300 border border-slate-700 px-2.5 py-1 rounded transition-colors">
+        Load Session
+      </button>
+      <button onclick="newProject()"
+        class="text-xs text-slate-500 hover:text-red-400 border border-slate-700 hover:border-red-700 px-2.5 py-1 rounded transition-colors">
+        New Project
+      </button>
       <a href="/docs" target="_blank"
         class="text-xs text-slate-500 hover:text-slate-300 border border-slate-700 px-2.5 py-1 rounded transition-colors">
         API Docs
@@ -109,9 +117,9 @@
           class="mt-2 w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-600 resize-none"
         ></textarea>
 
-        <div class="mt-2 flex items-center gap-1.5">
-          <input type="checkbox" id="use-existing" class="rounded text-indigo-500" />
-          <label for="use-existing" class="text-xs text-slate-400">Refine previous design</label>
+        <div id="refine-indicator" class="hidden mt-2 flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-indigo-500"></span>
+          <span class="text-xs text-indigo-400">Refining previous design</span>
         </div>
 
         <div class="mt-3 flex gap-2">
@@ -263,9 +271,10 @@
   };
 
   // ── State ──────────────────────────────────────────────────────────────
-  let ws             = null;
-  let currentDesign  = null;
-  let nodeStatus     = {};   // {id: 'idle'|'run'|'done'|'skipped'}
+  let ws                = null;
+  let currentDesign     = null;
+  let currentSessionId  = null;
+  let nodeStatus        = {};   // {id: 'idle'|'run'|'done'|'skipped'}
   let skipChangeAnalyzer = false;
   let activeTab      = 'pages';
   let d3Simulation   = null;
@@ -360,8 +369,9 @@
       return;
     }
 
-    const useExisting = document.getElementById('use-existing').checked;
-    skipChangeAnalyzer = !(useExisting && currentDesign);
+    // Auto-use existing design if one is loaded (unless newProject() cleared it)
+    const useExisting = currentDesign != null;
+    skipChangeAnalyzer = !useExisting;
 
     // Reset
     resetPipelineStatuses();
@@ -381,7 +391,7 @@
       const payload = { user_input: userInput };
       if (useExisting && currentDesign) payload.existing_design = currentDesign;
       ws.send(JSON.stringify(payload));
-      console.log('[WS] Sent payload', payload);
+      console.log('[WS] Sent payload, has_existing=', useExisting);
     };
 
     ws.onmessage = e => {
@@ -426,9 +436,11 @@
       case 'complete':
         hideClarification();
         currentDesign = msg.design;
+        currentSessionId = msg.session_id || null;
+        updateRefineIndicator();
         renderDesign(msg.design);
         if (msg.validation_errors?.length) showValidationErrors(msg.validation_errors);
-        else setStatus('✓ Design complete — no validation errors.', 'emerald');
+        else setStatus(`✓ Design complete — session: ${currentSessionId}`, 'emerald');
         break;
 
       case 'error':
@@ -1605,15 +1617,16 @@
       <div class="space-y-3">
         ${files.map((file, idx) => `
           <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-            <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 cursor-pointer hover:bg-slate-800/40 transition-colors"
-                 onclick="toggleFileContent(${idx})">
-              <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-800">
+              <div class="flex items-center gap-2 min-w-0 cursor-pointer flex-1" onclick="toggleFileContent(${idx})">
                 <span>${LANG_ICON[(file.language || '').toLowerCase()] || '📄'}</span>
                 <code class="text-xs text-indigo-400 truncate">${esc(file.path)}</code>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="text-xs text-slate-500 bg-slate-800 px-1.5 py-0.5 rounded">${esc(file.language || 'text')}</span>
-                <span id="file-chevron-${idx}" class="text-slate-500 text-xs transition-transform">▶</span>
+                ${file.language === 'html' && currentSessionId ? `<a href="/output/${currentSessionId}/${esc(file.path)}" target="_blank" class="text-xs text-emerald-400 hover:text-emerald-300 border border-emerald-500/30 hover:border-emerald-400/60 px-2 py-0.5 rounded transition-colors">Open ↗</a>` : ''}
+                <button onclick="downloadFile(${idx})" class="text-xs text-slate-400 hover:text-slate-200 border border-slate-700 hover:border-slate-500 px-2 py-0.5 rounded transition-colors">↓</button>
+                <span id="file-chevron-${idx}" class="text-slate-500 text-xs cursor-pointer transition-transform" onclick="toggleFileContent(${idx})">▶</span>
               </div>
             </div>
             <div id="file-content-${idx}" class="hidden">
@@ -1631,6 +1644,18 @@
     if (!content) return;
     const isHidden = content.classList.toggle('hidden');
     if (chevron) chevron.textContent = isHidden ? '▶' : '▼';
+  }
+
+  function downloadFile(idx) {
+    const file = currentDesign?.generated_files?.[idx];
+    if (!file?.content) return;
+    const mime = file.language === 'html' ? 'text/html' : file.language === 'css' ? 'text/css' : 'text/plain';
+    const blob = new Blob([file.content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = file.path.split('/').pop();
+    a.click();
+    URL.revokeObjectURL(a.href);
   }
 
   // ── Raw JSON ───────────────────────────────────────────────────────────
@@ -1654,6 +1679,7 @@
     document.getElementById('cnt-pages').textContent    = d.frontend?.pages?.length || 0;
     document.getElementById('cnt-journeys').textContent = d.user_journey?.journeys?.length || 0;
     document.getElementById('cnt-graph').textContent    = d.knowledge_graph?.entities?.length || 0;
+    document.getElementById('cnt-backend').textContent  = d.backend?.modules?.length || 0;
     document.getElementById('cnt-files').textContent    = d.generated_files?.length || 0;
     // tests count is set inside renderTests()
   }
@@ -1707,9 +1733,106 @@
 
   function showValidationErrors(errors) {
     document.getElementById('session-info').innerHTML = `
-      <div class="text-amber-400 font-semibold mb-1">⚠ ${errors.length} validation issue(s)</div>
-      ${errors.slice(0, 4).map(e => `<div class="text-amber-300/60 truncate">· ${esc(String(e))}</div>`).join('')}
+      <div class="text-amber-400 font-semibold mb-1">⚠ ${errors.length} validation issue(s) — partial result shown</div>
+      ${errors.slice(0, 3).map(e => `<div class="text-amber-300/60 truncate text-xs">· ${esc(String(e))}</div>`).join('')}
+      <button onclick="fixIssues()"
+        class="mt-2 w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3 py-1.5 rounded transition-colors">
+        Fix Issues (re-run without starting over)
+      </button>
     `;
+  }
+
+  // ── Session persistence ────────────────────────────────────────────────
+  // Server-side save happens automatically in ws.py after each generation.
+
+  function updateRefineIndicator() {
+    const el = document.getElementById('refine-indicator');
+    if (el) el.classList.toggle('hidden', !currentDesign);
+  }
+
+  function newProject() {
+    if (currentDesign && !confirm('Start a new project? Current design will be cleared from view (server copy is kept).')) return;
+    currentDesign = null;
+    currentSessionId = null;
+    document.getElementById('user-input').value = '';
+    clearResults();
+    updateRefineIndicator();
+    setStatus('Ready — enter requirements for a new project.', 'slate');
+  }
+
+  // ── Session Picker ─────────────────────────────────────────────────────
+  async function openSessionPicker() {
+    let sessions = [];
+    try {
+      const res = await fetch('/api/v1/sessions');
+      if (res.ok) sessions = await res.json();
+    } catch (e) { /* network error */ }
+
+    // Remove any existing picker
+    document.getElementById('session-picker-overlay')?.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'session-picker-overlay';
+    overlay.className = 'fixed inset-0 bg-black/70 flex items-center justify-center z-50';
+    overlay.innerHTML = `
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg mx-4 overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+          <h2 class="font-bold text-slate-100">Saved Sessions</h2>
+          <button onclick="document.getElementById('session-picker-overlay').remove()"
+            class="text-slate-500 hover:text-slate-200 text-xl leading-none">&times;</button>
+        </div>
+        <div class="overflow-y-auto max-h-96">
+          ${sessions.length === 0
+            ? '<p class="p-6 text-slate-500 text-sm text-center">No saved sessions found.</p>'
+            : sessions.map(s => `
+              <button onclick="loadSession('${esc(s.id)}')"
+                class="w-full text-left px-5 py-3.5 hover:bg-slate-800 border-b border-slate-800/60 transition-colors group">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium text-slate-200 truncate group-hover:text-white">${esc(s.project_name)}</p>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate">${esc(s.user_input?.slice(0,80) || '')}</p>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <p class="text-xs text-slate-500">${new Date(s.timestamp).toLocaleString()}</p>
+                    ${s.partial ? '<span class="text-xs text-amber-400">partial</span>' : '<span class="text-xs text-emerald-500">✓</span>'}
+                  </div>
+                </div>
+              </button>`).join('')}
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  }
+
+  async function loadSession(sessionId) {
+    document.getElementById('session-picker-overlay')?.remove();
+    try {
+      setStatus('Loading session…', 'slate');
+      const res = await fetch(`/api/v1/sessions/${encodeURIComponent(sessionId)}`);
+      if (!res.ok) { setStatus('Session not found.', 'red'); return; }
+      const data = await res.json();
+      currentDesign = data.design;
+      currentSessionId = data.id;
+      if (data.user_input) document.getElementById('user-input').value = data.user_input;
+      updateRefineIndicator();
+      renderDesign(currentDesign);
+      if (currentDesign?.partial) {
+        showValidationErrors(['Loaded from saved session — partial result.']);
+      } else {
+        setStatus(`✓ Loaded session: ${esc(data.project_name || sessionId)}`, 'emerald');
+      }
+    } catch (e) { setStatus('Could not load session.', 'red'); }
+  }
+
+  function fixIssues() {
+    if (!currentDesign) return;
+    const existing = document.getElementById('user-input').value.trim();
+    // Prepend a fix instruction if not already there
+    if (!existing.toLowerCase().startsWith('fix')) {
+      document.getElementById('user-input').value =
+        'Fix all remaining validation issues.\n\n' + existing;
+    }
+    startGeneration();
   }
 
   function loadSample() {
@@ -1756,6 +1879,10 @@
             ${page.auth_required
               ? '<span class="text-xs bg-amber-500/15 text-amber-400 px-2 py-1 rounded">🔒 Auth Required</span>'
               : '<span class="text-xs bg-slate-800 text-slate-500 px-2 py-1 rounded">Public</span>'}
+            ${currentSessionId ? `<a href="/output/${currentSessionId}/frontend/pages/${esc(page.file || page.name + '.html')}" target="_blank"
+              class="text-xs text-emerald-400 hover:text-emerald-300 border border-emerald-500/30 hover:border-emerald-400/60 px-2.5 py-1 rounded transition-colors">
+              Open in browser ↗
+            </a>` : ''}
             <button onclick="document.getElementById('page-detail-overlay').remove()"
               class="text-slate-500 hover:text-slate-200 text-xl leading-none">&times;</button>
           </div>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed - Snacks Store</title>
+  <link rel="stylesheet" href="../theme/theme.css">
+
+  <style>
+    .success-hero {
+      background: linear-gradient(135deg, var(--secondary) 0%, #fff 100%);
+      padding: calc(var(--spacing) * 16) 0 calc(var(--spacing) * 12);
+      text-align: center;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .success-icon {
+      font-size: 5rem;
+      margin-bottom: calc(var(--spacing) * 6);
+      animation: bounce 1s ease;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .order-number {
+      display: inline-block;
+      background: white;
+      padding: calc(var(--spacing) * 3) calc(var(--spacing) * 8);
+      border-radius: var(--radius-xl);
+      font-family: monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: calc(var(--spacing) * 6) 0;
+      border: 2px dashed var(--primary);
+    }
+
+    .page-section {
+      padding: calc(var(--spacing) * 12) 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(var(--spacing) * 8);
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: white;
+      border-radius: var(--radius-2xl);
+      padding: calc(var(--spacing) * 8);
+      border: 1px solid #e5e7eb;
+    }
+
+    .timeline {
+      padding-left: 20px;
+      border-left: 2px solid #e5e7eb;
+    }
+
+    .timeline-item {
+      margin-bottom: 20px;
+    }
+
+    .timeline-item.active {
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      margin-bottom: 10px;
+    }
+
+    .item-image {
+      width: 64px;
+      height: 64px;
+      background: white;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      border: 1px solid #e5e7eb;
+    }
+
+    .cta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .cta-card {
+      border: 1px solid #e5e7eb;
+      padding: 20px;
+      border-radius: var(--radius-xl);
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      transition: 0.2s;
+    }
+
+    .cta-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="global-header">
+  <div class="container">
+    <a href="Home.html" class="logo">🥨 Snacks Store</a>
+    <a href="Cart.html" class="cart-indicator">🛒 3</a>
+  </div>
+</header>
+
+<section class="success-hero">
+  <div class="container">
+    <div class="success-icon">🎉</div>
+    <h1>Order Confirmed!</h1>
+    <p>Confirmation sent to <strong>user@example.com</strong></p>
+
+    <div class="order-number">Order #SNK-12345</div>
+
+    <div>
+      <a href="#tracking" class="btn btn-primary">Track Order</a>
+      <a href="Home.html" class="btn btn-outline">Continue Shopping</a>
+    </div>
+  </div>
+</section>
+
+<section id="tracking" class="page-section">
+  <div class="container">
+    <h2>Delivery Status</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Timeline</h3>
+        <div class="timeline">
+          <div class="timeline-item">Order Confirmed</div>
+          <div class="timeline-item active">Preparing</div>
+          <div class="timeline-item">Driver Assigned</div>
+          <div class="timeline-item">Out for Delivery</div>
+          <div class="timeline-item">Delivered</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Tracking</h3>
+        <p>📍 Map will appear here</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section" style="background: var(--surface);">
+  <div class="container">
+    <h2>Order Details</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Items</h3>
+
+        <div class="item-row">
+          <div>🥜 Nuts ×2</div>
+          <div>$25.98</div>
+        </div>
+
+        <div class="item-row">
+          <div>🍫 Chocolate</div>
+          <div>$4.50</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Summary</h3>
+        <p>Total: <strong>$50.69</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    <h2>What's Next?</h2>
+
+    <div class="cta-grid">
+      <a href="#" class="cta-card">
+        👤 Create Account
+      </a>
+
+      <a href="#" class="cta-card">
+        🔁 Subscribe
+      </a>
+
+      <a href="#" class="cta-card">
+        🎁 Refer Friends
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="global-footer">
+  <div class="container">
+    <p>© 2024 Snacks Store</p>
+  </div>
+</footer>
+
+</body>
+</html>
