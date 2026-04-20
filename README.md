@@ -1,24 +1,24 @@
-# AI Website Builder
+# Free AI Website Designer
 
 > Describe your web app in plain English — get a complete, structured fullstack design back in seconds.
 
-Powered by **LangGraph** + **FastAPI** + **Kimi K2.5**, this tool converts natural-language requirements into a full system design: pages, user journeys, backend API, database schema, project structure, theme, and generated HTML — all in one streaming pass.
+Powered by **LangGraph** + **FastAPI** + **Kimi K2.5**, this tool converts natural-language requirements into a full system design: pages, user journeys, backend API, database schema, project structure, theme, and generated HTML — all in one streaming pass. (You can also use other provider if you want)
 
 ---
 
-## Demo
+## Example
 
-### Design Generator UI
+### mock website
 <!-- Replace with your screenshot: docs/screenshots/ui-overview.png -->
-![UI Overview](docs/screenshots/ui-overview.png)
+![UI Overview](docs/screenshots/page.png)
 
-### Generated Pages Tab
+### User journey
 <!-- Replace with your screenshot: docs/screenshots/pages-tab.png -->
-![Pages Tab](docs/screenshots/pages-tab.png)
+![Pages Tab](docs/screenshots/user_journey.png)
 
-### Database Schema Tab
+### API
 <!-- Replace with your screenshot: docs/screenshots/database-tab.png -->
-![Database Tab](docs/screenshots/database-tab.png)
+![Database Tab](docs/screenshots/backend.png)
 
 ### LLM Metrics Report
 ![LLM Metrics](llm_metrics.png)
