@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชำระเงิน - CraveBox</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&family=Sarabun:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Page-specific layout and polish using theme tokens */
+        .payment-page {
+            min-height: 100vh;
+            background: var(--background, #FFFBF7);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--surface, #FFFFFF);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            padding: calc(var(--spacing-unit, 4px) * 4) calc(var(--spacing-unit, 4px) * 6);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary, #FF6B35);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit, 4px) * 2);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: calc(var(--spacing-unit, 4px) * 8);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-menu a {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-primary, #1A1A2E);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-menu a:hover {
+            color: var(--primary, #FF6B35);
+        }
+
+        .cart-badge {
+            background: var(--primary, #FF6B35);
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 4px;
+        }
+
+        /* Main Container */
+        .main-content {
+            flex: 1;
+            max-width: 640px;
+            width: 100%;
+            margin: 0 auto;
+            padding: calc(var(--spacing-unit, 4px) * 8) calc(var(--spacing-unit, 4px) * 4);
+        }
+
+        /* Payment Stepper */
+        .stepper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: calc(var(--spacing-unit, 4px) * 2);
+            margin-bottom: calc(var(--spacing-unit, 4px) * 10);
+            flex-wrap: wrap;
+        }
+
+        .step {
+            padding: calc(var(--spacing-unit, 4px) * 2) calc(var(--spacing-unit, 4px) * 5);
+            background: var(--surface, #FFFFFF);
+            border-radius: 24px;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.875rem;
+            font-weight: 400;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .step.active {
+            background: var(--primary, #FF6B35);
+            color: white;
+            font-weight: 600;
+        }
+
+        .step-arrow {
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.875rem;
+        }
+
+        /* QR Display Section */
+        .qr-card {
+            background: var(--surface, #FFFFFF);
+            border-radius: 20px;
+            padding: calc(var(--spacing-unit, 4px) * 10) calc(var(--spacing-unit, 4px) * 8);
+            text-align: center;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+            margin-bottom: calc(var(--spacing-unit, 4px) * 6);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .qr-placeholder {
+            width: 250px;
+            height: 250px;
+            border: 2px dashed var(--text-secondary, #6B7280);
+            border-radius: 16px;
+            margin: 0 auto calc(var(--spacing-unit, 4px) * 6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .qr-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            background-image: 
+                linear-gradient(90deg, transparent 50%, #1A1A2E 50%),
+                linear-gradient(transparent 50%, #1A1A2E 50%);
+            background-size: 20px 20px;
+            opacity: 0.1;
+        }
+
+        .qr-label {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.875rem;
+            margin-top: calc(var(--spacing-unit, 4px) * 2);
+            z-index: 1;
+        }
+
+        .qr-icon {
+            width: 80px;
+            height: 80px;
+            color: var(--text-primary, #1A1A2E);
+            z-index: 1;
+        }
+
+        .amount-display {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 3rem;
+            color: var(--text-primary, #1A1A2E);
+            margin: calc(var(--spacing-unit, 4px) * 4) 0;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .countdown-wrapper {
+            margin: calc(var(--spacing-unit, 4px) * 8) 0 calc(var(--spacing-unit, 4px) * 6);
+        }
+
+        .countdown-text {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--primary, #FF6B35);
+            font-size: 1.25rem;
+            margin-bottom: calc(var(--spacing-unit, 4px) * 3);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: calc(var(--spacing-unit, 4px) * 2);
+        }
+
+        .timer {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            width: 100%;
+            max-width: 300px;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary, #FF6B35);
+            width: 100%;
+            transition: width 1s linear;
+            border-radius: 4px;
+        }
+
+        .instructions {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            margin-top: calc(var(--spacing-unit, 4px) * 6);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Bank Logos */
+        .bank-card {
+            background: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            padding: calc(var(--spacing-unit, 4px) * 6);
+            margin-bottom: calc(var(--spacing-unit, 4px) * 6);
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .bank-title {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.875rem;
+            margin-bottom: calc(var(--spacing-unit, 4px) * 5);
+        }
+
+        .bank-grid {
+            display: flex;
+            justify-content: center;
+            gap: calc(var(--spacing-unit, 4px) * 4);
+            flex-wrap: wrap;
+        }
+
+        .bank-item {
+            width: 56px;
+            height: 56px;
+            background: var(--background, #FFFBF7);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 0.625rem;
+            color: var(--text-primary, #1A1A2E);
+            font-weight: 600;
+            border: 1px solid rgba(0,0,0,0.06);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        /* Payment Status */
+        .status-card {
+            background: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            padding: calc(var(--spacing-unit, 4px) * 8) calc(var(--spacing-unit, 4px) * 6);
+            margin-bottom: calc(var(--spacing-unit, 4px) * 6);
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: calc(var(--spacing-unit, 4px) * 3);
+            margin-bottom: calc(var(--spacing-unit, 4px) * 6);
+        }
+
+        .pulse-dot {
+            width: 14px;
+            height: 14px;
+            background: var(--primary, #FF6B35);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+            box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4);
+        }
+
+        @keyframes pulse {
+            0% { 
+                opacity: 1; 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4);
+            }
+            70% { 
+                opacity: 0.8; 
+                transform: scale(1.1);
+                box-shadow: 0 0 0 10px rgba(255, 107, 53, 0);
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 107, 53, 0);
+            }
+        }
+
+        .status-text {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-primary, #1A1A2E);
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid var(--primary, #FF6B35);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-note {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.875rem;
+            margin-top: calc(var(--spacing-unit, 4px) * 4);
+        }
+
+        /* Order Summary */
+        .summary-card {
+            background: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            padding: calc(var(--spacing-unit, 4px) * 6);
+            margin-bottom: calc(var(--spacing-unit, 4px) * 8);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding-bottom: calc(var(--spacing-unit, 4px) * 4);
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .summary-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            color: var(--text-primary, #1A1A2E);
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .summary-toggle {
+            color: var(--primary, #FF6B35);
+            font-size: 0.75rem;
+            transition: transform 0.2s;
+        }
+
+        .summary-content {
+            padding-top: calc(var(--spacing-unit, 4px) * 4);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: calc(var(--spacing-unit, 4px) * 3);
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.9375rem;
+        }
+
+        .summary-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-row.total {
+            font-weight: 600;
+            color: var(--text-primary, #1A1A2E);
+            font-size: 1.125rem;
+            margin-top: calc(var(--spacing-unit, 4px) * 3);
+            padding-top: calc(var(--spacing-unit, 4px) * 3);
+            border-top: 2px solid #f3f4f6;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            gap: calc(var(--spacing-unit, 4px) * 4);
+            margin-top: calc(var(--spacing-unit, 4px) * 8);
+        }
+
+        .btn {
+            flex: 1;
+            padding: calc(var(--spacing-unit, 4px) * 4) calc(var(--spacing-unit, 4px) * 6);
+            border-radius: 12px;
+            border: none;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary, #FF6B35);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #e55a2b;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary, #6B7280);
+            border: 2px solid #e5e7eb;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary, #FF6B35);
+            color: var(--primary, #FF6B35);
+            background: rgba(255, 107, 53, 0.04);
+        }
+
+        .help-link {
+            text-align: center;
+            margin-top: calc(var(--spacing-unit, 4px) * 6);
+        }
+
+        .help-link a {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.875rem;
+            text-decoration: none;
+            border-bottom: 1px dotted currentColor;
+        }
+
+        .help-link a:hover {
+            color: var(--primary, #FF6B35);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--text-primary, #1A1A2E);
+            color: var(--surface, #FFFFFF);
+            padding: calc(var(--spacing-unit, 4px) * 12) calc(var(--spacing-unit, 4px) * 6) calc(var(--spacing-unit, 4px) * 6);
+            margin-top: auto;
+        }
+
+        .footer-grid {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: calc(var(--spacing-unit, 4px) * 10);
+        }
+
+        .footer-section h4 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1rem;
+            margin-bottom: calc(var(--spacing-unit, 4px) * 4);
+            color: white;
+        }
+
+        .footer-section a {
+            color: #9ca3af;
+            text-decoration: none;
+            display: block;
+            margin-bottom: calc(var(--spacing-unit, 4px) * 2);
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-size: 0.875rem;
+            transition: color 0.2s;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary, #FF6B35);
+        }
+
+        .copyright {
+            max-width: var(--max-width, 1280px);
+            margin: calc(var(--spacing-unit, 4px) * 10) auto 0;
+            padding-top: calc(var(--spacing-unit, 4px) * 6);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .amount-display {
+                font-size: 2.5rem;
+            }
+            
+            .qr-card {
+                padding: calc(var(--spacing-unit, 4px) * 6) calc(var(--spacing-unit, 4px) * 4);
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .stepper {
+                gap: calc(var(--spacing-unit, 4px) * 1);
+            }
+            
+            .step {
+                padding: calc(var(--spacing-unit, 4px) * 2) calc(var(--spacing-unit, 4px) * 3);
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body class="payment-page">
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="Homepage.html" class="brand">🍿 CraveBox</a>
+            <ul class="nav-menu">
+                <li><a href="Homepage.html">หน้าแรก</a></li>
+                <li><a href="Cart.html">ตะกร้า<span class="cart-badge">3</span></a></li>
+                <li><a href="TrackOrder.html">ติดตามออเดอร์</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Payment Stepper -->
+        <nav class="stepper" aria-label="Payment steps">
+            <div class="step">ข้อมูล</div>
+            <span class="step-arrow">›</span>
+            <div class="step">จัดส่ง</div>
+            <span class="step-arrow">›</span>
+            <div class="step active">ชำระเงิน</div>
+            <span class="step-arrow">›</span>
+            <div class="step">เสร็จสิ้น</div>
+        </nav>
+
+        <!-- QR Display -->
+        <section class="qr-card" aria-labelledby="payment-heading">
+            <h1 id="payment-heading" class="sr-only">ชำระเงินด้วย PromptPay</h1>
+            
+            <div class="qr-placeholder">
+                <svg class="qr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                <span class="qr-label">PromptPay QR Code</span>
+            </div>
+            
+            <div class="amount-display">฿140.00</div>
+            
+            <div class="countdown-wrapper">
+                <div class="countdown-text">
+                    <span>QR หมดอายุใน</span>
+                    <span class="timer" id="timer" role="timer" aria-live="polite">14:59</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+            </div>
+            
+            <p class="instructions">เปิดแอพธนาคาร แล้วสแกน QR Code เพื่อชำระเงิน</p>
+        </section>
+
+        <!-- Bank Logos -->
+        <section class="bank-card" aria-label="Supported banks">
+            <div class="bank-title">รองรับทุกธนาคารที่มีพร้อมเพย์</div>
+            <div class="bank-grid">
+                <div class="bank-item">SCB</div>
+                <div class="bank-item">KBank</div>
+                <div class="bank-item">BBL</div>
+                <div class="bank-item">Krungsri</div>
+                <div class="bank-item">TTB</div>
+            </div>
+        </section>
+
+        <!-- Payment Status -->
+        <section class="status-card" aria-live="polite">
+            <div class="status-header">
+                <div class="pulse-dot" aria-hidden="true"></div>
+                <span class="status-text">รอการชำระเงิน...</span>
+            </div>
+            <div class="spinner" aria-hidden="true"></div>
+            <p class="status-note">อย่าปิดหน้านี้จนกว่าจะชำระเสร็จ</p>
+        </section>
+
+        <!-- Order Summary Mini -->
+        <section class="summary-card">
+            <div class="summary-header" onclick="toggleSummary()" role="button" tabindex="0" aria-expanded="true" aria-controls="summary-details">
+                <span class="summary-title">สรุปคำสั่งซื้อ SNK-2024-789456</span>
+                <span class="summary-toggle" id="toggleIcon">▼</span>
+            </div>
+            <div class="summary-content" id="summary-details">
+                <div class="summary-row">
+                    <span>สินค้า 3 รายการ</span>
+                    <span>฿120.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>ค่าจัดส่ง (เหมาจ่าย)</span>
+                    <span>฿50.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>ส่วนลดโปรโมชั่น</span>
+                    <span>-฿30.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>รวมทั้งสิ้น</span>
+                    <span>฿140.00</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Actions -->
+        <div class="actions">
+            <a href="Cart.html" class="btn btn-secondary">ยกเลิกออเดอร์</a>
+            <a href="OrderSuccess.html" class="btn btn-primary">เสร็จสิ้น (Simulated)</a>
+        </div>
+
+        <div class="help-link">
+            <a href="Homepage.html#help">ต้องการความช่วยเหลือ?</a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-section">
+                <h4>เกี่ยวกับเรา</h4>
+                <a href="Homepage.html#about">เรื่องราวของ CraveBox</a>
+                <a href="Homepage.html#about">ทำไมต้องเลือกเรา</a>
+            </div>
+            <div class="footer-section">
+                <h4>การจัดส่ง</h4>
+                <a href="Homepage.html#shipping">นโยบายการจัดส่ง (เหมาจ่าย ฿50)</a>
+                <a href="Homepage.html#shipping">ระยะเวลาการจัดส่ง</a>
+            </div>
+            <div class="footer-section">
+                <h4>ติดต่อเรา</h4>
+                <a href="Homepage.html#contact">ติดต่อ Line @cravebox</a>
+                <a href="Homepage.html#contact">อีเมล: hello@cravebox.co.th</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2024 CraveBox. สงวนลิขสิทธิ์
+        </div>
+    </footer>
+
+    <script>
+        // Countdown Timer Logic
+        let timeLeft = 15 * 60; // 15 minutes in seconds
+        const totalTime = 15 * 60;
+        const timerElement = document.getElementById('timer');
+        const progressBar = document.getElementById('progressBar');
+        const progressTrack = document.querySelector('.progress-track');
+
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            timerElement.textContent = timeString;
+            document.title = `ชำระเงิน (${timeString}) - CraveBox`;
+            
+            // Update progress bar
+            const percentage = (timeLeft / totalTime) * 100;
+            progressBar.style.width = percentage + '%';
+            progressTrack.setAttribute('aria-valuenow', percentage);
+            
+            // Change color when low on time
+            if (percentage < 20) {
+                progressBar.style.background = 'var(--error, #EF4444)';
+                timerElement.style.color = 'var(--error, #EF4444)';
+            }
+            
+            if (timeLeft > 0) {
+                timeLeft--;
+            } else {
+                clearInterval(timerInterval);
+                timerElement.textContent = 'หมดเวลา';
+                progressBar.style.width = '0%';
+                // In real app, would redirect to payment failed page
+            }
+        }
+
+        const timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // Toggle Summary
+        function toggleSummary() {
+            const content = document.getElementById('summary-details');
+            const icon = document.getElementById('toggleIcon');
+            const header = document.querySelector('.summary-header');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.textContent = '▼';
+                header.setAttribute('aria-expanded', 'true');
+            } else {
+                content.style.display = 'none';
+                icon.textContent = '▶';
+                header.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        // Simulate payment status polling (auto-redirect demo)
+        // In production, this would poll /api/payment/status every 5 seconds
+        setTimeout(() => {
+            // Simulate successful payment detection
+            const statusText = document.querySelector('.status-text');
+            const spinner = document.querySelector('.spinner');
+            const dot = document.querySelector('.pulse-dot');
+            
+            statusText.textContent = 'กำลังตรวจสอบ...';
+            
+            // Uncomment below to simulate auto-redirect:
+            // window.location.href = 'OrderSuccess.html';
+        }, 8000);
+    </script>
+</body>
+</html>

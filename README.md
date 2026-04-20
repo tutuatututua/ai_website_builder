@@ -1,235 +1,244 @@
-# AI Website Design System
+# AI Website Builder
 
-Automated fullstack web-application **design generator** powered by LangGraph + FastAPI.  
-Converts natural-language requirements into a structured system design with incremental diff support.
+> Describe your web app in plain English — get a complete, structured fullstack design back in seconds.
 
-## Architecture Overview
+Powered by **LangGraph** + **FastAPI** + **Kimi K2.5**, this tool converts natural-language requirements into a full system design: pages, user journeys, backend API, database schema, project structure, theme, and generated HTML — all in one streaming pass.
 
-```
-POST /api/v1/design
-        │
-        ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    LangGraph Pipeline                           │
-│                                                                 │
-│  requirement_analyzer → change_detector → impact_analyzer       │
-│                                               │                 │
-│                         ┌─────────────────────┼──────────┐      │
-│                         ▼                     ▼          ▼      │
-│                  theme_designer    journey_mapper   graph_builder│
-│                         │                     │          │      │
-│                         └─────────────────────┼──────────┘      │
-│                                               ▼                 │
-│                                        ux_ui_designer           │
-│                                               │                 │
-│                                       system_architect          │
-│                                          │         │            │
-│                                   api_designer  db_designer     │
-│                                          │         │            │
-│                                  data_dependency_mapper         │
-│                                          │                      │
-│                                  integration_planner            │
-│                                          │                      │
-│                                      diff_planner               │
-│                                          │                      │
-│                            test_planner → test_gen → test_val   │
-│                                          │                      │
-│                                      validator ←── fix_loop     │
-│                                          │                      │
-│                                       OUTPUT                    │
-└─────────────────────────────────────────────────────────────────┘
-```
+---
+
+## Demo
+
+### Design Generator UI
+<!-- Replace with your screenshot: docs/screenshots/ui-overview.png -->
+![UI Overview](docs/screenshots/ui-overview.png)
+
+### Generated Pages Tab
+<!-- Replace with your screenshot: docs/screenshots/pages-tab.png -->
+![Pages Tab](docs/screenshots/pages-tab.png)
+
+### Database Schema Tab
+<!-- Replace with your screenshot: docs/screenshots/database-tab.png -->
+![Database Tab](docs/screenshots/database-tab.png)
+
+### LLM Metrics Report
+![LLM Metrics](llm_metrics.png)
+
+> **To add your own screenshots:** create a `docs/screenshots/` folder, drop in your PNG files, and update the paths above.
+
+---
+
+## What It Generates
+
+| Tab | Output |
+|---|---|
+| **Pages** | Page list with wireframe mockups, layout, sections |
+| **User Journeys** | Personas, goals, pain points, step-by-step flows |
+| **Backend** | API modules, endpoints, auth requirements |
+| **Database** | Table definitions with SQL DDL |
+| **Structure** | Full project file tree with descriptions |
+| **Theme** | Color palette, typography, component library |
+| **Files** | Generated HTML/CSS source code |
+| **Tests** | Validation checks with pass/fail results |
+| **Raw JSON** | Complete design output as JSON |
+
+---
 
 ## Quick Start
 
-### 1. Clone & configure
+### Option A — Docker (recommended)
 
 ```bash
+git clone <repo-url>
+cd ai_website_builder
+
 cp .env.example .env
-# Edit .env - set KIMI_API_KEY
-```
+# Edit .env and set your KIMI_API_KEY
 
-### 2. Run with Docker
-
-```bash
 docker compose up --build
 ```
 
-### 3. Run locally (dev)
+Open `http://localhost:8000` in your browser.
+
+### Option B — Local dev
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate          # Windows
+
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-### 4. Call the API
+Open `http://localhost:8000` in your browser.
 
+---
+
+## Usage
+
+### Web UI
+
+1. Open `http://localhost:8000`
+2. Type your app description in the input box
+3. Click **Generate** — results stream in real time across all tabs
+4. For incremental updates, click **Load Session** to reload a previous design, then describe your change
+
+### REST API
+
+**New project:**
 ```bash
 curl -X POST http://localhost:8000/api/v1/design \
   -H "Content-Type: application/json" \
   -d '{
-    "user_input": "Build an e-commerce platform with product catalog, shopping cart, checkout, and user accounts"
+    "user_input": "Build an e-commerce platform with product catalog, cart, checkout, and admin dashboard"
   }'
 ```
 
-For **incremental updates** pass the previous design:
-
+**Incremental update** (pass the previous design back):
 ```bash
 curl -X POST http://localhost:8000/api/v1/design \
   -H "Content-Type: application/json" \
   -d '{
-    "user_input": "Add a wishlist page where users can save products for later",
+    "user_input": "Add a wishlist page where users can save products",
     "existing_design": { ... }
   }'
 ```
+
+**List saved sessions:**
+```bash
+curl http://localhost:8000/api/v1/sessions
+```
+
+**Load a session:**
+```bash
+curl http://localhost:8000/api/v1/sessions/{session_id}
+```
+
+---
+
+## How It Works
+
+```
+User Input (text)
+      │
+      ▼
+┌─────────────────────────────────────────────┐
+│              LangGraph Pipeline              │
+│                                             │
+│  1. requirement_analyzer                    │
+│        │                                    │
+│  2. change_analyzer  (new / update / add)   │
+│        │                                    │
+│  3. context_builder ──────────────────┐     │
+│     ├── knowledge_graph               │     │
+│     ├── user_journey                  │     │
+│     ├── theme                         │     │
+│     └── personas              (parallel)   │
+│        │ ◄─────────────────────────────┘    │
+│  4. ux_ui_designer   (pages + sections)     │
+│        │                                    │
+│  5. system_architect (API + DB schema)      │
+│        │                                    │
+│  6. code_generator   (HTML / CSS files)     │
+│        │                                    │
+│  7. test_suite       (validation checks)    │
+│        │                                    │
+│  8. fix_loop         (auto-fix, max 3x)     │
+│        │                                    │
+│     OUTPUT → session.json                   │
+└─────────────────────────────────────────────┘
+      │
+      ▼
+WebSocket stream → UI tabs updated live
+```
+
+The system **never regenerates the full project on updates** — it produces a minimal diff when you add or modify features.
+
+---
 
 ## Project Structure
 
 ```
 ├── app/                        # FastAPI service
-│   ├── main.py                 # Application entry-point
-│   ├── config.py               # Settings via pydantic-settings
+│   ├── main.py                 # App entry-point & static file serving
+│   ├── config.py               # Settings (pydantic-settings)
 │   ├── models/
 │   │   ├── design.py           # All Pydantic domain models
 │   │   ├── request.py          # API request schema
 │   │   └── response.py         # API response schema
-│   ├── routes/
-│   │   └── design.py           # POST /api/v1/design
-│   └── services/
-│       └── design_service.py   # Pipeline orchestrator
+│   └── routes/
+│       ├── design.py           # REST endpoints
+│       └── ws.py               # WebSocket streaming endpoint
 ├── pipeline/                   # LangGraph pipeline
-│   ├── graph.py                # Graph definition & compilation
-│   ├── state.py                # TypedDict state schema
-│   ├── llm.py                  # LLM helper with retry
-│   └── nodes/                  # 18 pipeline nodes
-│       ├── requirement_analyzer.py
-│       ├── change_detector.py
-│       ├── impact_analyzer.py
-│       ├── theme_designer.py
-│       ├── user_journey_mapper.py
-│       ├── knowledge_graph_builder.py
-│       ├── ux_ui_designer.py
-│       ├── system_architect.py
-│       ├── api_designer.py
-│       ├── database_designer.py
-│       ├── data_dependency_mapper.py
-│       ├── integration_planner.py
-│       ├── diff_planner.py
-│       ├── test_planner.py
-│       ├── test_generator.py
-│       ├── test_validator.py
-│       ├── fix_loop.py
-│       └── validator.py
-├── prompts/
-│   └── templates.py            # All LLM prompt templates
-├── docker/
-│   ├── Dockerfile              # Multi-stage build
-│   └── docker-compose.yml
+│   ├── graph.py                # Graph definition & node wiring
+│   ├── state.py                # TypedDict pipeline state
+│   ├── llm.py                  # LLM client with retry
+│   └── nodes/                  # Pipeline node implementations
+├── frontend/
+│   └── index.html              # Single-page UI (vanilla JS)
+├── output/                     # Saved sessions (auto-created)
+│   └── {session_id}/
+│       ├── session.json        # Full design output
+│       └── frontend/pages/     # Generated HTML files
+├── docs/
+│   └── screenshots/            # README images (add yours here)
 ├── requirements.txt
+├── docker-compose.yml
 └── .env.example
 ```
 
-## Context Layers
-
-The system generates and maintains **three structured context layers**:
-
-| Layer | Scope | Purpose |
-|---|---|---|
-| **Theme** | Global (all pages) | Style, colours, typography, layout, component library |
-| **User Journey** | Per-persona | User flows, personas, step-by-step page interactions |
-| **Knowledge Graph** | Global | Business entities, fields, relationships → drives DB schema |
-
-## Change Workflow
-
-| Change Type | Behaviour |
-|---|---|
-| `new_project` | Full generation of all layers |
-| `add_page` | Generates only new page + minimal context updates |
-| `update_page` | Modifies affected page + cascading updates |
-| `delete_page` | Removes page + cleans up references |
-| `add_feature` | Adds feature across affected layers |
-| `update_feature` | Updates feature with minimal diff |
-
-The system **never regenerates the full project** on updates — it produces a minimal **diff** output.
-
-## Design Output Schema
-
-```
-GET /api/v1/design/schema
-```
-
-Returns the JSON Schema of the full design output for documentation and validation.
-
-## Key Design Decisions
-
-- **`app/`** instead of `fastapi/` to avoid Python import conflicts with the `fastapi` package
-- **Pydantic v2** for strict data validation with JSON Schema export
-- **Structured LLM output** via OpenAI-compatible JSON mode for reliable parsing
-- **Tenacity** retry with exponential back-off on transient LLM failures
-- **LangGraph fan-out/fan-in** for parallel context-layer generation
-- **Max 3 fix-loop iterations** to prevent infinite validation cycles
-- **MemorySaver** checkpointer for pipeline state persistence
-- **Multi-stage Docker build** for smaller production images
-- **Non-root Docker user** for security
-- **structlog** for structured JSON logging in production
+---
 
 ## Environment Variables
 
 | Variable | Default | Description |
 |---|---|---|
-| `KIMI_API_KEY` | — | Required Kimi / Moonshot API key |
+| `KIMI_API_KEY` | — | **Required.** Kimi / Moonshot API key |
 | `LLM_BASE_URL` | `https://api.moonshot.ai/v1` | OpenAI-compatible provider endpoint |
-| `LLM_MODEL` | `kimi-k2.5` | Model to use for design generation |
-| `LLM_TEMPERATURE` | `0.2` | LLM temperature (lower = more deterministic) |
-| `DEBUG` | `false` | Enable debug logging |
+| `LLM_MODEL` | `kimi-k2.5` | Model for design generation |
+| `LLM_TEMPERATURE` | `0.2` | Lower = more deterministic output |
+| `DEBUG` | `false` | Enable verbose logging |
 | `APP_HOST` | `0.0.0.0` | Server bind host |
 | `APP_PORT` | `8000` | Server bind port |
 | `ALLOWED_ORIGINS` | `localhost:3000,5173` | CORS allowed origins |
-| `MAX_FIX_ATTEMPTS` | `3` | Max fix-loop iterations |
+| `MAX_FIX_ATTEMPTS` | `3` | Max auto-fix iterations |
 
-## Tech Stack
+---
 
-| Component | Technology |
-|---|---|
-| API Layer | FastAPI (Python) |
-| Pipeline | LangGraph |
-| LLM | Kimi K2.5 via Moonshot OpenAI-compatible API |
-| Validation | Pydantic v2 |
-| Containerisation | Docker + Docker Compose |
-| **Designed Output** | React (frontend) + Node.js (backend) |
+## LLM Metrics
 
-## LLM Log Metrics Report
-
-Use the helper script below to extract LLM input tokens, output tokens, and elapsed time from `logs.txt`, then render a report where the x-axis is the chronological LLM call index.
+Track token usage and latency for every LLM call:
 
 ```bash
+# Generate report from app logs
 python plot_llm_metrics.py logs.txt
+
+# Outputs:
+#   llm_metrics_report.html  — interactive charts
+#   llm_metrics.csv          — raw data per call
 ```
 
-It writes:
-
-- `llm_metrics_report.html` - graph report with token and duration charts
-- `llm_metrics.csv` - extracted raw metrics for each `llm_invoke_done` event
-
-Optional arguments:
-
+Optional flags:
 ```bash
 python plot_llm_metrics.py logs.txt --html-output report.html --csv-output report.csv
-```
 
-Export a PNG from the generated CSV:
-
-```bash
+# Export PNG from CSV
 python plot_llm_metrics.py llm_metrics.csv --png-output llm_metrics.png
 ```
 
-You can also generate HTML and PNG together from the CSV source:
+---
 
-```bash
-python plot_llm_metrics.py llm_metrics.csv --html-output report.html --png-output report.png
-```
-#   a i _ w e b s i t e _ b u i l d e r 
- 
- 
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| API | FastAPI (Python) |
+| Pipeline | LangGraph |
+| LLM | Kimi K2.5 — Moonshot OpenAI-compatible API |
+| Validation | Pydantic v2 |
+| Frontend | Vanilla JS / Tailwind CSS (single HTML file) |
+| Containerisation | Docker + Docker Compose |
+| Generated output | HTML / CSS / SQL |

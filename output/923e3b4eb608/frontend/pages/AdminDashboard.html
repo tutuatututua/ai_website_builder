@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แดชบอร์ดร้านค้า - CraveBox Admin</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--background);
+            color: var(--text-primary);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background-color: var(--surface);
+            border-right: 1px solid rgba(0,0,0,0.05);
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background-color: var(--background);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background-color: rgba(255, 107, 53, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background-color: var(--primary);
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .logout-section {
+            padding: 20px 12px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .logout-link:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Bar */
+        .header-bar {
+            background-color: var(--surface);
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .page-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .notification-btn:hover {
+            background-color: var(--background);
+        }
+
+        .notification-btn svg {
+            width: 24px;
+            height: 24px;
+            color: var(--text-secondary);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background-color: var(--error);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background-color: var(--background);
+            border-radius: 24px;
+        }
+
+        .profile-avatar {
+            width: 32px;
+            height: 32px;
+            background-color: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            padding: 32px;
+            flex: 1;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background-color: var(--surface);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .stat-card.highlight-new {
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card.highlight-warning {
+            border-left: 4px solid var(--warning);
+        }
+
+        .stat-card.highlight-danger {
+            border-left: 4px solid var(--error);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-card.highlight-new .stat-value {
+            color: var(--primary);
+        }
+
+        .stat-card.highlight-danger .stat-value {
+            color: var(--error);
+        }
+
+        .stat-trend {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* New Order Alert Toast */
+        .order-toast-container {
+            position: fixed;
+            top: 90px;
+            right: 32px;
+            z-index: 200;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .order-toast {
+            background-color: var(--surface);
+            border-left: 4px solid var(--primary);
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-width: 320px;
+        }
+
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 107, 53, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .toast-order-id {
+            font-family: monospace;
+            font-size: 0.875rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .toast-action {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.875rem;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .toast-action:hover {
+            background-color: #e55a2b;
+        }
+
+        /* Content Sections */
+        .content-section {
+            background-color: var(--surface);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .view-all-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .view-all-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Orders Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background-color: var(--background);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .data-table tr:hover td {
+            background-color: #F9FAFB;
+        }
+
+        .data-table tr.new-order {
+            background-color: rgba(255, 107, 53, 0.04);
+        }
+
+        .order-id {
+            font-family: monospace;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .customer-email {
+            color: var(--text-secondary);
+        }
+
+        .order-total {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-new {
+            background-color: rgba(255, 107, 53, 0.1);
+            color: var(--primary);
+        }
+
+        .status-pending {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-processing {
+            background-color: rgba(0, 78, 137, 0.1);
+            color: var(--secondary);
+        }
+
+        .status-completed {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .action-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Inventory Alerts */
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background-color: rgba(239, 68, 68, 0.04);
+            border: 1px solid rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+        }
+
+        .alert-icon {
+            width: 36px;
+            height: 36px;
+            background-color: rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--error);
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .alert-desc {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .alert-stock {
+            font-weight: 600;
+            color: var(--error);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-bar {
+                padding: 16px 20px;
+            }
+            
+            .dashboard-content {
+                padding: 20px;
+            }
+            
+            .order-toast-container {
+                right: 16px;
+                left: 16px;
+            }
+            
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">🍿</div>
+                CraveBox Admin
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="AdminDashboard.html" class="nav-item active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                แดชบอร์ด
+            </a>
+            <a href="AdminOrderDetail.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+                ออเดอร์ทั้งหมด
+                <span class="nav-badge">3 ออเดอร์ใหม่</span>
+            </a>
+            <a href="AdminInventory.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                </svg>
+                สต็อกสินค้า
+            </a>
+            <a href="TrackOrder.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 6v6l4 2"></path>
+                </svg>
+                ติดตามออเดอร์ (Public)
+            </a>
+        </nav>
+        
+        <div class="logout-section">
+            <a href="Homepage.html" class="logout-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                ออกจากระบบ
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header Bar -->
+        <header class="header-bar">
+            <h1 class="page-title">แดชบอร์ดร้านค้า</h1>
+            
+            <div class="header-actions">
+                <button class="notification-btn" aria-label="การแจ้งเตือน">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span class="notification-dot"></span>
+                </button>
+                
+                <div class="profile-section">
+                    <div class="profile-avatar">KO</div>
+                    <span class="profile-name">Khun Owner</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- New Order Alert Toast -->
+        <div class="order-toast-container">
+            <div class="order-toast">
+                <div class="toast-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">ออเดอร์ใหม่เข้ามา!</div>
+                    <div class="toast-order-id">#SNK-2024-789461</div>
+                </div>
+                <a href="AdminOrderDetail.html" class="toast-action">ดูรายละเอียด</a>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card highlight-new">
+                    <div class="stat-label">ออเดอร์ใหม่</div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-trend">รอการยืนยัน</div>
+                </div>
+                
+                <div class="stat-card highlight-warning">
+                    <div class="stat-label">รอจัดส่ง</div>
+                    <div class="stat-value">5</div>
+                    <div class="stat-trend">ต้องแพ็คสินค้า</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-label">ยอดขายวันนี้</div>
+                    <div class="stat-value">฿2,450</div>
+                    <div class="stat-trend">จาก 8 ออเดอร์</div>
+                </div>
+                
+                <div class="stat-card highlight-danger">
+                    <div class="stat-label">สต็อกใกล้หมด</div>
+                    <div class="stat-value">2</div>
+                    <div class="stat-trend">ต้องสั่งซื้อเพิ่ม</div>
+                </div>
+            </div>
+
+            <!-- Recent Orders Section -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">ออเดอร์ล่าสุด</h2>
+                    <a href="AdminOrderDetail.html" class="view-all-link">
+                        ดูทั้งหมด →
+                    </a>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ออเดอร์</th>
+                            <th>ลูกค้า</th>
+                            <th>รายการ</th>
+                            <th>ยอดรวม</th>
+                            <th>สถานะ</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="new-order">
+                            <td>
+                                <div class="order-id">SNK-789461</div>
+                            </td>
+                            <td class="customer-email">mint@email.com</td>
+                            <td>3 items</td>
+                            <td class="order-total">฿140</td>
+                            <td>
+                                <span class="status-badge status-new">
+                                    <span>●</span> รอชำระเงิน
+                                </span>
+                            </td>
+                            <td>
+                                <a href="AdminOrderDetail.html" class="action-link">ดูรายละเอียด</a>
+                            </td>
+                        </tr>
+                        <tr class="new-order">
+                            <td>
+                                <div class="order-id">SNK-789462</div>
+                            </td>
+                            <td class="customer-email">sirinapa@hotmail.com</td>
+                            <td>7 items</td>
+                            <td class="order-total">฿320</td>
+                            <td>
+                                <span class="status-badge status-new">
+                                    <span>●</span> รอชำระเงิน
+                                </span>
+                            </td>
+                            <td>
+                                <a href="AdminOrderDetail.html" class="action-link">ดูรายละเอียด</a>
+                            </td>
+                        </tr>
+                        <tr class="new-order">
+                            <td>
+                                <div class="order-id">SNK-789463</div>
+                            </td>
+                            <td class="customer-email">bright@outlook.co.th</td>
+                            <td>2 items</td>
+                            <td class="order-total">฿95</td>
+                            <td>
+                                <span class="status-badge status-new">
+                                    <span>●</span> รอชำระเงิน
+                                </span>
+                            </td>
+                            <td>
+                                <a href="AdminOrderDetail.html" class="action-link">ดูรายละเอียด</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="order-id">SNK-789460</div>
+                            </td>
+                            <td class="customer-email">somchai@office.co</td>
+                            <td>12 items</td>
+                            <td class="order-total">฿580</td>
+                            <td>
+                                <span class="status-badge status-pending">
+                                    <span>●</span> รอแพ็ค
+                                </span>
+                            </td>
+                            <td>
+                                <a href="AdminOrderDetail.html" class="action-link">ดูรายละเอียด</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="order-id">SNK-789459</div>
+                            </td>
+                            <td class="customer-email">araya@gmail.com</td>
+                            <td>5 items</td>
+                            <td class="order-total">฿210</td>
+                            <td>
+                                <span class="status-badge status-processing">
+                                    <span>●</span> กำลังส่ง
+                                </span>
+                            </td>
+                            <td>
+                                <a href="AdminOrderDetail.html" class="action-link">ดูรายละเอียด</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="order-id">SNK-789458</div>
+                            </td>
+                            <td class="customer-email">prawit@company.co.th</td>
+                            <td>8 items</td>
+                            <td class="order-total">฿445</td>
+                            <td>
+                                <span class="status-badge status-completed">
+                                    <span>●</span> สำเร็จ
+                                </span>
+                            </td>
+                            <td>
+                                <a href="AdminOrderDetail.html" class="action-link">ดูรายละเอียด</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Low Stock Alerts -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">แจ้งเตือนสต็อกต่ำ</h2>
+                    <a href="AdminInventory.html" class="view-all-link">
+                        จัดการสต็อก →
+                    </a>
+                </div>
+                
+                <div class="alert-list">
+                    <div class="alert-item">
+                        <div class="alert-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-title">Lay's Spicy Seafood</div>
+                            <div class="alert-desc">เหลือ <span class="alert-stock">3 ชิ้น</span> (ต่ำกว่า 10)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-item">
+                        <div class="alert-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-title">Pocky Strawberry</div>
+                            <div class="alert-desc">เหลือ <span class="alert-stock">5 ชิ้น</span> (ต่ำกว่า 15)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

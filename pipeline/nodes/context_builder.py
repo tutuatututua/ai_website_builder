@@ -47,6 +47,17 @@ EXISTING JOURNEYS (update only if needed):
 IMPACT ANALYSIS:
 {impact}
 
+CRITICAL — PAGE NAMING RULE:
+The "page" field in every journey step MUST use the exact PascalCase page name that will be \
+used as the HTML filename (without the .html extension). \
+Use the same naming convention as frontend/pages/{{PageName}}.html. \
+Examples: "Homepage", "ProductDetail", "Cart", "Checkout", "Payment", "OrderSuccess", \
+"TrackOrder", "AdminDashboard", "AdminOrderDetail", "AdminInventory". \
+Do NOT use human-readable descriptions like "Homepage / Product Catalog", \
+"Shopping Cart", "Guest Checkout", "Order Confirmation", or "Admin Dashboard". \
+If a step refers to a page outside the application (e.g. a bank app or email client), \
+omit the "page" field entirely or set it to an empty string.
+
 Return JSON with keys:
 - "user_personas": list of {{"name","role","goals","pain_points"}}
 - "journeys": list of {{"name","persona","goal","steps": [{{"step_number","page","action","expected_outcome","data_involved"}}]}}

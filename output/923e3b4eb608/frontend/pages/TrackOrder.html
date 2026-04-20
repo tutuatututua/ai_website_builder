@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ติดตามออเดอร์ | CraveBox - ขนมอร่อยส่งถึงบ้าน</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../theme/theme.css">
+    <style>
+        /* Page-specific styles */
+        .track-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
+        }
+
+        /* Hero Section */
+        .track-hero {
+            text-align: center;
+            margin-bottom: calc(var(--spacing) * 12);
+            padding: calc(var(--spacing) * 8) 0;
+        }
+
+        .track-hero__image {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: calc(var(--spacing) * 6);
+            box-shadow: 0 8px 24px rgba(255, 107, 53, 0.2);
+        }
+
+        .track-hero__title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: calc(var(--spacing) * 3);
+            line-height: 1.2;
+        }
+
+        .track-hero__subtitle {
+            font-family: var(--font-body);
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Search Form */
+        .search-form {
+            background: var(--surface);
+            padding: calc(var(--spacing) * 8);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: calc(var(--spacing) * 8);
+            border: 2px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-form:focus-within {
+            border-color: var(--primary);
+        }
+
+        .search-form__group {
+            display: flex;
+            flex-direction: column;
+            gap: calc(var(--spacing) * 4);
+        }
+
+        .search-form__label {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: calc(var(--spacing) * 2);
+        }
+
+        .search-form__input-wrapper {
+            display: flex;
+            gap: calc(var(--spacing) * 3);
+            flex-wrap: wrap;
+        }
+
+        .search-form__input {
+            flex: 1;
+            min-width: 250px;
+            padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+            font-family: var(--font-body);
+            font-size: 1.125rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: var(--background);
+        }
+
+        .search-form__input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+        }
+
+        .search-form__button {
+            display: inline-flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+            padding: calc(var(--spacing) * 4) calc(var(--spacing) * 8);
+            background: var(--primary);
+            color: white;
+            font-family: var(--font-heading);
+            font-size: 1.125rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .search-form__button:hover {
+            background: #e55a28;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .search-form__button svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .search-form__helper {
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: calc(var(--spacing) * 3);
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+        }
+
+        .search-form__helper::before {
+            content: "💡";
+        }
+
+        /* Status Timeline */
+        .status-section {
+            background: var(--surface);
+            padding: calc(var(--spacing) * 8);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: calc(var(--spacing) * 6);
+        }
+
+        .status-section__title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: calc(var(--spacing) * 6);
+            padding-bottom: calc(var(--spacing) * 3);
+            border-bottom: 2px solid var(--background);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: calc(var(--spacing) * 8);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, 
+                var(--success) 40%, 
+                var(--warning) 40%, 
+                var(--warning) 60%, 
+                #e5e7eb 60%
+            );
+            border-radius: 3px;
+        }
+
+        .timeline__item {
+            position: relative;
+            padding-bottom: calc(var(--spacing) * 8);
+            display: flex;
+            align-items: flex-start;
+            gap: calc(var(--spacing) * 4);
+        }
+
+        .timeline__item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline__dot {
+            position: absolute;
+            left: -32px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 3px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+
+        .timeline__item--completed .timeline__dot {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .timeline__item--current .timeline__dot {
+            background: var(--warning);
+            border-color: var(--warning);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .timeline__item--pending .timeline__dot {
+            background: var(--surface);
+            border-color: #e5e7eb;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+
+        .timeline__content {
+            flex: 1;
+            padding-top: calc(var(--spacing) * 1);
+        }
+
+        .timeline__status {
+            font-family: var(--font-heading);
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: calc(var(--spacing) * 1);
+        }
+
+        .timeline__item--completed .timeline__status {
+            color: var(--success);
+        }
+
+        .timeline__item--current .timeline__status {
+            color: var(--warning);
+        }
+
+        .timeline__item--pending .timeline__status {
+            color: var(--text-secondary);
+        }
+
+        .timeline__time {
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+        }
+
+        .timeline__icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Order Info Card */
+        .order-card {
+            background: var(--surface);
+            border: 2px solid var(--background);
+            border-radius: 16px;
+            padding: calc(var(--spacing) * 6);
+            margin-bottom: calc(var(--spacing) * 6);
+        }
+
+        .order-card__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: calc(var(--spacing) * 6);
+            padding-bottom: calc(var(--spacing) * 4);
+            border-bottom: 2px solid var(--background);
+            flex-wrap: wrap;
+            gap: calc(var(--spacing) * 3);
+        }
+
+        .order-card__number {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .order-card__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+            padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            font-family: var(--font-heading);
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 20px;
+        }
+
+        .order-card__badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--warning);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .order-card__section {
+            margin-bottom: calc(var(--spacing) * 5);
+        }
+
+        .order-card__section:last-child {
+            margin-bottom: 0;
+        }
+
+        .order-card__label {
+            font-family: var(--font-heading);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: calc(var(--spacing) * 2);
+        }
+
+        .order-card__value {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .order-card__items {
+            display: flex;
+            flex-direction: column;
+            gap: calc(var(--spacing) * 3);
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: calc(var(--spacing) * 3);
+            background: var(--background);
+            border-radius: 8px;
+        }
+
+        .order-item__name {
+            font-family: var(--font-body);
+            color: var(--text-primary);
+        }
+
+        .order-item__qty {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Help Section */
+        .help-section {
+            text-align: center;
+            padding: calc(var(--spacing) * 8);
+            background: linear-gradient(135deg, var(--background) 0%, #fff 100%);
+            border-radius: 16px;
+            border: 2px dashed #e5e7eb;
+        }
+
+        .help-section__title {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: calc(var(--spacing) * 4);
+        }
+
+        .help-section__links {
+            display: flex;
+            flex-direction: column;
+            gap: calc(var(--spacing) * 3);
+            align-items: center;
+        }
+
+        .help-section__link {
+            font-family: var(--font-body);
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+            transition: color 0.3s ease;
+        }
+
+        .help-section__link:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .admin-link {
+            margin-top: calc(var(--spacing) * 6);
+            padding-top: calc(var(--spacing) * 4);
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.875rem;
+        }
+
+        .admin-link a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .admin-link a:hover {
+            color: var(--secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .track-hero__title {
+                font-size: 1.875rem;
+            }
+
+            .search-form__input-wrapper {
+                flex-direction: column;
+            }
+
+            .search-form__input {
+                width: 100%;
+            }
+
+            .search-form__button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .timeline::before {
+                left: 16px;
+            }
+
+            .timeline__dot {
+                left: -28px;
+                width: 20px;
+                height: 20px;
+            }
+
+            .order-card__header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar__container">
+            <a href="Homepage.html" class="navbar__logo">
+                <span style="color: var(--primary);">🍿</span> CraveBox
+            </a>
+            <div class="navbar__menu">
+                <a href="Homepage.html" class="navbar__link">หน้าแรก</a>
+                <a href="Cart.html" class="navbar__link">ตะกร้า (0)</a>
+                <a href="TrackOrder.html" class="navbar__link navbar__link--active">ติดตามออเดอร์</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="track-container">
+        <!-- Track Hero Section -->
+        <section class="track-hero">
+            <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=400&h=400&fit=crop" 
+                 alt="Delivery tracking" 
+                 class="track-hero__image">
+            <h1 class="track-hero__title">ติดตามออเดอร์ของคุณ</h1>
+            <p class="track-hero__subtitle">กรอกหมายเลขออเดอร์ที่ได้รับทางอีเมล เพื่อดูสถานะการจัดส่งแบบเรียลไทม์</p>
+        </section>
+
+        <!-- Search Form Section -->
+        <section class="search-form">
+            <div class="search-form__group">
+                <label class="search-form__label" for="order-id">หมายเลขออเดอร์</label>
+                <div class="search-form__input-wrapper">
+                    <input type="text" 
+                           id="order-id" 
+                           class="search-form__input" 
+                           placeholder="หมายเลขออเดอร์ (เช่น SNK-2024-789456)"
+                           value="SNK-2024-789456">
+                    <button type="button" class="search-form__button">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        ติดตาม
+                    </button>
+                </div>
+                <p class="search-form__helper">ตัวอย่าง: SNK-2024-123456</p>
+            </div>
+        </section>
+
+        <!-- Status Timeline Section -->
+        <section class="status-section">
+            <h2 class="status-section__title">สถานะการจัดส่ง</h2>
+            <div class="timeline">
+                <div class="timeline__item timeline__item--completed">
+                    <div class="timeline__dot">
+                        <svg class="timeline__icon" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="timeline__content">
+                        <div class="timeline__status">สั่งซื้อสำเร็จ</div>
+                        <div class="timeline__time">
+                            <svg class="timeline__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            28 ธ.ค. 2024 14:30
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline__item timeline__item--completed">
+                    <div class="timeline__dot">
+                        <svg class="timeline__icon" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="timeline__content">
+                        <div class="timeline__status">ชำระเงินสำเร็จ</div>
+                        <div class="timeline__time">
+                            <svg class="timeline__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            28 ธ.ค. 2024 14:32
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline__item timeline__item--current">
+                    <div class="timeline__dot">
+                        <svg class="timeline__icon" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 001-1l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="timeline__content">
+                        <div class="timeline__status">กำลังแพ็คสินค้า</div>
+                        <div class="timeline__time">
+                            <svg class="timeline__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            กำลังดำเนินการ
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline__item timeline__item--pending">
+                    <div class="timeline__dot"></div>
+                    <div class="timeline__content">
+                        <div class="timeline__status">จัดส่งแล้ว</div>
+                        <div class="timeline__time">รอดำเนินการ</div>
+                    </div>
+                </div>
+
+                <div class="timeline__item timeline__item--pending">
+                    <div class="timeline__dot"></div>
+                    <div class="timeline__content">
+                        <div class="timeline__status">ส่งสำเร็จ</div>
+                        <div class="timeline__time">รอดำเนินการ</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Order Info Card -->
+        <section class="order-card">
+            <div class="order-card__header">
+                <span class="order-card__number">ออเดอร์ #SNK-2024-789456</span>
+                <span class="order-card__badge">กำลังแพ็คสินค้า</span>
+            </div>
+
+            <div class="order-card__section">
+                <div class="order-card__label">รายการสินค้า</div>
+                <div class="order-card__items">
+                    <div class="order-item">
+                        <span class="order-item__name">Lay's Thai BBQ (เลย์ รสบาร์บีคิวไทย)</span>
+                        <span class="order-item__qty">x2</span>
+                    </div>
+                    <div class="order-item">
+                        <span class="order-item__name">Chupa Chups รสสตรอว์เบอร์รี่</span>
+                        <span class="order-item__qty">x5</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-card__section">
+                <div class="order-card__label">ที่อยู่จัดส่ง</div>
+                <div class="order-card__value">
+                    123 ถนนสุขุมวิท<br>
+                    แขวงคลองเตย เขตคลองเตย<br>
+                    กรุงเทพมหานคร 10110
+                </div>
+            </div>
+
+            <div class="order-card__section">
+                <div class="order-card__label">เบอร์ติดต่อ</div>
+                <div class="order-card__value">081-234-5678</div>
+            </div>
+        </section>
+
+        <!-- Help Section -->
+        <section class="help-section">
+            <h3 class="help-section__title">ไม่พบออเดอร์?</h3>
+            <div class="help-section__links">
+                <a href="Homepage.html#contact" class="help-section__link">
+                    <span>📧</span> ตรวจสอบอีเมลอีกครั้ง
+                </a>
+                <a href="https://line.me/R/ti/p/@cravebox" class="help-section__link" target="_blank">
+                    <span>💬</span> ติดต่อ Line @cravebox
+                </a>
+                <a href="Homepage.html" class="help-section__link">
+                    <span>🛒</span> กลับไปซื้อขนมเพิ่ม
+                </a>
+            </div>
+            <div class="admin-link">
+                <a href="AdminDashboard.html">เข้าสู่ระบบผู้ดูแล (Admin)</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer__container">
+            <div class="footer__section">
+                <h4 class="footer__title">CraveBox</h4>
+                <p class="footer__text">ขนมอร่อยส่งถึงบ้าน ไม่ต้องสมัครสมาชิก จ่ายผ่าน PromptPay สะดวก รวดเร็ว</p>
+            </div>
+            <div class="footer__section">
+                <h4 class="footer__title">ลิงก์</h4>
+                <ul class="footer__links">
+                    <li><a href="Homepage.html">หน้าแรก</a></li>
+                    <li><a href="Homepage.html#about">เกี่ยวกับเรา</a></li>
+                    <li><a href="TrackOrder.html">ติดตามออเดอร์</a></li>
+                </ul>
+            </div>
+            <div class="footer__section">
+                <h4 class="footer__title">บริการลูกค้า</h4>
+                <ul class="footer__links">
+                    <li><a href="Homepage.html#shipping">นโยบายการจัดส่ง (เหมาจ่าย ฿50)</a></li>
+                    <li><a href="Homepage.html#contact">ติดต่อเรา</a></li>
+                    <li><span class="footer__badge">รับ PromptPay</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer__bottom">
+            <p>&copy; 2024 CraveBox. สงวนลิขสิทธิ์.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการสต็อกสินค้า - Snacks Shopping Website</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Page Layout */
+        body {
+            font-family: var(--font-body);
+            background-color: var(--background);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Admin Sidebar */
+        .admin-sidebar {
+            width: 260px;
+            background-color: var(--surface);
+            border-right: 1px solid rgba(0,0,0,0.1);
+            padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: calc(var(--spacing) * 8);
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: calc(var(--spacing) * 2);
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-weight: 500;
+            gap: calc(var(--spacing) * 3);
+        }
+
+        .sidebar-nav a:hover {
+            background-color: var(--background);
+            color: var(--primary);
+        }
+
+        .sidebar-nav a.active {
+            background-color: rgba(255, 107, 53, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-badge {
+            background-color: var(--error);
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: auto;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: calc(var(--spacing) * 8);
+            border-top: 1px solid rgba(0,0,0,0.1);
+            margin-top: calc(var(--spacing) * 8);
+        }
+
+        /* Main Content */
+        .admin-main {
+            margin-left: 260px;
+            flex: 1;
+            padding: calc(var(--spacing) * 8);
+            max-width: calc(1280px - 260px);
+        }
+
+        /* Header Section */
+        .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: calc(var(--spacing) * 6);
+            flex-wrap: wrap;
+            gap: calc(var(--spacing) * 4);
+        }
+
+        .page-title {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: calc(var(--spacing) * 4);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+            transition: opacity 0.2s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid rgba(0,0,0,0.2);
+            padding: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: calc(var(--spacing) * 2);
+            margin-bottom: calc(var(--spacing) * 6);
+            border-bottom: 2px solid rgba(0,0,0,0.05);
+            padding-bottom: calc(var(--spacing) * 2);
+        }
+
+        .filter-tab {
+            padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .filter-tab:hover {
+            color: var(--primary);
+            background-color: rgba(255, 107, 53, 0.05);
+        }
+
+        .filter-tab.active {
+            color: var(--primary);
+            background-color: rgba(255, 107, 53, 0.1);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: calc(var(--spacing) * 4);
+            margin-bottom: calc(var(--spacing) * 8);
+        }
+
+        .stat-card {
+            background-color: var(--surface);
+            padding: calc(var(--spacing) * 6);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: calc(var(--spacing) * 2);
+        }
+
+        .stat-value {
+            font-family: var(--font-heading);
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-card.warning .stat-value {
+            color: var(--warning);
+        }
+
+        .stat-card.danger .stat-value {
+            color: var(--error);
+        }
+
+        .stat-card.success .stat-value {
+            color: var(--success);
+        }
+
+        /* Table Section */
+        .table-container {
+            background-color: var(--surface);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .inventory-table th {
+            background-color: var(--background);
+            padding: calc(var(--spacing) * 4);
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .inventory-table td {
+            padding: calc(var(--spacing) * 4);
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            vertical-align: middle;
+        }
+
+        .inventory-table tr:hover {
+            background-color: rgba(255, 107, 53, 0.02);
+        }
+
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 3);
+        }
+
+        .product-image {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            background-color: var(--background);
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .product-category {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .stock-number {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .stock-number.low {
+            color: var(--error);
+        }
+
+        .stock-number.warning {
+            color: var(--warning);
+        }
+
+        .threshold-input {
+            width: 60px;
+            padding: calc(var(--spacing) * 2);
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 6px;
+            text-align: center;
+            font-family: var(--font-body);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            gap: calc(var(--spacing) * 1);
+        }
+
+        .status-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-normal {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-normal::before {
+            background-color: var(--success);
+        }
+
+        .status-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-warning::before {
+            background-color: var(--warning);
+        }
+
+        .status-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        .status-danger::before {
+            background-color: var(--error);
+        }
+
+        .btn-edit {
+            background-color: transparent;
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+            padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .btn-edit:hover {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: calc(var(--spacing) * 4);
+        }
+
+        .modal:target {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--surface);
+            border-radius: 16px;
+            padding: calc(var(--spacing) * 8);
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: calc(var(--spacing) * 4);
+            right: calc(var(--spacing) * 4);
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background-color: var(--background);
+            color: var(--text-primary);
+        }
+
+        .modal-title {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            margin-bottom: calc(var(--spacing) * 6);
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: calc(var(--spacing) * 5);
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: calc(var(--spacing) * 2);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: calc(var(--spacing) * 3);
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .current-stock {
+            background-color: var(--background);
+            padding: calc(var(--spacing) * 3);
+            border-radius: 8px;
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: calc(var(--spacing) * 2);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: calc(var(--spacing) * 3);
+            margin-top: calc(var(--spacing) * 6);
+        }
+
+        .btn-full {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .admin-main {
+                margin-left: 0;
+                padding: calc(var(--spacing) * 4);
+            }
+            
+            .inventory-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            .inventory-table {
+                min-width: 600px;
+            }
+        }
+
+        /* Navigation links at bottom */
+        .page-navigation {
+            margin-top: calc(var(--spacing) * 8);
+            padding-top: calc(var(--spacing) * 6);
+            border-top: 1px solid rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            gap: calc(var(--spacing) * 4);
+        }
+
+        .nav-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-logo">
+            <span>🍿</span>
+            <span>CraveBox</span>
+        </div>
+        <nav>
+            <ul class="sidebar-nav">
+                <li>
+                    <a href="AdminDashboard.html">
+                        <span>📊</span> แดชบอร์ด
+                    </a>
+                </li>
+                <li>
+                    <a href="AdminOrderDetail.html">
+                        <span>📦</span> ออเดอร์ทั้งหมด
+                        <span class="nav-badge">3</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="AdminInventory.html" class="active">
+                        <span>📋</span> สต็อกสินค้า
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="Homepage.html" class="btn-secondary" style="width: 100%; justify-content: center;">
+                <span>🚪</span> ออกจากระบบ
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <!-- Header -->
+        <header class="inventory-header">
+            <h1 class="page-title">จัดการสต็อกสินค้า</h1>
+            <div class="header-actions">
+                <button class="btn-primary">
+                    <span>+</span> เพิ่มสินค้าใหม่
+                </button>
+            </div>
+        </header>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="#" class="filter-tab active">ทั้งหมด</a>
+            <a href="#" class="filter-tab">มันฝรั่งทอด</a>
+            <a href="#" class="filter-tab">ลูกอม</a>
+            <a href="#" class="filter-tab">อมยิ้ม</a>
+        </div>
+
+        <!-- Stats Cards -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total SKUs</div>
+                <div class="stat-value">24</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-label">Low Stock</div>
+                <div class="stat-value">2 items</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-label">Out of Stock</div>
+                <div class="stat-value">0 items</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Value</div>
+                <div class="stat-value">฿12,450</div>
+            </div>
+        </section>
+
+        <!-- Stock Table -->
+        <section class="table-container">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>สินค้า</th>
+                        <th>คงเหลือ</th>
+                        <th>ขั้นต่ำ</th>
+                        <th>สถานะ</th>
+                        <th>แก้ไข</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=60&h=60&fit=crop" alt="Lay's Thai BBQ" class="product-image">
+                                <div>
+                                    <div class="product-name">Lay's Thai BBQ 55g</div>
+                                    <div class="product-category">มันฝรั่งทอด</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="stock-number">45</td>
+                        <td>10</td>
+                        <td><span class="status-badge status-normal">ปกติ</span></td>
+                        <td><a href="#edit-modal" class="btn-edit">แก้ไข</a></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <img src="https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=60&h=60&fit=crop" alt="Taro Fish Snack" class="product-image">
+                                <div>
+                                    <div class="product-name">Taro Fish Snack</div>
+                                    <div class="product-category">ขนมทะเล</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="stock-number low">3</td>
+                        <td>10</td>
+                        <td><span class="status-badge status-danger">ใกล้หมด</span></td>
+                        <td><a href="#edit-modal" class="btn-edit">แก้ไข</a></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=60&h=60&fit=crop" alt="Pocky Strawberry" class="product-image">
+                                <div>
+                                    <div class="product-name">Pocky Strawberry</div>
+                                    <div class="product-category">ขนมหวาน</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="stock-number warning">8</td>
+                        <td>20</td>
+                        <td><span class="status-badge status-warning">ต่ำ</span></td>
+                        <td><a href="#edit-modal" class="btn-edit">แก้ไข</a></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <img src="https://images.unsplash.com/photo-1582058996173-d41f6159c8d9?w=60&h=60&fit=crop" alt="Haribo Goldbears" class="product-image">
+                                <div>
+                                    <div class="product-name">Haribo Goldbears</div>
+                                    <div class="product-category">ลูกอม</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="stock-number">32</td>
+                        <td>15</td>
+                        <td><span class="status-badge status-normal">ปกติ</span></td>
+                        <td><a href="#edit-modal" class="btn-edit">แก้ไข</a></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <img src="https://images.unsplash.com/photo-1567653418876-5bb0e566e1c2?w=60&h=60&fit=crop" alt="Chupa Chups" class="product-image">
+                                <div>
+                                    <div class="product-name">Chupa Chups รสสตรอเบอร์รี่</div>
+                                    <div class="product-category">อมยิ้ม</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="stock-number">18</td>
+                        <td>5</td>
+                        <td><span class="status-badge status-normal">ปกติ</span></td>
+                        <td><a href="#edit-modal" class="btn-edit">แก้ไข</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Page Navigation -->
+        <nav class="page-navigation">
+            <a href="AdminDashboard.html" class="nav-link">
+                ← กลับแดชบอร์ด
+            </a>
+            <a href="AdminOrderDetail.html" class="nav-link">
+                ดูออเดอร์ →
+            </a>
+        </nav>
+    </main>
+
+    <!-- Quick Edit Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <a href="#" class="modal-close">×</a>
+            <h2 class="modal-title">แก้ไขสต็อกสินค้า</h2>
+            
+            <div style="margin-bottom: calc(var(--spacing) * 6);">
+                <div class="product-cell">
+                    <img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=60&h=60&fit=crop" alt="Product" class="product-image" style="width: 60px; height: 60px;">
+                    <div>
+                        <div class="product-name" style="font-size: 1.125rem;">Lay's Thai BBQ 55g</div>
+                        <div class="product-category">มันฝรั่งทอด</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">จำนวนคงเหลือปัจจุบัน</label>
+                <div class="current-stock">45 ชิ้น</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="new-quantity">จำนวนใหม่</label>
+                <input type="number" id="new-quantity" class="form-input" value="45" min="0">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="reason">หมายเหตุ (ถ้ามี)</label>
+                <input type="text" id="reason" class="form-input" placeholder="เช่น นับสต็อกจริง, สินค้าเสียหาย">
+            </div>
+
+            <div class="modal-actions">
+                <a href="#" class="btn-secondary btn-full">ยกเลิก</a>
+                <button class="btn-primary btn-full">บันทึก</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

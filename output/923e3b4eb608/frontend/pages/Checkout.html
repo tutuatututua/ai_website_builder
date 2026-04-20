@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข้อมูลการจัดส่ง - CraveBox</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <style>
+        /* Page-specific Layout & Spacing */
+        .checkout-page {
+            background-color: var(--background, #FFFBF7);
+            min-height: 100vh;
+        }
+        
+        .checkout-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: var(--spacing-6, 24px) var(--container-padding-mobile, 16px);
+        }
+        
+        @media (min-width: 768px) {
+            .checkout-container {
+                padding: var(--spacing-8, 32px) var(--container-padding-tablet, 24px);
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .checkout-container {
+                padding: var(--spacing-8, 32px) var(--container-padding-desktop, 32px);
+            }
+        }
+        
+        /* Back Navigation */
+        .back-nav {
+            margin-bottom: var(--spacing-6, 24px);
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-2, 8px);
+            color: var(--text-secondary, #6B7280);
+            text-decoration: none;
+            font-family: var(--font-body, Sarabun, sans-serif);
+            font-size: 0.875rem;
+            transition: color 0.2s;
+        }
+        
+        .back-link:hover {
+            color: var(--primary, #FF6B35);
+        }
+        
+        /* Checkout Stepper */
+        .checkout-stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-8, 32px);
+            position: relative;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .checkout-stepper::before {
+            content: '';
+            position: absolute;
+            top: 16px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #E5E7EB;
+            z-index: 0;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            background-color: var(--background, #FFFBF7);
+            padding: 0 var(--spacing-2, 8px);
+        }
+        
+        .step-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: var(--spacing-2, 8px);
+            font-family: var(--font-heading, Kanit, sans-serif);
+        }
+        
+        .step-label {
+            font-size: 12px;
+            color: var(--text-secondary, #6B7280);
+            white-space: nowrap;
+            font-family: var(--font-body, Sarabun, sans-serif);
+        }
+        
+        .step.completed .step-circle {
+            background-color: var(--success, #10B981);
+            color: white;
+        }
+        
+        .step.completed .step-label {
+            color: var(--success, #10B981);
+        }
+        
+        .step.active .step-circle {
+            background-color: var(--primary, #FF6B35);
+            color: white;
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.2);
+        }
+        
+        .step.active .step-label {
+            color: var(--primary, #FF6B35);
+            font-weight: 600;
+        }
+        
+        .step.pending .step-circle {
+            background-color: var(--surface, #FFFFFF);
+            color: var(--text-secondary, #6B7280);
+            border: 2px solid #E5E7EB;
+        }
+        
+        /* Main Grid Layout */
+        .checkout-grid {
+            display: grid;
+            gap: var(--spacing-8, 32px);
+        }
+        
+        @media (min-width: 1024px) {
+            .checkout-grid {
+                grid-template-columns: 1fr 420px;
+                align-items: start;
+            }
+        }
+        
+        /* Form Sections */
+        .form-card {
+            background-color: var(--surface, #FFFFFF);
+            border-radius: 12px;
+            padding: var(--spacing-6, 24px);
+            margin-bottom: var(--spacing-6, 24px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .form-card:last-child {
+            margin-bottom: 0;
+        }
+        
+        .form-header {
+            margin-bottom: var(--spacing-4, 16px);
+        }
+        
+        .form-title {
+            font-family: var(--font-heading, Kanit, sans-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0 0 var(--spacing-2, 8px) 0;
+            color: var(--text-primary, #1A1A2E);
+        }
+        
+        .form-subtitle {
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.875rem;
+            margin: 0;
+            font-family: var(--font-body, Sarabun, sans-serif);
+        }
+        
+        .form-group {
+            margin-bottom: var(--spacing-4, 16px);
+        }
+        
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: var(--spacing-2, 8px);
+            color: var(--text-primary, #1A1A2E);
+            font-size: 0.875rem;
+            font-family: var(--font-body, Sarabun, sans-serif);
+        }
+        
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: var(--spacing-3, 12px) var(--spacing-4, 16px);
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            font-family: var(--font-body, Sarabun, sans-serif);
+            font-size: 1rem;
+            transition: all 0.2s;
+            background-color: var(--surface, #FFFFFF);
+            color: var(--text-primary, #1A1A2E);
+            box-sizing: border-box;
+        }
+        
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary, #FF6B35);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary, #6B7280);
+            margin-top: var(--spacing-1, 4px);
+            font-family: var(--font-body, Sarabun, sans-serif);
+        }
+        
+        /* Order Summary Sidebar */
+        .order-summary {
+            background-color: var(--surface, #FFFFFF);
+            border-radius: 12px;
+            padding: var(--spacing-6, 24px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        @media (min-width: 1024px) {
+            .order-summary {
+                position: sticky;
+                top: var(--spacing-4, 16px);
+            }
+        }
+        
+        .summary-header {
+            padding-bottom: var(--spacing-4, 16px);
+            border-bottom: 1px solid #E5E7EB;
+            margin-bottom: var(--spacing-4, 16px);
+        }
+        
+        .summary-title {
+            font-family: var(--font-heading, Kanit, sans-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--text-primary, #1A1A2E);
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-3, 12px);
+            font-size: 0.9375rem;
+            font-family: var(--font-body, Sarabun, sans-serif);
+        }
+        
+        .summary-row.items {
+            color: var(--text-secondary, #6B7280);
+        }
+        
+        .summary-row.shipping {
+            color: var(--text-secondary, #6B7280);
+        }
+        
+        .summary-divider {
+            height: 1px;
+            background-color: #E5E7EB;
+            margin: var(--spacing-4, 16px) 0;
+        }
+        
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 1.125rem;
+            color: var(--primary, #FF6B35);
+            font-family: var(--font-heading, Kanit, sans-serif);
+        }
+        
+        /* CTA Section */
+        .submit-section {
+            margin-top: var(--spacing-6, 24px);
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: var(--spacing-4, 16px) var(--spacing-6, 24px);
+            background-color: var(--primary, #FF6B35);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: var(--font-heading, Kanit, sans-serif);
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        
+        .btn-primary:hover {
+            background-color: #E55A2B;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+        
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-2, 8px);
+            margin-top: var(--spacing-3, 12px);
+            font-size: 0.75rem;
+            color: var(--text-secondary, #6B7280);
+            font-family: var(--font-body, Sarabun, sans-serif);
+        }
+        
+        .security-icon {
+            color: var(--success, #10B981);
+        }
+        
+        /* Support Link */
+        .support-link {
+            text-align: center;
+            margin-top: var(--spacing-4, 16px);
+        }
+        
+        .support-link a {
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.875rem;
+            text-decoration: none;
+            font-family: var(--font-body, Sarabun, sans-serif);
+        }
+        
+        .support-link a:hover {
+            color: var(--primary, #FF6B35);
+            text-decoration: underline;
+        }
+        
+        /* Navbar (Shared Component) */
+        .navbar {
+            background-color: var(--surface, #FFFFFF);
+            border-bottom: 1px solid #E5E7EB;
+            padding: var(--spacing-4, 16px) 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: 0 var(--container-padding-mobile, 16px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        @media (min-width: 768px) {
+            .navbar-container {
+                padding: 0 var(--container-padding-tablet, 24px);
+            }
+        }
+        
+        .brand-logo {
+            font-family: var(--font-heading, Kanit, sans-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            text-decoration: none;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: var(--spacing-6, 24px);
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--text-primary, #1A1A2E);
+            text-decoration: none;
+            font-weight: 500;
+            font-family: var(--font-body, Sarabun, sans-serif);
+            font-size: 0.9375rem;
+            transition: color 0.2s;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary, #FF6B35);
+        }
+        
+        /* Footer (Shared Component) */
+        .site-footer {
+            background-color: var(--text-primary, #1A1A2E);
+            color: white;
+            padding: var(--spacing-8, 32px) 0;
+            margin-top: var(--spacing-12, 48px);
+        }
+        
+        .footer-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: 0 var(--container-padding-mobile, 16px);
+            text-align: center;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-6, 24px);
+            margin-bottom: var(--spacing-4, 16px);
+            flex-wrap: wrap;
+        }
+        
+        .footer-link {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-family: var(--font-body, Sarabun, sans-serif);
+            transition: color 0.2s;
+        }
+        
+        .footer-link:hover {
+            color: white;
+        }
+        
+        .footer-copyright {
+            font-size: 0.875rem;
+            opacity: 0.6;
+            margin: 0;
+            font-family: var(--font-body, Sarabun, sans-serif);
+        }
+        
+        .promptpay-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-2, 8px);
+            margin-top: var(--spacing-2, 8px);
+            font-size: 0.875rem;
+            color: rgba(255,255,255,0.8);
+        }
+    </style>
+</head>
+<body class="checkout-page">
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <a href="Homepage.html" class="brand-logo">CraveBox</a>
+            <nav class="nav-menu">
+                <a href="Homepage.html" class="nav-link">หน้าแรก</a>
+                <a href="Cart.html" class="nav-link">ตะกร้า (3)</a>
+                <a href="TrackOrder.html" class="nav-link">ติดตามออเดอร์</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="checkout-container">
+        <!-- Back Navigation -->
+        <div class="back-nav">
+            <a href="Cart.html" class="back-link">
+                <span>←</span>
+                <span>กลับตะกร้าสินค้า</span>
+            </a>
+        </div>
+
+        <!-- Checkout Stepper -->
+        <nav class="checkout-stepper" aria-label="ขั้นตอนการสั่งซื้อ">
+            <div class="step completed">
+                <div class="step-circle">✓</div>
+                <span class="step-label">ตะกร้า</span>
+            </div>
+            <div class="step active" aria-current="step">
+                <div class="step-circle">2</div>
+                <span class="step-label">ข้อมูล</span>
+            </div>
+            <div class="step pending">
+                <div class="step-circle">3</div>
+                <span class="step-label">ชำระเงิน</span>
+            </div>
+            <div class="step pending">
+                <div class="step-circle">4</div>
+                <span class="step-label">เสร็จสิ้น</span>
+            </div>
+        </nav>
+
+        <div class="checkout-grid">
+            <!-- Left Column: Forms -->
+            <div class="forms-column">
+                <!-- Guest Information Form -->
+                <section class="form-card" aria-labelledby="contact-heading">
+                    <div class="form-header">
+                        <h2 id="contact-heading" class="form-title">ข้อมูลติดต่อ</h2>
+                        <p class="form-subtitle">ไม่ต้องสมัครสมาชิก กรอกข้อมูลครั้งเดียวเพื่อรับออเดอร์</p>
+                    </div>
+                    
+                    <form action="#" method="POST" onsubmit="event.preventDefault(); window.location.href='Payment.html';">
+                        <div class="form-group">
+                            <label class="form-label" for="email">
+                                อีเมลสำหรับรับหมายเลขออเดอร์ *
+                            </label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                class="form-input" 
+                                placeholder="your@email.com" 
+                                required
+                                aria-required="true"
+                            >
+                            <p class="form-hint">เราจะส่งเลขออเดอร์และลิงก์ติดตามสถานะไปที่อีเมลนี้</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="fullname">
+                                ชื่อ-นามสกุล *
+                            </label>
+                            <input 
+                                type="text" 
+                                id="fullname" 
+                                name="fullname" 
+                                class="form-input" 
+                                placeholder="ชื่อ นามสกุล" 
+                                required
+                                aria-required="true"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="phone">
+                                เบอร์โทรศัพท์ *
+                            </label>
+                            <input 
+                                type="tel" 
+                                id="phone" 
+                                name="phone" 
+                                class="form-input" 
+                                placeholder="081-234-5678" 
+                                pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
+                                required
+                                aria-required="true"
+                            >
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Shipping Address Form -->
+                <section class="form-card" aria-labelledby="shipping-heading">
+                    <div class="form-header">
+                        <h2 id="shipping-heading" class="form-title">ที่อยู่จัดส่ง</h2>
+                        <p class="form-subtitle">จัดส่งเองโดยเจ้าของร้าน ระยะเวลา 1-3 วันทำการ</p>
+                    </div>
+
+                    <form action="#" method="POST">
+                        <div class="form-group">
+                            <label class="form-label" for="address">
+                                ที่อยู่จัดส่ง *
+                            </label>
+                            <textarea 
+                                id="address" 
+                                name="address" 
+                                class="form-textarea" 
+                                placeholder="บ้านเลขที่ ซอย ถนน แขวง/ตำบล" 
+                                required
+                                aria-required="true"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="province">
+                                จังหวัด *
+                            </label>
+                            <select 
+                                id="province" 
+                                name="province" 
+                                class="form-select" 
+                                required
+                                aria-required="true"
+                            >
+                                <option value="">เลือกจังหวัด</option>
+                                <option value="bangkok">กรุงเทพมหานคร</option>
+                                <option value="chiangmai">เชียงใหม่</option>
+                                <option value="chonburi">ชลบุรี</option>
+                                <option value="nonthaburi">นนทบุรี</option>
+                                <option value="pathumthani">ปทุมธานี</option>
+                                <option value="samutprakan">สมุทรปราการ</option>
+                                <option value="nakhonpathom">นครปฐม</option>
+                                <option value="phuket">ภูเก็ต</option>
+                                <option value="chiangrai">เชียงราย</option>
+                                <option value="khonkaen">ขอนแก่น</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="postal">
+                                รหัสไปรษณีย์ *
+                            </label>
+                            <input 
+                                type="text" 
+                                id="postal" 
+                                name="postal" 
+                                class="form-input" 
+                                placeholder="10110" 
+                                maxlength="5"
+                                pattern="[0-9]{5}"
+                                required
+                                aria-required="true"
+                            >
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Right Column: Order Summary -->
+            <aside class="order-summary" aria-labelledby="summary-heading">
+                <div class="summary-header">
+                    <h3 id="summary-heading" class="summary-title">สรุปคำสั่งซื้อ</h3>
+                </div>
+                
+                <div class="summary-row items">
+                    <span>จำนวนสินค้า</span>
+                    <span>3 ชิ้น</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span>ค่าสินค้า</span>
+                    <span>฿140</span>
+                </div>
+                
+                <div class="summary-row shipping">
+                    <span>ค่าจัดส่ง (เหมาจ่าย)</span>
+                    <span>฿50</span>
+                </div>
+                
+                <div class="summary-divider"></div>
+                
+                <div class="summary-total">
+                    <span>ยอดรวมทั้งหมด</span>
+                    <span>฿190</span>
+                </div>
+
+                <div class="submit-section">
+                    <a href="Payment.html" class="btn-primary" role="button">
+                        ไปหน้าชำระเงินผ่านพร้อมเพย์
+                    </a>
+                    <div class="security-badge">
+                        <span class="security-icon">🔒</span>
+                        <span>ปลอดภัย 100% ไม่เก็บข้อมูลบัตรเครดิต</span>
+                    </div>
+                </div>
+
+                <div class="support-link">
+                    <a href="Homepage.html#contact">ติดต่อแอดมิน</a>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-links">
+                <a href="Homepage.html#about" class="footer-link">เกี่ยวกับเรา</a>
+                <a href="Homepage.html#shipping" class="footer-link">นโยบายการจัดส่ง (เหมาจ่าย ฿50)</a>
+                <a href="Homepage.html#contact" class="footer-link">ติดต่อ Line @cravebox</a>
+            </div>
+            <p class="footer-copyright">
+                © 2024 CraveBox - ร้านขนมออนไลน์
+            </p>
+            <div class="promptpay-badge">
+                <span>รับชำระผ่าน PromptPay</span>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายละเอียดออเดอร์ SNK-2024-789461 - แอดมิน | CraveBox</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-body, 'Sarabun', sans-serif);
+            background-color: var(--background, #FFFBF7);
+            color: var(--text-primary, #1A1A2E);
+            line-height: var(--line-height, 1.6);
+        }
+
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .admin-sidebar {
+            background-color: var(--surface, #FFFFFF);
+            border-right: 1px solid rgba(0,0,0,0.08);
+            padding: var(--spacing-lg, 24px);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            font-family: var(--font-family-heading, 'Kanit', sans-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            margin-bottom: var(--spacing-xl, 32px);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm, 8px);
+        }
+
+        .sidebar-logo::before {
+            content: "🍿";
+            font-size: 1.75rem;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: var(--spacing-xs, 4px);
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md, 12px) var(--spacing-lg, 16px);
+            color: var(--text-secondary, #6B7280);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .sidebar-nav a:hover {
+            background-color: var(--background, #FFFBF7);
+            color: var(--primary, #FF6B35);
+        }
+
+        .sidebar-nav a.active {
+            background-color: var(--primary, #FF6B35);
+            color: white;
+        }
+
+        .sidebar-nav a.logout {
+            margin-top: var(--spacing-xl, 32px);
+            color: var(--error, #EF4444);
+        }
+
+        .sidebar-nav a.logout:hover {
+            background-color: #FEE2E2;
+        }
+
+        /* Main Content */
+        .admin-main {
+            padding: var(--spacing-xl, 32px);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm, 8px);
+            color: var(--text-secondary, #6B7280);
+            text-decoration: none;
+            margin-bottom: var(--spacing-lg, 24px);
+            font-size: 0.95rem;
+        }
+
+        .back-link:hover {
+            color: var(--primary, #FF6B35);
+        }
+
+        /* Card Component */
+        .card {
+            background-color: var(--surface, #FFFFFF);
+            border-radius: 12px;
+            padding: var(--spacing-xl, 24px);
+            margin-bottom: var(--spacing-lg, 24px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg, 20px);
+            flex-wrap: wrap;
+            gap: var(--spacing-md, 12px);
+        }
+
+        .card-title {
+            font-family: var(--font-family-heading, 'Kanit', sans-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary, #1A1A2E);
+        }
+
+        /* Order Header Specific */
+        .order-meta {
+            display: flex;
+            gap: var(--spacing-xl, 32px);
+            margin-bottom: var(--spacing-md, 16px);
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs, 4px);
+        }
+
+        .meta-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6B7280);
+        }
+
+        .meta-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            font-family: var(--font-family-heading, 'Kanit', sans-serif);
+        }
+
+        .order-id {
+            color: var(--primary, #FF6B35);
+        }
+
+        .status-control {
+            display: flex;
+            gap: var(--spacing-md, 12px);
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs, 6px);
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary, #6B7280);
+        }
+
+        select, input[type="text"], textarea {
+            padding: 10px 14px;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background-color: white;
+            min-width: 180px;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary, #FF6B35);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-family: var(--font-family-heading, 'Kanit', sans-serif);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm, 8px);
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary, #FF6B35);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #E55A2B;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary, #004E89);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #003D6B;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1.5px solid var(--text-secondary, #6B7280);
+            color: var(--text-secondary, #6B7280);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary, #FF6B35);
+            color: var(--primary, #FF6B35);
+            background-color: rgba(255, 107, 53, 0.05);
+        }
+
+        .btn-danger {
+            background-color: var(--error, #EF4444);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #DC2626;
+        }
+
+        .btn-success {
+            background-color: var(--success, #10B981);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        /* Customer Card */
+        .customer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg, 20px);
+        }
+
+        .customer-field {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs, 4px);
+        }
+
+        .field-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6B7280);
+            font-weight: 500;
+        }
+
+        .field-value {
+            font-size: 1rem;
+            color: var(--text-primary, #1A1A2E);
+        }
+
+        .guest-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--accent, #FFD23F);
+            color: var(--text-primary, #1A1A2E);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-top: var(--spacing-sm, 8px);
+            width: fit-content;
+        }
+
+        /* Packing List */
+        .packing-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md, 16px);
+            padding: var(--spacing-md, 16px);
+            border-bottom: 1px solid #F3F4F6;
+            transition: background-color 0.2s;
+        }
+
+        .packing-item:hover {
+            background-color: #FAFAFA;
+        }
+
+        .packing-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary, #FF6B35);
+        }
+
+        .item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            background-color: #F3F4F6;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: var(--text-primary, #1A1A2E);
+            margin-bottom: 2px;
+        }
+
+        .item-variant {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6B7280);
+        }
+
+        .item-qty {
+            font-weight: 600;
+            color: var(--primary, #FF6B35);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .item-stock {
+            font-size: 0.875rem;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .stock-ok {
+            color: var(--success, #10B981);
+        }
+
+        .stock-warning {
+            color: var(--error, #EF4444);
+            font-weight: 600;
+        }
+
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Actions Bar */
+        .actions-bar {
+            display: flex;
+            gap: var(--spacing-md, 12px);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .actions-bar .btn {
+            flex: 1;
+            min-width: 140px;
+            max-width: 200px;
+        }
+
+        /* Delivery Section */
+        .delivery-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg, 20px);
+        }
+
+        .form-row {
+            display: flex;
+            gap: var(--spacing-md, 16px);
+            flex-wrap: wrap;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm, 10px);
+            padding: var(--spacing-md, 12px);
+            background-color: var(--background, #FFFBF7);
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary, #FF6B35);
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: var(--text-primary, #1A1A2E);
+        }
+
+        .route-info {
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.875rem;
+        }
+
+        .delivery-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: var(--spacing-md, 8px);
+            padding-top: var(--spacing-lg, 20px);
+            border-top: 1px solid #F3F4F6;
+            flex-wrap: wrap;
+            gap: var(--spacing-md, 12px);
+        }
+
+        .shipping-fee {
+            font-family: var(--font-family-heading, 'Kanit', sans-serif);
+            font-size: 1.1rem;
+        }
+
+        .fee-amount {
+            color: var(--primary, #FF6B35);
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .admin-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-sidebar {
+                display: none;
+            }
+
+            .admin-main {
+                padding: var(--spacing-md, 16px);
+            }
+
+            .actions-bar .btn {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                padding: var(--spacing-md, 16px);
+            }
+
+            .order-meta {
+                flex-direction: column;
+                gap: var(--spacing-md, 12px);
+            }
+
+            .packing-item {
+                flex-wrap: wrap;
+            }
+
+            .item-stock {
+                width: 100%;
+                text-align: left;
+                margin-top: var(--spacing-xs, 4px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Admin Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-logo">CraveBox Admin</div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="AdminDashboard.html">📊 แดชบอร์ด</a></li>
+                    <li><a href="AdminOrderDetail.html" class="active">📦 ออเดอร์ทั้งหมด</a></li>
+                    <li><a href="AdminInventory.html">📋 สต็อกสินค้า</a></li>
+                    <li><a href="Homepage.html" class="logout">🚪 ออกจากระบบ</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <a href="AdminDashboard.html" class="back-link">← กลับแดชบอร์ด</a>
+
+            <!-- Order Header Section -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="order-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">เลขที่ออเดอร์</span>
+                                <span class="meta-value order-id">SNK-2024-789461</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">วันที่สั่งซื้อ</span>
+                                <span class="meta-value">28 ธ.ค. 2024 14:32</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">การชำระเงิน</span>
+                                <span class="meta-value" style="color: var(--success, #10B981);">✓ ชำระแล้ว (PromptPay)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="status-control">
+                        <div class="form-group">
+                            <label class="form-label">สถานะออเดอร์</label>
+                            <select id="orderStatus">
+                                <option value="pending">รอชำระเงิน</option>
+                                <option value="paid" selected>รอแพ็ค</option>
+                                <option value="packing">กำลังแพ็ค</option>
+                                <option value="shipped">จัดส่งแล้ว</option>
+                                <option value="completed">สำเร็จ</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" onclick="alert('บันทึกสถานะเรียบร้อย')">บันทึกสถานะ</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customer Card Section -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">👤 ข้อมูลลูกค้า</h2>
+                </div>
+                <div class="customer-grid">
+                    <div class="customer-field">
+                        <span class="field-label">อีเมล</span>
+                        <span class="field-value">mint@student.uni.ac.th</span>
+                    </div>
+                    <div class="customer-field">
+                        <span class="field-label">เบอร์โทรศัพท์</span>
+                        <span class="field-value">081-234-5678</span>
+                    </div>
+                    <div class="customer-field" style="grid-column: 1 / -1;">
+                        <span class="field-label">ที่อยู่จัดส่ง</span>
+                        <span class="field-value">123 หอพักสุขใจ ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพฯ 10110</span>
+                    </div>
+                </div>
+                <div class="guest-badge">
+                    <span>👤</span>
+                    <span>ลูกค้ากรอกข้อมูลเองผ่าน Guest Checkout</span>
+                </div>
+            </section>
+
+            <!-- Packing List Section -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📋 รายการสินค้า (ตรวจสอบก่อนแพ็ค)</h2>
+                    <button class="btn btn-outline" onclick="alert('หักสต็อกเรียบร้อย')">หักสต็อกสินค้า</button>
+                </div>
+                
+                <div class="packing-list">
+                    <div class="packing-item">
+                        <input type="checkbox" class="item-checkbox" checked id="item1">
+                        <img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=200&h=200&fit=crop" alt="Lay's Thai BBQ" class="item-image">
+                        <div class="item-details">
+                            <div class="item-name">Lay's Thai BBQ</div>
+                            <div class="item-variant">ขนาด 55g</div>
+                        </div>
+                        <div class="item-qty">× 2</div>
+                        <div class="item-stock stock-ok">
+                            <span class="stock-badge">
+                                <span>✓</span>
+                                <span>stock: 45</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="packing-item">
+                        <input type="checkbox" class="item-checkbox" checked id="item2">
+                        <img src="https://images.unsplash.com/photo-1582058993795-16a5a0e9a298?w=200&h=200&fit=crop" alt="Chupa Chups" class="item-image">
+                        <div class="item-details">
+                            <div class="item-name">Chupa Chups Lollipop</div>
+                            <div class="item-variant">รสผลไม้รวม 12g</div>
+                        </div>
+                        <div class="item-qty">× 5</div>
+                        <div class="item-stock stock-ok">
+                            <span class="stock-badge">
+                                <span>✓</span>
+                                <span>stock: 120</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="packing-item">
+                        <input type="checkbox" class="item-checkbox" id="item3">
+                        <img src="https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=200&h=200&fit=crop" alt="Taro Fish Snack" class="item-image">
+                        <div class="item-details">
+                            <div class="item-name">Taro Fish Snack</div>
+                            <div class="item-variant">รสดั้งเดิม</div>
+                        </div>
+                        <div class="item-qty">× 1</div>
+                        <div class="item-stock stock-warning">
+                            <span class="stock-badge">
+                                <span>⚠</span>
+                                <span>stock: 0 - แดง</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Actions Bar Section -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⚡ ดำเนินการ</h2>
+                </div>
+                <div class="actions-bar">
+                    <button class="btn btn-primary" onclick="alert('อัพเดทสถานะเป็น กำลังแพ็ค และหักสต็อกอัตโนมัติ')">
+                        <span>✓</span>
+                        <span>ยืนยันการแพ็คเสร็จสิ้น</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="alert('กำลังพิมพ์ใบปะหน้า...')">
+                        <span>🖨️</span>
+                        <span>พิมพ์ใบปะหน้า</span>
+                    </button>
+                    <a href="AdminOrderDetail.html" class="btn btn-outline">
+                        <span>→</span>
+                        <span>ออเดอร์ถัดไป</span>
+                    </a>
+                    <button class="btn btn-danger" style="margin-left: auto;" onclick="confirm('ยืนยันการยกเลิกออเดอร์นี้?') && alert('ยกเลิกออเดอร์แล้ว')">
+                        <span>🗑️</span>
+                        <span>ยกเลิกออเดอร์</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Delivery Section -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🚚 การจัดส่ง (Self-Delivery)</h2>
+                </div>
+                <div class="delivery-form">
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 2;">
+                            <label class="form-label">หมายเหตุการจัดส่ง</label>
+                            <input type="text" placeholder="เช่น โทรก่อนส่ง, ตึก A ชั้น 3">
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="batchDelivery">
+                        <label for="batchDelivery">
+                            จัดส่งในเส้นทางเดียวกับออเดอร์ <strong>SNK-789460</strong> (ประหยัดค่าส่ง)
+                        </label>
+                    </div>
+
+                    <div class="delivery-actions">
+                        <div class="shipping-fee">
+                            ค่าจัดส่งแบบเหมาจ่าย: <span class="fee-amount">฿50</span>
+                        </div>
+                        <button class="btn btn-success" onclick="alert('อัพเดทสถานะเป็น จัดส่งแล้ว')">
+                            <span>🚚</span>
+                            <span>เริ่มจัดส่ง</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Links -->
+            <div style="margin-top: var(--spacing-xl, 32px); padding-top: var(--spacing-lg, 24px); border-top: 1px solid #E5E7EB;">
+                <div style="display: flex; gap: var(--spacing-md, 16px); flex-wrap: wrap;">
+                    <a href="AdminInventory.html" style="color: var(--secondary, #004E89); text-decoration: none; font-weight: 500;">→ ไปที่หน้าจัดการสต็อก</a>
+                    <a href="AdminDashboard.html" style="color: var(--secondary, #004E89); text-decoration: none; font-weight: 500;">→ กลับไปแดชบอร์ด</a>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

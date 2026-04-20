@@ -42,7 +42,7 @@ Rules:
   (layout, spacing, visual polish) that references the CSS custom properties
   defined in theme.css (e.g. var(--primary), var(--font-body), var(--spacing)).
   The result must look like a properly styled, visually complete mockup page.
-- Include realistic placeholder content (mock data, lorem ipsum, sample images via placeholder URLs).
+- Include realistic placeholder content (mock data, lorem ipsum, and real images from Unsplash using URLs like https://images.unsplash.com/photo-PHOTO_ID?w=WIDTH&h=HEIGHT&fit=crop — search for relevant photo IDs that match the content subject, e.g. snacks, food, products).
 - Navigation between pages must use relative <a href="OtherPage.html"> links.
 - Do NOT generate theme.css — it is handled separately.
 - Do NOT include markdown fencing or commentary.
@@ -85,7 +85,7 @@ Rules:
   (layout, spacing, visual polish) that uses var(--primary), var(--font-body), etc.
   from theme.css. The result must look like a properly styled mockup page.
 - If this is a CSS file, define all CSS custom properties and base element styles.
-- Include realistic placeholder content.
+- Include realistic placeholder content with real Unsplash images (https://images.unsplash.com/photo-PHOTO_ID?w=WIDTH&h=HEIGHT&fit=crop) that visually match the content subject.
 - Navigation links must use relative <a href="OtherPage.html"> paths.
 - Do NOT include markdown fencing or commentary.
 
@@ -115,8 +115,19 @@ Requirements:
   --text-primary, --text-secondary, --error, --success, --warning,
   --font-heading, --font-body, --font-size-base, --line-height, --spacing,
   --max-width, --container-padding, --border-radius.
+  Also define: --shadow-sm, --shadow-md, --shadow-lg, --transition-fast, --transition-base,
+  --gradient-primary (a CSS gradient using --primary and --secondary), --overlay.
 - Add base element styles for: body, h1–h6, p, a, button, input, select, textarea, form, table, thead, tbody, tr, th, td, ul, ol, li.
 - All styles must use the custom properties defined above (e.g. color: var(--text-primary)).
+- Buttons must have: background using var(--gradient-primary), border-radius var(--border-radius),
+  box-shadow var(--shadow-sm), transition var(--transition-fast), and a :hover state with
+  box-shadow var(--shadow-md) and a subtle translateY(-1px) transform.
+- Inputs and textareas must have: border 1px solid with a muted color, border-radius var(--border-radius),
+  a :focus state with border-color var(--primary) and box-shadow 0 0 0 3px with primary color at 20% opacity.
+- Links must have color var(--primary) and a smooth color transition on :hover.
+- Body must set font-family var(--font-body), background var(--background), color var(--text-primary),
+  line-height var(--line-height), and -webkit-font-smoothing: antialiased.
+- Headings (h1–h6) must use font-family var(--font-heading), font-weight 700, and tight line-height.
 - Do NOT include any page layout, grid, or component-specific CSS.
 
 Return JSON:
@@ -125,6 +136,15 @@ Return JSON:
     "language": "css",
     "content": "<complete CSS as a single string>"
 }}
+"""
+
+THEME_CSS_SYSTEM = """\
+You are a senior UI/UX designer and CSS architect with 10+ years of experience building \
+beautiful, production-quality design systems. You have deep expertise in visual hierarchy, \
+colour theory, typography, and micro-interactions. Your CSS is clean, consistent, and \
+leverages modern techniques (CSS custom properties, smooth transitions, layered box-shadows, \
+subtle gradients) to produce interfaces that feel polished and professional. \
+You never produce plain or flat designs — every element has intentional depth, rhythm, and contrast.\
 """
 
 
@@ -273,7 +293,7 @@ async def _generate_theme_css(spec: dict, state: DesignState) -> dict:
             theme=_json_dump(slim_theme),
             project_name=project_name,
         )
-        result = await invoke_llm(prompt, "code_generator/frontend/theme")
+        result = await invoke_llm(prompt, "code_generator/frontend/theme", system=THEME_CSS_SYSTEM)
         return {
             "path": result.get("path", spec["path"]),
             "language": "css",

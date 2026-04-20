@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชำระเงินสำเร็จ | CraveBox - สั่งซื้อขนมออนไลน์</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../theme/theme.css">
+    <style>
+        /* Page-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            background-color: var(--background, #FFFBF7);
+            color: var(--text-primary, #1A1A2E);
+            line-height: var(--line-height, 1.6);
+        }
+
+        /* Navigation */
+        .navbar {
+            background-color: var(--surface, #FFFFFF);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: calc(var(--spacing, 4px) * 4) calc(var(--spacing, 4px) * 6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: calc(var(--spacing, 4px) * 8);
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary, #6B7280);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary, #FF6B35);
+        }
+
+        .cart-badge {
+            background-color: var(--primary, #FF6B35);
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 4px;
+        }
+
+        /* Success Hero Section */
+        .success-hero {
+            text-align: center;
+            padding: calc(var(--spacing, 4px) * 12) calc(var(--spacing, 4px) * 4);
+            background: linear-gradient(135deg, var(--background, #FFFBF7) 0%, #FFF5EB 100%);
+        }
+
+        .checkmark-container {
+            margin-bottom: calc(var(--spacing, 4px) * 6);
+        }
+
+        .checkmark-circle {
+            width: 100px;
+            height: 100px;
+            background-color: var(--success, #10B981);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            animation: scaleIn 0.5s ease-out;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+        }
+
+        .checkmark-svg {
+            width: 50px;
+            height: 50px;
+            stroke: white;
+            stroke-width: 4;
+            fill: none;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: drawCheck 0.6s ease-out 0.4s forwards;
+        }
+
+        @keyframes scaleIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes drawCheck {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .success-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary, #1A1A2E);
+            margin-bottom: calc(var(--spacing, 4px) * 4);
+        }
+
+        .order-id-section {
+            background-color: var(--surface, #FFFFFF);
+            display: inline-block;
+            padding: calc(var(--spacing, 4px) * 4) calc(var(--spacing, 4px) * 8);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: calc(var(--spacing, 4px) * 4);
+        }
+
+        .order-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6B7280);
+            margin-bottom: calc(var(--spacing, 4px) * 1);
+        }
+
+        .order-id {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--secondary, #004E89);
+            letter-spacing: 1px;
+        }
+
+        .email-notice {
+            color: var(--text-secondary, #6B7280);
+            font-size: 1rem;
+            margin-top: calc(var(--spacing, 4px) * 4);
+        }
+
+        .email-address {
+            color: var(--primary, #FF6B35);
+            font-weight: 600;
+        }
+
+        /* Order Details Section */
+        .order-details {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: calc(var(--spacing, 4px) * 8) calc(var(--spacing, 4px) * 4);
+        }
+
+        .details-card {
+            background-color: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            padding: calc(var(--spacing, 4px) * 8);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .details-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: calc(var(--spacing, 4px) * 6);
+            padding-bottom: calc(var(--spacing, 4px) * 3);
+            border-bottom: 2px solid var(--background, #FFFBF7);
+        }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: calc(var(--spacing, 4px) * 4);
+            margin-bottom: calc(var(--spacing, 4px) * 6);
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing, 4px) * 4);
+            padding: calc(var(--spacing, 4px) * 3);
+            background-color: var(--background, #FFFBF7);
+            border-radius: 8px;
+        }
+
+        .item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .item-quantity {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6B7280);
+        }
+
+        .item-price {
+            font-weight: 600;
+            color: var(--secondary, #004E89);
+        }
+
+        .summary-section {
+            border-top: 2px solid var(--background, #FFFBF7);
+            padding-top: calc(var(--spacing, 4px) * 4);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: calc(var(--spacing, 4px) * 2);
+            font-size: 0.9375rem;
+        }
+
+        .summary-row.total {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            margin-top: calc(var(--spacing, 4px) * 2);
+            padding-top: calc(var(--spacing, 4px) * 2);
+            border-top: 1px solid #E5E7EB;
+        }
+
+        .delivery-info {
+            background-color: #F0FDF4;
+            border-left: 4px solid var(--success, #10B981);
+            padding: calc(var(--spacing, 4px) * 4);
+            border-radius: 8px;
+            margin-top: calc(var(--spacing, 4px) * 4);
+        }
+
+        .delivery-title {
+            font-weight: 600;
+            color: var(--success, #10B981);
+            margin-bottom: calc(var(--spacing, 4px) * 1);
+        }
+
+        .delivery-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6B7280);
+        }
+
+        /* Tracking CTA Section */
+        .tracking-cta {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 calc(var(--spacing, 4px) * 4) calc(var(--spacing, 4px) * 12);
+            text-align: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: calc(var(--spacing, 4px) * 4);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-weight: 600;
+            padding: calc(var(--spacing, 4px) * 4) calc(var(--spacing, 4px) * 8);
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: calc(var(--spacing, 4px) * 2);
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary, #FF6B35);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: #E55A2B;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: var(--surface, #FFFFFF);
+            color: var(--text-primary, #1A1A2E);
+            border: 2px solid #E5E7EB;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary, #FF6B35);
+            color: var(--primary, #FF6B35);
+        }
+
+        .btn-tertiary {
+            background-color: transparent;
+            color: var(--text-secondary, #6B7280);
+            text-decoration: underline;
+            padding: calc(var(--spacing, 4px) * 2);
+        }
+
+        .btn-tertiary:hover {
+            color: var(--text-primary, #1A1A2E);
+        }
+
+        /* Next Steps Timeline */
+        .next-steps {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 calc(var(--spacing, 4px) * 4) calc(var(--spacing, 4px) * 12);
+        }
+
+        .timeline-container {
+            background-color: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            padding: calc(var(--spacing, 4px) * 8);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .timeline-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: calc(var(--spacing, 4px) * 6);
+            text-align: center;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: calc(var(--spacing, 4px) * 6);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background-color: #E5E7EB;
+            z-index: 1;
+        }
+
+        .timeline-progress {
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            width: 0%;
+            height: 4px;
+            background-color: var(--success, #10B981);
+            z-index: 1;
+            animation: progressGrow 1s ease-out 0.5s forwards;
+        }
+
+        @keyframes progressGrow {
+            to { width: 15%; }
+        }
+
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: #E5E7EB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            margin-bottom: calc(var(--spacing, 4px) * 2);
+            transition: all 0.3s;
+        }
+
+        .timeline-step.active .step-circle {
+            background-color: var(--success, #10B981);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+            50% { box-shadow: 0 4px 20px rgba(16, 185, 129, 0.5); }
+        }
+
+        .timeline-step.completed .step-circle {
+            background-color: var(--success, #10B981);
+        }
+
+        .step-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary, #6B7280);
+            text-align: center;
+        }
+
+        .timeline-step.active .step-label {
+            color: var(--success, #10B981);
+        }
+
+        .current-status {
+            text-align: center;
+            background-color: #FEF3C7;
+            border-radius: 8px;
+            padding: calc(var(--spacing, 4px) * 4);
+            color: #92400E;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--text-primary, #1A1A2E);
+            color: white;
+            padding: calc(var(--spacing, 4px) * 12) calc(var(--spacing, 4px) * 4);
+            margin-top: calc(var(--spacing, 4px) * 8);
+        }
+
+        .footer-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: calc(var(--spacing, 4px) * 8);
+        }
+
+        .footer-section h3 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.125rem;
+            margin-bottom: calc(var(--spacing, 4px) * 4);
+            color: var(--accent, #FFD23F);
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: #9CA3AF;
+            text-decoration: none;
+            line-height: 2;
+            font-size: 0.9375rem;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            max-width: var(--max-width, 1280px);
+            margin: calc(var(--spacing, 4px) * 8) auto 0;
+            padding-top: calc(var(--spacing, 4px) * 6);
+            border-top: 1px solid #374151;
+            text-align: center;
+            color: #6B7280;
+            font-size: 0.875rem;
+        }
+
+        .payment-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #374151;
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .success-title {
+                font-size: 1.75rem;
+            }
+
+            .order-id {
+                font-size: 1.25rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .timeline::before {
+                left: 20%;
+                right: 20%;
+            }
+
+            .step-label {
+                font-size: 0.75rem;
+            }
+
+            .nav-links {
+                gap: calc(var(--spacing, 4px) * 4);
+            }
+
+            .nav-links a span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="Homepage.html" class="logo">🍿 CraveBox</a>
+            <ul class="nav-links">
+                <li><a href="Homepage.html">หน้าแรก</a></li>
+                <li><a href="Cart.html">ตะกร้า <span class="cart-badge">0</span></a></li>
+                <li><a href="TrackOrder.html">ติดตามออเดอร์</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Success Hero Section -->
+    <section class="success-hero">
+        <div class="checkmark-container">
+            <div class="checkmark-circle">
+                <svg class="checkmark-svg" viewBox="0 0 52 52">
+                    <path d="M14 27 L22 35 L38 16"></path>
+                </svg>
+            </div>
+        </div>
+        
+        <h1 class="success-title">ชำระเงินสำเร็จ!</h1>
+        
+        <div class="order-id-section">
+            <div class="order-label">หมายเลขคำสั่งซื้อ</div>
+            <div class="order-id">SNK-2024-789456</div>
+        </div>
+        
+        <p class="email-notice">
+            ส่งหมายเลขออเดอร์ไปยัง <span class="email-address">mint@student.uni.ac.th</span> แล้ว<br>
+            คุณสามารถใช้หมายเลขนี้เพื่อติดตามสถานะการจัดส่งได้ตลอดเวลา
+        </p>
+    </section>
+
+    <!-- Order Details Section -->
+    <section class="order-details">
+        <div class="details-card">
+            <h2 class="details-title">รายละเอียดคำสั่งซื้อ</h2>
+            
+            <div class="item-list">
+                <div class="item-row">
+                    <img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=100&h=100&fit=crop" alt="Potato Chips" class="item-image">
+                    <div class="item-info">
+                        <div class="item-name">มันฝรั่งแผ่นทอดกรอบรสดั้งเดิม</div>
+                        <div class="item-quantity">จำนวน: 1 ชิ้น</div>
+                    </div>
+                    <div class="item-price">฿35</div>
+                </div>
+                
+                <div class="item-row">
+                    <img src="https://images.unsplash.com/photo-1582058924455-1023f9f645f8?w=100&h=100&fit=crop" alt="Candy" class="item-image">
+                    <div class="item-info">
+                        <div class="item-name">ลูกอมผลไม้รสสตรอว์เบอร์รี่</div>
+                        <div class="item-quantity">จำนวน: 1 ชิ้น</div>
+                    </div>
+                    <div class="item-price">฿25</div>
+                </div>
+                
+                <div class="item-row">
+                    <img src="https://images.unsplash.com/photo-1567653418876-5bb0e566e1c2?w=100&h=100&fit=crop" alt="Lollipop" class="item-image">
+                    <div class="item-info">
+                        <div class="item-name">ลอลลี่ป๊อปรสองุ่น</div>
+                        <div class="item-quantity">จำนวน: 1 ชิ้น</div>
+                    </div>
+                    <div class="item-price">฿30</div>
+                </div>
+            </div>
+            
+            <div class="summary-section">
+                <div class="summary-row">
+                    <span>รวมสินค้า (3 ชิ้น)</span>
+                    <span>฿90</span>
+                </div>
+                <div class="summary-row">
+                    <span>ค่าจัดส่ง (เหมาจ่าย)</span>
+                    <span>฿50</span>
+                </div>
+                <div class="summary-row total">
+                    <span>ยอดรวมทั้งสิ้น</span>
+                    <span>฿140</span>
+                </div>
+            </div>
+            
+            <div class="delivery-info">
+                <div class="delivery-title">🚚 จัดส่งโดยเจ้าของร้าน</div>
+                <div class="delivery-text">
+                    ระยะเวลาการจัดส่งประมาณ 1-3 วันทำการ<br>
+                    คุณจะได้รับอีเมลแจ้งเตือนเมื่อสินค้าออกจัดส่ง
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Next Steps Timeline -->
+    <section class="next-steps">
+        <div class="timeline-container">
+            <h2 class="timeline-title">สถานะการจัดส่ง</h2>
+            
+            <div class="timeline">
+                <div class="timeline-progress"></div>
+                
+                <div class="timeline-step active">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">แพ็คสินค้า</div>
+                </div>
+                
+                <div class="timeline-step">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">ออกจัดส่ง</div>
+                </div>
+                
+                <div class="timeline-step">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">ถึงมือคุณ</div>
+                </div>
+            </div>
+            
+            <div class="current-status">
+                ✅ เรากำลังแพ็คสินค้าอยู่ โดยประมาณภายใน 24 ชั่วโมง
+            </div>
+        </div>
+    </section>
+
+    <!-- Tracking CTA Section -->
+    <section class="tracking-cta">
+        <div class="button-group">
+            <a href="TrackOrder.html?order_id=SNK-2024-789456" class="btn btn-primary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 6v6l4 2"></path>
+                </svg>
+                ติดตามออเดอร์
+            </a>
+            
+            <a href="Homepage.html" class="btn btn-secondary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                กลับหน้าแรก
+            </a>
+            
+            <button class="btn btn-tertiary" onclick="window.print()">
+                พิมพ์ใบเสร็จ
+            </button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>CraveBox</h3>
+                <p>จำหน่ายขนมแบรนด์ดัง คุณภาพดี ราคาคุ้มค่า<br>
+                ส่งตรงถึงบ้านคุณทั่วประเทศไทย</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>ข้อมูลเพิ่มเติม</h3>
+                <a href="Homepage.html#about">เกี่ยวกับเรา</a><br>
+                <a href="Homepage.html#shipping">นโยบายการจัดส่ง (เหมาจ่าย ฿50)</a><br>
+                <a href="Homepage.html#contact">ติดต่อเรา</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>การชำระเงิน</h3>
+                <div class="payment-badge">
+                    <span>📱</span>
+                    <span>รองรับ PromptPay</span>
+                </div>
+                <p style="margin-top: 12px; font-size: 0.875rem;">
+                    ชำระเงินสะดวก ปลอดภัย ไม่ต้องสมัครสมาชิก
+                </p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>ติดต่อเรา</h3>
+                <p>
+                    Line: @cravebox<br>
+                    Email: hello@cravebox.co.th<br>
+                    โทร: 02-123-4567<br>
+                    จันทร์-ศุกร์ 9:00-18:00 น.
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>© 2024 CraveBox. สงวนลิขสิทธิ์ทั้งหมด | ไม่ต้องสมัครสมาชิกก็สั่งซื้อได้</p>
+        </div>
+    </footer>
+</body>
+</html>

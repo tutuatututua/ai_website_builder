@@ -76,7 +76,7 @@ def _is_truncated(response: AIMessage) -> bool:
     wait=wait_exponential(multiplier=1, min=2, max=30),
     reraise=True,
 )
-async def invoke_llm(prompt: str, node_name: str) -> dict:
+async def invoke_llm(prompt: str, node_name: str, system: str | None = None) -> dict:
     """Call the LLM with *prompt* and return the parsed JSON dict.
 
     If the response is truncated (output token limit), the partial output
@@ -88,9 +88,10 @@ async def invoke_llm(prompt: str, node_name: str) -> dict:
     """
     llm = get_llm()
 
-    messages = [
-        HumanMessage(content=prompt),
-    ]
+    messages = []
+    if system:
+        messages.append(SystemMessage(content=system))
+    messages.append(HumanMessage(content=prompt))
 
     logger.info(
         "llm_invoke_start",
@@ -134,8 +135,8 @@ async def invoke_llm(prompt: str, node_name: str) -> dict:
     logger.info(
         "llm_invoke_done",
         node=node_name,
-        prompt_tokens=total_prompt_tokens,
-        completion_tokens=total_completion_tokens,
+        input_tokens=total_prompt_tokens,
+        output_tokens=total_completion_tokens,
         total_tokens=total_prompt_tokens + total_completion_tokens,
         continuations=continuation,
         elapsed_seconds=round(elapsed, 3),

@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lay's Thai BBQ 55g - CraveBox</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Page Layout */
+        .container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: 0 var(--spacing-lg, 24px);
+        }
+        
+        /* Breadcrumb Navigation */
+        .breadcrumb {
+            padding: var(--spacing-md, 16px) 0;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text_secondary, #6B7280);
+            font-size: 0.875rem;
+            margin-bottom: var(--spacing-md, 16px);
+        }
+        .breadcrumb a {
+            color: var(--text_secondary, #6B7280);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .breadcrumb a:hover {
+            color: var(--primary, #FF6B35);
+        }
+        .breadcrumb .current {
+            color: var(--text_primary, #1A1A2E);
+            font-weight: 500;
+        }
+        .breadcrumb .separator {
+            margin: 0 8px;
+            color: var(--text_secondary, #6B7280);
+        }
+        
+        /* Product Hero - Two Column Layout */
+        .product-hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-xl, 48px);
+            margin-bottom: var(--spacing-xl, 48px);
+            background: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .product-hero {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-lg, 24px);
+            }
+        }
+        
+        .product-image-container {
+            position: relative;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+            padding: var(--spacing-xl, 48px);
+        }
+        .product-image {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));
+        }
+        
+        .product-info {
+            padding: var(--spacing-xl, 48px);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg, 24px);
+        }
+        
+        .product-category {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-size: 0.875rem;
+            color: var(--primary, #FF6B35);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .product-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text_primary, #1A1A2E);
+            margin: 0;
+            line-height: 1.2;
+        }
+        
+        .product-price-container {
+            display: flex;
+            align-items: baseline;
+            gap: var(--spacing-md, 16px);
+        }
+        
+        .product-price {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            margin: 0;
+        }
+        
+        .product-original-price {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-size: 1.25rem;
+            color: var(--text_secondary, #6B7280);
+            text-decoration: line-through;
+        }
+        
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-weight: 600;
+            font-size: 0.875rem;
+            width: fit-content;
+        }
+        .stock-badge.in-stock {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success, #10B981);
+        }
+        .stock-badge.low-stock {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning, #F59E0B);
+        }
+        .stock-badge::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        
+        /* Quantity Selector */
+        .quantity-section {
+            background: var(--background, #FFFBF7);
+            padding: var(--spacing-lg, 24px);
+            border-radius: 12px;
+            border: 2px solid rgba(0,0,0,0.05);
+        }
+        
+        .quantity-label {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-size: 0.875rem;
+            color: var(--text_secondary, #6B7280);
+            margin-bottom: var(--spacing-sm, 8px);
+            display: block;
+        }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md, 16px);
+            margin-bottom: var(--spacing-sm, 8px);
+        }
+        
+        .quantity-btn {
+            width: 44px;
+            height: 44px;
+            border: 2px solid var(--primary, #FF6B35);
+            background: transparent;
+            color: var(--primary, #FF6B35);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+        }
+        .quantity-btn:hover {
+            background: var(--primary, #FF6B35);
+            color: white;
+            transform: scale(1.05);
+        }
+        .quantity-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .quantity-input {
+            width: 70px;
+            height: 44px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text_primary, #1A1A2E);
+        }
+        
+        .max-note {
+            font-size: 0.875rem;
+            color: var(--text_secondary, #6B7280);
+            margin: 0;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+        }
+        
+        .subtotal {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.5rem;
+            color: var(--text_primary, #1A1A2E);
+            margin-top: var(--spacing-md, 16px);
+            padding-top: var(--spacing-md, 16px);
+            border-top: 2px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .subtotal-amount {
+            color: var(--primary, #FF6B35);
+            font-weight: 700;
+        }
+        
+        /* Add to Cart CTA */
+        .add-to-cart-container {
+            margin-top: var(--spacing-md, 16px);
+        }
+        
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 18px 32px;
+            background: var(--primary, #FF6B35);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px -1px rgba(255, 107, 53, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .add-to-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px -1px rgba(255, 107, 53, 0.4);
+            background: #ff5722;
+        }
+        .add-to-cart-btn:active {
+            transform: translateY(0);
+        }
+        
+        .cart-icon::before {
+            content: "🛒";
+        }
+        
+        /* Quick Info Badges */
+        .quick-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: var(--spacing-sm, 8px);
+        }
+        .quick-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-size: 0.875rem;
+            color: var(--text_secondary, #6B7280);
+        }
+        
+        /* Product Meta Sections */
+        .product-meta {
+            display: grid;
+            gap: var(--spacing-md, 16px);
+            margin-bottom: var(--spacing-xl, 48px);
+        }
+        
+        .meta-section {
+            background: var(--surface, #FFFFFF);
+            border-radius: 12px;
+            padding: var(--spacing-lg, 24px);
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        
+        .meta-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text_primary, #1A1A2E);
+            margin: 0 0 var(--spacing-md, 16px) 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .meta-content {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text_secondary, #6B7280);
+            line-height: 1.8;
+            margin: 0;
+        }
+        
+        .meta-content strong {
+            color: var(--text_primary, #1A1A2E);
+        }
+        
+        /* Related Products */
+        .related-section {
+            margin-bottom: var(--spacing-xl, 48px);
+        }
+        
+        .section-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text_primary, #1A1A2E);
+            margin-bottom: var(--spacing-lg, 24px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .related-grid {
+            display: flex;
+            gap: var(--spacing-lg, 24px);
+            overflow-x: auto;
+            padding-bottom: var(--spacing-md, 16px);
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary, #FF6B35) transparent;
+        }
+        
+        .related-grid::-webkit-scrollbar {
+            height: 8px;
+        }
+        .related-grid::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 4px;
+        }
+        .related-grid::-webkit-scrollbar-thumb {
+            background: var(--primary, #FF6B35);
+            border-radius: 4px;
+        }
+        
+        .related-card {
+            flex: 0 0 220px;
+            background: var(--surface, #FFFFFF);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            text-decoration: none;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .related-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            border-color: var(--primary, #FF6B35);
+        }
+        
+        .related-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: #f3f4f6;
+        }
+        
+        .related-info {
+            padding: var(--spacing-md, 16px);
+        }
+        
+        .related-name {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text_primary, #1A1A2E);
+            margin: 0 0 8px 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+        
+        .related-price {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            margin: 0;
+        }
+        
+        /* Navbar Styles */
+        .navbar {
+            background: var(--surface, #FFFFFF);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md, 16px) 0;
+        }
+        .logo {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-xl, 32px);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .nav-links a {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text_primary, #1A1A2E);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+            position: relative;
+        }
+        .nav-links a:hover {
+            color: var(--primary, #FF6B35);
+        }
+        .cart-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: var(--primary, #FF6B35);
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background: var(--text_primary, #1A1A2E);
+            color: white;
+            padding: var(--spacing-xl, 48px) 0 var(--spacing-lg, 24px);
+            margin-top: var(--spacing-xl, 48px);
+        }
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-xl, 48px);
+        }
+        .footer-section h3 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.125rem;
+            margin-bottom: var(--spacing-md, 16px);
+            color: var(--accent, #FFD23F);
+        }
+        .footer-section p, .footer-section a {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            line-height: 1.8;
+            margin: 0;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .footer-section a:hover {
+            color: var(--accent, #FFD23F);
+        }
+        .footer-bottom {
+            margin-top: var(--spacing-xl, 48px);
+            padding-top: var(--spacing-lg, 24px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-size: 0.875rem;
+            color: rgba(255,255,255,0.5);
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+        }
+        .promptpay-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+        
+        /* View Cart Link */
+        .view-cart-link {
+            text-align: center;
+            margin-top: var(--spacing-md, 16px);
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+        }
+        .view-cart-link a {
+            color: var(--secondary, #004E89);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .view-cart-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body style="background-color: var(--background, #FFFBF7); margin: 0; font-family: var(--font-body, 'Sarabun', sans-serif);">
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="Homepage.html" class="logo">
+                <span>🍿</span>
+                <span>CraveBox</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="Homepage.html">หน้าแรก</a></li>
+                <li>
+                    <a href="Cart.html" class="cart-link">
+                        ตะกร้า (0)
+                        <span class="cart-badge">0</span>
+                    </a>
+                </li>
+                <li><a href="TrackOrder.html">ติดตามออเดอร์</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container" style="padding-top: var(--spacing-lg, 24px); padding-bottom: var(--spacing-lg, 24px);">
+        <!-- Breadcrumb Navigation -->
+        <nav class="breadcrumb">
+            <a href="Homepage.html">หน้าแรก</a>
+            <span class="separator">&gt;</span>
+            <a href="Homepage.html#chips">มันฝรั่งทอด</a>
+            <span class="separator">&gt;</span>
+            <span class="current">Lay's Thai BBQ 55g</span>
+        </nav>
+
+        <!-- Product Hero Section -->
+        <section class="product-hero">
+            <div class="product-image-container">
+                <img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=600&h=600&fit=crop" alt="Lay's Thai BBQ Chips" class="product-image">
+            </div>
+            
+            <div class="product-info">
+                <div class="product-category">มันฝรั่งทอด</div>
+                
+                <span class="stock-badge in-stock">มีสินค้า</span>
+                
+                <h1 class="product-title">Lay's Thai BBQ 55g</h1>
+                
+                <div class="product-price-container">
+                    <p class="product-price">฿25</p>
+                </div>
+                
+                <div class="quantity-section">
+                    <label class="quantity-label">จำนวน</label>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" type="button" aria-label="ลดจำนวน">-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" readonly>
+                        <button class="quantity-btn" type="button" aria-label="เพิ่มจำนวน">+</button>
+                    </div>
+                    <p class="max-note">สูงสุด 10 ชิ้นต่อออเดอร์</p>
+                    <div class="subtotal">
+                        <span>รวม:</span>
+                        <span class="subtotal-amount">฿25</span>
+                    </div>
+                </div>
+                
+                <div class="add-to-cart-container">
+                    <a href="Cart.html" style="text-decoration: none; display: block;">
+                        <button class="add-to-cart-btn" type="button">
+                            <span class="cart-icon"></span>
+                            <span>เพิ่มลงตะกร้า</span>
+                        </button>
+                    </a>
+                    <div class="view-cart-link">
+                        <a href="Cart.html">ดูตะกร้าสินค้า →</a>
+                    </div>
+                </div>
+                
+                <div class="quick-info">
+                    <div class="quick-info-item">
+                        <span>📦</span>
+                        <span>จัดส่งเอง</span>
+                    </div>
+                    <div class="quick-info-item">
+                        <span>🚚</span>
+                        <span>ส่งเหมา ฿50</span>
+                    </div>
+                    <div class="quick-info-item">
+                        <span>📱</span>
+                        <span>PromptPay</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Meta Information -->
+        <section class="product-meta">
+            <div class="meta-section">
+                <h2 class="meta-title">
+                    <span>📋</span>
+                    <span>รายละเอียดสินค้า</span>
+                </h2>
+                <p class="meta-content">
+                    <strong>ขนาด:</strong> 55g ต่อซอง<br>
+                    <strong>แบรนด์:</strong> Lay's (เลย์)<br>
+                    <strong>รสชาติ:</strong> บาร์บีคิวไทย<br>
+                    <strong>ผลิตใน:</strong> ประเทศไทย<br>
+                    <strong>อายุเก็บรักษา:</strong> 6 เดือน<br>
+                    <strong>คำแนะนำ:</strong> เก็บในที่แห้งและเย็น หลีกเลี่ยงแสงแดดโดยตรง
+                </p>
+            </div>
+            
+            <div class="meta-section">
+                <h2 class="meta-title">
+                    <span>🚚</span>
+                    <span>ข้อมูลการจัดส่ง</span>
+                </h2>
+                <p class="meta-content">
+                    <strong>ค่าจัดส่ง:</strong> เหมาจ่าย ฿50 ไม่ว่าซื้อกี่ชิ้น<br>
+                    <strong>ระยะเวลาจัดส่ง:</strong> 1-3 วันทำการ<br>
+                    <strong>การชำระเงิน:</strong> รับชำระผ่าน PromptPay สแกนได้ทันที<br>
+                    <strong>การติดตาม:</strong> รับรหัสติดตามออเดอร์ทางอีเมลหลังชำระเงิน<br>
+                    <strong>การรับประกัน:</strong> สินค้าส่งถึงมือปลอดภัย หากมีความเสียหายติดต่อเคลมได้ทันที
+                </p>
+            </div>
+            
+            <div class="meta-section">
+                <h2 class="meta-title">
+                    <span>🌿</span>
+                    <span>ส่วนประกอบ</span>
+                </h2>
+                <p class="meta-content">
+                    มันฝรั่ง น้ำมันพืช ผงปรุงรสบาร์บีคิวไทย (ซอสบาร์บีคิว น้ำตาลทราย ผงกระเทียม ผงหอมใหญ่ สีธรรมชาติ) เกลือ สารปรุงแต่งรสอาหาร (MSG)<br><br>
+                    <strong>ข้อควรระวัง:</strong> ผลิตในโรงงานที่ผลิตผลิตภัณฑ์จากถั่วเหลือง นม ข้าวสาลี
+                </p>
+            </div>
+        </section>
+
+        <!-- Related Products Section -->
+        <section class="related-section">
+            <h2 class="section-title">
+                <span>🛍️</span>
+                <span>สินค้าที่เกี่ยวข้อง</span>
+            </h2>
+            <div class="related-grid">
+                <a href="ProductDetail.html" class="related-card">
+                    <img src="https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=400&h=300&fit=crop" alt="Lay's Spicy Seafood" class="related-image">
+                    <div class="related-info">
+                        <h3 class="related-name">Lay's Spicy Seafood 55g</h3>
+                        <p class="related-price">฿25</p>
+                    </div>
+                </a>
+                
+                <a href="ProductDetail.html" class="related-card">
+                    <img src="https://images.unsplash.com/photo-1621447504864-d8686e12698c?w=400&h=300&fit=crop" alt="Tasto Crab Curry" class="related-image">
+                    <div class="related-info">
+                        <h3 class="related-name">Tasto Crab Curry 48g</h3>
+                        <p class="related-price">฿22</p>
+                    </div>
+                </a>
+                
+                <a href="ProductDetail.html" class="related-card">
+                    <img src="https://images.unsplash.com/photo-1613919113640-25732ec5e61f?w=400&h=300&fit=crop" alt="Lay's Original" class="related-image">
+                    <div class="related-info">
+                        <h3 class="related-name">Lay's Original Salted 55g</h3>
+                        <p class="related-price">฿25</p>
+                    </div>
+                </a>
+                
+                <a href="ProductDetail.html" class="related-card">
+                    <img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&h=300&fit=crop" alt="Jack'n Jill" class="related-image">
+                    <div class="related-info">
+                        <h3 class="related-name">Jack'n Jill BBQ Ribs 50g</h3>
+                        <p class="related-price">฿20</p>
+                    </div>
+                </a>
+                
+                <a href="ProductDetail.html" class="related-card">
+                    <img src="https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=400&h=300&fit=crop" alt="Tasto Nori Seaweed" class="related-image">
+                    <div class="related-info">
+                        <h3 class="related-name">Tasto Nori Seaweed 48g</h3>
+                        <p class="related-price">฿22</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>เกี่ยวกับเรา</h3>
+                <p>CraveBox - ร้านขนมออนไลน์สำหรับคนชอบกิน จัดส่งขนมแสนอร่อยถึงหน้าบ้านคุณ ไม่ต้องสมัครสมาชิก สั่งซื้อง่าย จ่ายสะดวกด้วย PromptPay</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>นโยบายการจัดส่ง</h3>
+                <p>ค่าจัดส่งเหมาจ่าย ฿50<br>ไม่ว่าซื้อกี่ชิ้น<br>จัดส่งภายใน 1-3 วันทำการ<br>กรุงเทพและปริมณฑลส่งเร็ว 1 วัน</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>ช่องทางการชำระเงิน</h3>
+                <div class="promptpay-badge">
+                    <span>📱</span>
+                    <span>รับ PromptPay</span>
+                </div>
+                <p>สแกนจ่ายสะดวก ปลอดภัย ได้รับการยืนยันออเดอร์ทันที</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>ติดต่อเรา</h3>
+                <a href="#">Line: @cravebox</a>
+                <a href="#">อีเมล: hello@cravebox.co.th</a>
+                <a href="#">โทร: 081-234-5678</a>
+                <p>จันทร์-ศุกร์ 9:00-18:00 น.</p>
+            </div>
+        </div>
+        
+        <div class="container footer-bottom">
+            <p>&copy; 2024 CraveBox. สงวนลิขสิทธิ์</p>
+        </div>
+    </footer>
+</body>
+</html>

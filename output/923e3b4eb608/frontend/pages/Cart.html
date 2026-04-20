@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตะกร้าสินค้า - Snacks Shopping Website</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Page-specific layout and spacing */
+        .cart-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: var(--spacing-lg, 32px) var(--container-padding, 16px);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--spacing-xl, 32px);
+        }
+
+        @media (min-width: 1024px) {
+            .cart-container {
+                grid-template-columns: 1fr 380px;
+                padding: var(--spacing-xl, 32px);
+            }
+        }
+
+        /* Cart Header */
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg, 24px);
+            padding-bottom: var(--spacing-md, 16px);
+            border-bottom: 2px solid var(--background, #FFFBF7);
+        }
+
+        .cart-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary, #1A1A2E);
+            margin: 0;
+        }
+
+        .cart-title span {
+            color: var(--text-secondary, #6B7280);
+            font-weight: 400;
+            font-size: 1.25rem;
+        }
+
+        .clear-cart-link {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs, 4px);
+        }
+
+        .clear-cart-link:hover {
+            color: var(--error, #EF4444);
+        }
+
+        /* Cart Items Section */
+        .cart-items-section {
+            background: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            padding: var(--spacing-lg, 24px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 100px 1fr auto;
+            gap: var(--spacing-md, 16px);
+            padding: var(--spacing-md, 16px) 0;
+            border-bottom: 1px solid var(--background, #FFFBF7);
+            align-items: center;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 640px) {
+            .cart-item {
+                grid-template-columns: 80px 1fr;
+                grid-template-rows: auto auto;
+            }
+            
+            .cart-item-actions {
+                grid-column: 1 / -1;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: var(--spacing-sm, 8px);
+            }
+        }
+
+        .item-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 12px;
+            background: var(--background, #FFFBF7);
+        }
+
+        .item-details h3 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-primary, #1A1A2E);
+            margin: 0 0 var(--spacing-xs, 4px) 0;
+        }
+
+        .item-details .item-variant {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .item-details .item-unit-price {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            font-size: 0.85rem;
+            margin-top: var(--spacing-xs, 4px);
+        }
+
+        /* Quantity Stepper */
+        .quantity-stepper {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs, 4px);
+            background: var(--background, #FFFBF7);
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--surface, #FFFFFF);
+            color: var(--text-primary, #1A1A2E);
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn:hover {
+            background: var(--primary, #FF6B35);
+            color: white;
+        }
+
+        .qty-input {
+            width: 40px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-weight: 600;
+            color: var(--text-primary, #1A1A2E);
+            font-size: 1rem;
+        }
+
+        .qty-input:focus {
+            outline: none;
+        }
+
+        /* Item Price and Remove */
+        .item-price-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: var(--spacing-sm, 8px);
+        }
+
+        .item-subtotal {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-primary, #1A1A2E);
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary, #6B7280);
+            cursor: pointer;
+            padding: var(--spacing-xs, 4px);
+            transition: color 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn:hover {
+            color: var(--error, #EF4444);
+        }
+
+        .remove-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Shipping Notice */
+        .shipping-notice {
+            background: linear-gradient(135deg, var(--secondary, #004E89) 0%, #0066b2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: var(--spacing-md, 16px) var(--spacing-lg, 24px);
+            margin-top: var(--spacing-lg, 24px);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md, 16px);
+        }
+
+        .shipping-icon {
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shipping-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .shipping-content {
+            flex: 1;
+        }
+
+        .shipping-content h4 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            margin: 0 0 var(--spacing-xs, 4px) 0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .shipping-content p {
+            margin: 0;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .shipping-badge {
+            background: var(--accent, #FFD23F);
+            color: var(--text-primary, #1A1A2E);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            white-space: nowrap;
+        }
+
+        @media (max-width: 640px) {
+            .shipping-notice {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Order Summary Sidebar */
+        .order-summary {
+            background: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            padding: var(--spacing-lg, 24px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            height: fit-content;
+            position: sticky;
+            top: var(--spacing-lg, 24px);
+        }
+
+        .summary-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary, #1A1A2E);
+            margin: 0 0 var(--spacing-lg, 24px) 0;
+            padding-bottom: var(--spacing-md, 16px);
+            border-bottom: 2px solid var(--background, #FFFBF7);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-md, 16px);
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+        }
+
+        .summary-row .label {
+            color: var(--text-secondary, #6B7280);
+        }
+
+        .summary-row .value {
+            font-weight: 500;
+            color: var(--text-primary, #1A1A2E);
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+        }
+
+        .summary-row.total {
+            margin-top: var(--spacing-md, 16px);
+            padding-top: var(--spacing-md, 16px);
+            border-top: 2px solid var(--background, #FFFBF7);
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .summary-row.total .value {
+            color: var(--primary, #FF6B35);
+            font-size: 1.5rem;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: var(--primary, #FF6B35);
+            color: white;
+            border: none;
+            padding: var(--spacing-md, 16px);
+            border-radius: 12px;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: var(--spacing-lg, 24px);
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .checkout-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .continue-shopping {
+            display: block;
+            text-align: center;
+            margin-top: var(--spacing-md, 16px);
+            color: var(--text-secondary, #6B7280);
+            text-decoration: none;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+
+        .continue-shopping:hover {
+            color: var(--primary, #FF6B35);
+        }
+
+        /* Empty State (Hidden by default) */
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: var(--spacing-xl, 48px) var(--spacing-md, 16px);
+        }
+
+        .empty-state.active {
+            display: block;
+        }
+
+        .empty-illustration {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto var(--spacing-lg, 24px);
+            background: var(--background, #FFFBF7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-illustration svg {
+            width: 80px;
+            height: 80px;
+            color: var(--text-secondary, #6B7280);
+        }
+
+        .empty-state h3 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            color: var(--text-primary, #1A1A2E);
+            font-size: 1.5rem;
+            margin: 0 0 var(--spacing-sm, 8px) 0;
+        }
+
+        .empty-state p {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-secondary, #6B7280);
+            margin: 0 0 var(--spacing-lg, 24px) 0;
+        }
+
+        .shop-now-btn {
+            display: inline-block;
+            background: var(--primary, #FF6B35);
+            color: white;
+            padding: var(--spacing-md, 16px) var(--spacing-xl, 32px);
+            border-radius: 12px;
+            text-decoration: none;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .shop-now-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+        }
+
+        /* Navbar styles */
+        .navbar {
+            background: var(--surface, #FFFFFF);
+            border-bottom: 1px solid var(--background, #FFFBF7);
+            padding: var(--spacing-md, 16px) 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: 0 var(--container-padding, 16px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-xl, 32px);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: var(--text-primary, #1A1A2E);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary, #FF6B35);
+        }
+
+        .cart-icon-wrapper {
+            position: relative;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--primary, #FF6B35);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+        }
+
+        /* Footer styles */
+        .footer {
+            background: var(--text-primary, #1A1A2E);
+            color: white;
+            padding: var(--spacing-xl, 48px) 0;
+            margin-top: var(--spacing-xl, 48px);
+        }
+
+        .footer-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: 0 var(--container-padding, 16px);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-xl, 32px);
+        }
+
+        .footer-section h4 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            margin: 0 0 var(--spacing-md, 16px) 0;
+            color: var(--accent, #FFD23F);
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-section li {
+            margin-bottom: var(--spacing-sm, 8px);
+        }
+
+        .footer-section a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            transition: color 0.2s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary, #FF6B35);
+        }
+
+        .footer-bottom {
+            max-width: var(--max-width, 1280px);
+            margin: var(--spacing-xl, 32px) auto 0;
+            padding: var(--spacing-lg, 24px) var(--container-padding, 16px) 0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+
+        .payment-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs, 4px);
+            background: rgba(255,255,255,0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: var(--spacing-sm, 8px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="Homepage.html" class="nav-logo">🍿 CraveBox</a>
+            <ul class="nav-links">
+                <li><a href="Homepage.html">หน้าแรก</a></li>
+                <li class="cart-icon-wrapper">
+                    <a href="Cart.html" class="active">ตะกร้า (3)</a>
+                    <span class="cart-badge">3</span>
+                </li>
+                <li><a href="TrackOrder.html">ติดตามออเดอร์</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="cart-container">
+        <!-- Cart Items Column -->
+        <div class="cart-main">
+            <div class="cart-header">
+                <h1 class="cart-title">ตะกร้าสินค้า <span>(3 รายการ)</span></h1>
+                <a href="#" class="clear-cart-link" onclick="return confirm('ต้องการล้างตะกร้าสินค้าทั้งหมด?');">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    ล้างตะกร้า
+                </a>
+            </div>
+
+            <!-- Cart Items List -->
+            <div class="cart-items-section">
+                <!-- Item 1 -->
+                <div class="cart-item">
+                    <img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=200&h=200&fit=crop" alt="Lay's Thai BBQ" class="item-image">
+                    <div class="item-details">
+                        <h3>Lay's Thai BBQ</h3>
+                        <p class="item-variant">ขนาด 55g</p>
+                        <p class="item-unit-price">฿25 / ชิ้น</p>
+                    </div>
+                    <div class="cart-item-actions">
+                        <div class="quantity-stepper">
+                            <button class="qty-btn" onclick="this.nextElementSibling.stepDown()">−</button>
+                            <input type="number" class="qty-input" value="2" min="1" max="99" readonly>
+                            <button class="qty-btn" onclick="this.previousElementSibling.stepUp()">+</button>
+                        </div>
+                    </div>
+                    <div class="item-price-actions">
+                        <span class="item-subtotal">฿50</span>
+                        <button class="remove-btn" aria-label="Remove item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="cart-item">
+                    <img src="https://images.unsplash.com/photo-1582034986517-30d163aa1da9?w=200&h=200&fit=crop" alt="Chupa Chups Lollipop" class="item-image">
+                    <div class="item-details">
+                        <h3>Chupa Chups Lollipop</h3>
+                        <p class="item-variant">รสสตรอว์เบอร์รี่ 12g</p>
+                        <p class="item-unit-price">฿8 / ชิ้น</p>
+                    </div>
+                    <div class="cart-item-actions">
+                        <div class="quantity-stepper">
+                            <button class="qty-btn" onclick="this.nextElementSibling.stepDown()">−</button>
+                            <input type="number" class="qty-input" value="5" min="1" max="99" readonly>
+                            <button class="qty-btn" onclick="this.previousElementSibling.stepUp()">+</button>
+                        </div>
+                    </div>
+                    <div class="item-price-actions">
+                        <span class="item-subtotal">฿40</span>
+                        <button class="remove-btn" aria-label="Remove item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Shipping Notice -->
+                <div class="shipping-notice">
+                    <div class="shipping-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="3" width="15" height="13"></rect>
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>
+                    </div>
+                    <div class="shipping-content">
+                        <h4>จัดส่งเองโดยเจ้าของร้าน</h4>
+                        <p>ค่าส่งเหมาจ่าย ฿50 ทั่วประเทศไทย</p>
+                    </div>
+                    <span class="shipping-badge">ไม่มีขั้นต่ำ</span>
+                </div>
+            </div>
+
+            <!-- Empty State (Hidden) -->
+            <div class="empty-state" id="emptyState">
+                <div class="empty-illustration">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                </div>
+                <h3>ตะกร้าว่างเปล่า</h3>
+                <p>เหมือนท้องที่หิวโซ ไปหาอะไรอร่อยๆ ใส่ตะกร้ากันเถอะ</p>
+                <a href="Homepage.html" class="shop-now-btn">ไปช้อปกันเลย</a>
+            </div>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <aside class="order-summary">
+            <h2 class="summary-title">สรุปคำสั่งซื้อ</h2>
+            
+            <div class="summary-row">
+                <span class="label">ยอดรวมสินค้า</span>
+                <span class="value">฿90</span>
+            </div>
+            
+            <div class="summary-row">
+                <span class="label">ค่าจัดส่ง (Flat Rate)</span>
+                <span class="value">฿50</span>
+            </div>
+            
+            <div class="summary-row total">
+                <span class="label">ยอดรวมทั้งสิ้น</span>
+                <span class="value">฿140</span>
+            </div>
+            
+            <a href="Checkout.html" class="checkout-btn">ดำเนินการชำระเงิน</a>
+            <a href="Homepage.html" class="continue-shopping">← เลือกซื้อสินค้าต่อ</a>
+        </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h4>เกี่ยวกับเรา</h4>
+                <ul>
+                    <li><a href="Homepage.html#about">เรื่องราวของ CraveBox</a></li>
+                    <li><a href="Homepage.html#contact">ติดต่อเรา</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>การจัดส่ง</h4>
+                <ul>
+                    <li><a href="Homepage.html#shipping">นโยบายการจัดส่ง (เหมาจ่าย ฿50)</a></li>
+                    <li><a href="TrackOrder.html">ติดตามออเดอร์</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>ติดต่อเรา</h4>
+                <ul>
+                    <li><a href="Homepage.html#contact">ติดต่อ Line @cravebox</a></li>
+                    <li>
+                        <span class="payment-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                            รับชำระผ่าน PromptPay
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CraveBox Thailand. สงวนลิขสิทธิ์.</p>
+        </div>
+    </footer>
+</body>
+</html>

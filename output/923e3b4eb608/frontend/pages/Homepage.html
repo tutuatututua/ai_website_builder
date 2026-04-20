@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CraveBox - สั่งขนมออนไลน์ ส่งถึงบ้าน</title>
+    <link rel="stylesheet" href="../theme/theme.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            background-color: var(--background, #FFFBF7);
+            color: var(--text-primary, #1A1A2E);
+            line-height: 1.6;
+        }
+        
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: var(--surface, #FFFFFF);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+        
+        .nav-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-primary, #1A1A2E);
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color 0.2s;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary, #FF6B35);
+        }
+        
+        .cart-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: var(--primary, #FF6B35);
+            color: white;
+            font-size: 0.75rem;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=1200&h=600&fit=crop');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 6rem 1rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero h1 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 1.35rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+        
+        .btn-primary {
+            display: inline-block;
+            background: var(--primary, #FF6B35);
+            color: white;
+            padding: 1.25rem 3rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.25rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(255,107,53,0.4);
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,107,53,0.5);
+            background: #ff5722;
+        }
+        
+        /* Value Propositions */
+        .value-props {
+            background: var(--surface, #FFFFFF);
+            padding: 3rem 1rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .value-container {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 3rem;
+            justify-items: center;
+        }
+        
+        .value-item {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            text-align: left;
+        }
+        
+        .value-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--accent, #FFD23F);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px rgba(255,210,63,0.3);
+        }
+        
+        .value-text h3 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary, #1A1A2E);
+            font-weight: 600;
+        }
+        
+        .value-text p {
+            font-size: 0.95rem;
+            color: var(--text-secondary, #6B7280);
+        }
+        
+        /* Category Filter */
+        .category-section {
+            max-width: var(--max-width, 1280px);
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+        
+        .category-pills {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            scrollbar-width: none;
+        }
+        
+        .category-pills::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .pill {
+            padding: 0.75rem 2rem;
+            border: 2px solid var(--text-secondary, #6B7280);
+            border-radius: 50px;
+            background: transparent;
+            color: var(--text-secondary, #6B7280);
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-size: 1rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 500;
+        }
+        
+        .pill:hover {
+            border-color: var(--primary, #FF6B35);
+            color: var(--primary, #FF6B35);
+            transform: translateY(-1px);
+        }
+        
+        .pill.active {
+            background: var(--primary, #FF6B35);
+            border-color: var(--primary, #FF6B35);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+        
+        /* Product Grid */
+        .products-section {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto 4rem;
+            padding: 0 2rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 2rem;
+            color: var(--text-primary, #1A1A2E);
+            font-weight: 600;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 2rem;
+        }
+        
+        .product-card {
+            background: var(--surface, #FFFFFF);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+        }
+        
+        .product-image-wrapper {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        
+        .product-info {
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        .product-name {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary, #1A1A2E);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        
+        .product-price {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary, #FF6B35);
+            margin-bottom: 0.75rem;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+        }
+        
+        .stock-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--success, #10B981);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        
+        .stock-indicator.low {
+            color: var(--warning, #F59E0B);
+        }
+        
+        .stock-indicator.out {
+            color: var(--error, #EF4444);
+        }
+        
+        .quick-add {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--primary, #FF6B35);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-family: var(--font-body, 'Sarabun', sans-serif);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .product-card:hover .quick-add {
+            transform: translateY(0);
+        }
+        
+        .quick-add:hover {
+            background: var(--secondary, #004E89);
+        }
+        
+        /* Trust Banner */
+        .trust-banner {
+            background: var(--secondary, #004E89);
+            color: white;
+            padding: 5rem 1rem;
+            text-align: center;
+            margin: 4rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .trust-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+        
+        .trust-content {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .trust-banner h2 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .trust-banner p {
+            font-size: 1.25rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+        
+        .btn-secondary {
+            display: inline-block;
+            background: white;
+            color: var(--secondary, #004E89);
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.125rem;
+            transition: all 0.3s;
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--text-primary, #1A1A2E);
+            color: white;
+            padding: 4rem 1rem 2rem;
+        }
+        
+        .footer-content {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .footer-section h3 {
+            font-family: var(--font-heading, 'Kanit', sans-serif);
+            margin-bottom: 1.25rem;
+            color: var(--accent, #FFD23F);
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .footer-section p, .footer-section a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            line-height: 2;
+            display: block;
+            transition: color 0.2s;
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary, #FF6B35);
+        }
+        
+        .payment-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            color: var(--text-primary, #1A1A2E);
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .footer-bottom {
+            max-width: var(--max-width, 1280px);
+            margin: 0 auto;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.875rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero {
+                padding: 4rem 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 1rem;
+            }
+            
+            .value-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .trust-banner h2 {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="Homepage.html" class="logo">CraveBox</a>
+            
+            <ul class="nav-links">
+                <li><a href="#chips">ขนมขบเคี้ยว</a></li>
+                <li><a href="#candy">ลูกอม</a></li>
+                <li><a href="#lollipops">อมยิ้ม</a></li>
+                <li><a href="TrackOrder.html">ติดตามออเดอร์</a></li>
+                <li>
+                    <a href="Cart.html" class="cart-link">
+                        <span>ตะกร้า</span>
+                        <span class="cart-badge">3</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <button class="mobile-menu-btn">☰</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>ความอยากอาหารกลางดึก<br>ส่งถึงประตูบ้าน</h1>
+            <p>ไม่ต้องสมัครสมาชิก • ชำระผ่านพร้อมเพย์ • ส่งฟลาตเรท ฿50</p>
+            <a href="#products" class="btn-primary">ช้อปเลย</a>
+        </div>
+    </section>
+
+    <!-- Value Propositions -->
+    <section class="value-props">
+        <div class="value-container">
+            <div class="value-item">
+                <div class="value-icon">⚡</div>
+                <div class="value-text">
+                    <h3>ไม่ต้องสมัครสมาชิก</h3>
+                    <p>สั่งซื้อได้ทันที ไม่ต้องกรอกข้อมูลเยอะ</p>
+                </div>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">📱</div>
+                <div class="value-text">
+                    <h3>พร้อมเพย์ สแกนจ่าย</h3>
+                    <p>ชำระเงินง่ายๆ ผ่าน QR Code</p>
+                </div>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">🚚</div>
+                <div class="value-text">
+                    <h3>ส่งฟลาตเรท ฿50</h3>
+                    <p>ค่าส่งเหมาจ่ายทั่วไทย ไม่ว่าซื้อเท่าไหร่</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Filter -->
+    <section class="category-section">
+        <div class="category-pills">
+            <a href="#" class="pill active">ทั้งหมด</a>
+            <a href="#chips" class="pill">มันฝรั่งทอด (Chips)</a>
+            <a href="#candy" class="pill">ลูกอม (Candy)</a>
+            <a href="#lollipops" class="pill">อมยิ้ม (Lollipops)</a>
+        </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section class="products-section" id="products">
+        <div class="section-header">
+            <h2 class="section-title">สินค้ายอดนิยม</h2>
+        </div>
+        
+        <div class="product-grid">
+            <!-- Product 1 -->
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&h=300&fit=crop" alt="Lay's Thai BBQ" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Lay's Thai BBQ 55g</h3>
+                    <div class="product-price">฿25</div>
+                    <div class="stock-indicator">
+                        <span>●</span> มีสินค้า
+                    </div>
+                </div>
+                <a href="Cart.html" class="quick-add">+ เพิ่มลงตะกร้า</a>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=400&h=300&fit=crop" alt="Taro Fish Snack" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Taro Fish Snack Spicy 25g</h3>
+                    <div class="product-price">฿15</div>
+                    <div class="stock-indicator">
+                        <span>●</span> มีสินค้า
+                    </div>
+                </div>
+                <a href="Cart.html" class="quick-add">+ เพิ่มลงตะกร้า</a>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=400&h=300&fit=crop" alt="Pocky Chocolate" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Pocky Chocolate 47g</h3>
+                    <div class="product-price">฿18</div>
+                    <div class="stock-indicator">
+                        <span>●</span> มีสินค้า
+                    </div>
+                </div>
+                <a href="Cart.html" class="quick-add">+ เพิ่มลงตะกร้า</a>
+            </div>
+
+            <!-- Product 4 -->
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1582058926595-58c23fb4815f?w=400&h=300&fit=crop" alt="Sugus Candy" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Sugus Assorted Fruit 30g</h3>
+                    <div class="product-price">฿12</div>
+                    <div class="stock-indicator low">
+                        <span>●</span> เหลือน้อย
+                    </div>
+                </div>
+                <a href="Cart.html" class="quick-add">+ เพิ่มลงตะกร้า</a>
+            </div>
+
+            <!-- Product 5 -->
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1567653418876-5bb0e566e1c2?w=400&h=300&fit=crop" alt="Chupa Chups" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Chupa Chups Lollipop 12g</h3>
+                    <div class="product-price">฿8</div>
+                    <div class="stock-indicator">
+                        <span>●</span> มีสินค้า
+                    </div>
+                </div>
+                <a href="Cart.html" class="quick-add">+ เพิ่มลงตะกร้า</a>
+            </div>
+
+            <!-- Product 6 -->
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1599707367072-cd6ada2bc375?w=400&h=300&fit=crop" alt="Tao Kae Noi" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Tao Kae Noi Crispy Seaweed 32g</h3>
+                    <div class="product-price">฿35</div>
+                    <div class="stock-indicator">
+                        <span>●</span> มีสินค้า
+                    </div>
+                </div>
+                <a href="Cart.html" class="quick-add">+ เพิ่มลงตะกร้า</a>
+            </div>
+
+            <!-- Product 7 -->
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1621939514649-280e2ee25f60?w=400&h=300&fit=crop" alt="Bento Squid" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Bento Squid Sweet Spicy 20g</h3>
+                    <div class="product-price">฿20</div>
+                    <div class="stock-indicator">
+                        <span>●</span> มีสินค้า
+                    </div>
+                </div>
+                <a href="Cart.html" class="quick-add">+ เพิ่มลงตะกร้า</a>
+            </div>
+
+            <!-- Product 8 -->
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1548691905-57c36cc8d935?w=400&h=300&fit=crop" alt="Mentos" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Mentos Roll Mint 37.5g</h3>
+                    <div class="product-price">฿14</div>
+                    <div class="stock-indicator out">
+                        <span>●</span> หมดชั่วคราว
+                    </div>
+                </div>
+                <a href="Cart.html" class="quick-add" style="background: #ccc;">หมดชั่วคราว</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Banner -->
+    <section class="trust-banner">
+        <div class="trust-content">
+            <h2>สั่งง่าย ได้ไว ไม่ต้องรอ</h2>
+            <p>เหมาะสำหรับเที่ยงคืนหิวข้าวหรือสั่งซื้อเติมของว่างออฟฟิศ<br>จัดส่งเองทุกออเดอร์ ดูแลใกล้ชิดทุกขั้นตอน</p>
+            <a href="#products" class="btn-secondary">ดูสินค้าทั้งหมด</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ติดต่อเรา</h3>
+                <p>Line: @cravebox</p>
+                <p>โทร: 081-234-5678</p>
+                <p>อีเมล: hello@cravebox.co.th</p>
+                <p>จัดส่ง: ทุกวัน 10:00 - 22:00 น.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>ข้อมูลการสั่งซื้อ</h3>
+                <a href="TrackOrder.html">ติดตามออเดอร์</a>
+                <a href="#shipping">นโยบายการจัดส่ง (เหมาจ่าย ฿50)</a>
+                <a href="#faq">คำถามที่พบบ่อย</a>
+                <a href="#about">เกี่ยวกับเรา</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>ช่องทางการชำระเงิน</h3>
+                <p>รับชำระผ่านพร้อมเพย์เท่านั้น</p>
+                <div class="payment-badge">
+                    <span>📱</span> PromptPay สแกนจ่าย
+                </div>
+                <p style="margin-top: 1rem; font-size: 0.9rem;">* ไม่มีบัตรเครดิต ไม่มีเงินสด</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>นโยบายการจัดส่ง</h3>
+                <p>จัดส่งเองทุกออเดอร์โดยทีม CraveBox</p>
+                <p>ค่าส่งเหมาจ่าย ฿50 ทั่วกรุงเทพฯ และปริมณฑล</p>
+                <p>ส่งไวภายใน 2 ชั่วโมง (เฉพาะพื้นที่ในเขต)</p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2024 CraveBox Thailand. สงวนลิขสิทธิ์ทุกประการ</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p \"C:/Users/nadhee.j/Desktop/test_gen_website/output/legacy0001/frontend/pages\")",
+      "Bash(mkdir -p \"C:/Users/nadhee.j/Desktop/test_gen_website/output/legacy0001/frontend/theme\")",
+      "Bash(cp -r \"C:/Users/nadhee.j/Desktop/test_gen_website/output/frontend/.\" \"C:/Users/nadhee.j/Desktop/test_gen_website/output/legacy0001/frontend/\")",
+      "Bash(python3 -c ' *)",
+      "Bash(python3 -m json.tool)",
+      "Bash(python3 -c \" from app.routes import design as d import inspect print\\(inspect.getsource\\(d\\)\\) \")",
+      "Bash(node --check \"C:\\\\Users\\\\nadhee.j\\\\AppData\\\\Local\\\\Temp\\\\check.js\")",
+      "Bash(node --check \"C:\\\\Users\\\\nadhee.j\\\\AppData\\\\Local\\\\Temp\\\\check2.js\")"
+    ]
+  }
+}
